@@ -61,3 +61,18 @@ def test_nilai_id_indikator_semuanya_dikenal():
 def test_tidak_ada_duplikat_kunci_nilai():
     kunci = [(b["id_indikator"], b["tahun"], b["jenis"]) for b in _muatan()["nilai_indikator"]]
     assert len(kunci) == len(set(kunci))
+
+
+def test_kelompok_makro_terisi_dan_sesuai_klasifikasi():
+    from collections import Counter
+
+    nilai = Counter(
+        (baris.get("kelompok_makro") or "") for baris in _muatan()["indikator"]
+    )
+    makro = {k: v for k, v in nilai.items() if k.startswith("Makro")}
+    assert sum(makro.values()) == 21
+    assert nilai["Non-Makro"] == 65
+    assert makro["Makro - Ekonomi"] == 9
+    assert makro["Makro - Sosial & Ketenagakerjaan"] == 6
+    assert makro["Makro - Fiskal & Keuangan"] == 4
+    assert makro["Makro - Harga"] == 2
