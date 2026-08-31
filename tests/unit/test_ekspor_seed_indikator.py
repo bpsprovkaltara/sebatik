@@ -36,6 +36,7 @@ HEADER_INDIKATOR = [
     "Catatan Kualitas Data",
     "Keterangan (Rakor Kaltara)",
     "Keterangan RPJMD / Catatan Kaltara",
+    "Kelompok Makro",
 ]
 
 
@@ -319,3 +320,67 @@ def test_baca_nilai_gagal_keras_saat_kode_tidak_dikenal():
     wb = _wb_nilai([["IUP-011", "IUP", "Kelompok", "99", "Nama", "Realisasi", 2021, 1.0, None, None]])
     with pytest.raises(ValueError, match="tidak ada di sheet"):
         baca_nilai(wb, {("IUP", "1"): "IUP-001"})
+
+
+def test_kelompok_makro_terbaca_dari_kolomnya():
+    wb = _wb_indikator(
+        [
+            [
+                "ISV-001",
+                "ISV",
+                "Kelompok",
+                "Arah",
+                "1",
+                "Nama",
+                "Tidak",
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                "Makro - Ekonomi",
+            ]
+        ]
+    )
+    indikator, _ = baca_indikator_dan_metadata(wb)
+    assert indikator[0]["kelompok_makro"] == "Makro - Ekonomi"
+
+
+def test_kelompok_makro_none_saat_kolom_tak_ada():
+    # Header lama tanpa kolom 36 — workbook versi sebelumnya tetap sah.
+    wb = _wb_indikator(
+        [
+            [
+                "ISV-001",
+                "ISV",
+                "Kelompok",
+                "Arah",
+                "1",
+                "Nama",
+                "Tidak",
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+            ]
+        ]
+    )
+    indikator, _ = baca_indikator_dan_metadata(wb)
+    assert indikator[0]["kelompok_makro"] is None

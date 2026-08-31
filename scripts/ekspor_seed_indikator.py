@@ -122,6 +122,8 @@ def baca_indikator_dan_metadata(wb: Any) -> tuple[list[dict[str, Any]], list[dic
                 "kode_indikator": clean_text(sel(baris, "Kode Indikator")),
                 "nama_indikator": clean_text(sel(baris, "Nama Indikator (RPJPD Provinsi / dipakai Kaltara)")),
                 "kelompok": clean_text(sel(baris, "Kelompok / Pilar")),
+                # Kolom 36 di workbook klasifikasi; absen di versi lama.
+                "kelompok_makro": clean_text(sel(baris, "Kelompok Makro")),
                 "arah_pembangunan": arah_pembangunan,
                 "arah_ie": arah_ie,
                 "opd_pengampu": clean_text(sel(baris, "Perangkat Daerah Pengampu (Kaltara)")),
