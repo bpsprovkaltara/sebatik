@@ -104,32 +104,37 @@ def transformasi_sumber_database(isi: dict[str, Any]) -> dict[str, Any]:
         kode_master = _teks(baris.get("Kode Indikator"))
         if kode_master:
             indeks_kode[(kategori, kode_master)] = iid
-        indikator.append(
-            {
-                "id_indikator": iid,
-                "kategori": kategori,
-                "nomor": int(nomor),
-                "kode_indikator": _teks(baris.get("Kode Indikator")),
-                "nama_indikator": _teks(baris.get("Nama Indikator (RPJPD Provinsi / dipakai Kaltara)")),
-                "kelompok": _teks(baris.get("Kelompok / Pilar")),
-                "arah_pembangunan": _teks(baris.get("Arah Pembangunan")),
-                "satuan": None,
-                "opd_pengampu": _teks(baris.get("Perangkat Daerah Pengampu (Kaltara)")),
-                "sumber_data": _teks(baris.get("Sumber Data (RPJPD Provinsi)")),
-                "frekuensi": _teks(baris.get("Frekuensi (RPJPD Provinsi)")),
-                "status_metadata": _teks(baris.get("Status Metadata")),
-                "status_ketersediaan": _teks(baris.get("Ketersediaan Data")),
-                "periode_data": _teks(baris.get("Periode Data")),
-                "tahun_terakhir": int(baris["Tahun Data Terakhir"])
-                if _angka(baris.get("Tahun Data Terakhir"))
-                else None,
-                "is_proxy": (_teks(baris.get("Indikator Proxy?")) or "").casefold() in {"ya", "yes"},
-                "catatan_teknis": _teks(baris.get("Catatan Kualitas Data")),
-                "status_rpjmd": "MASUK_RPJMD",
-                "sumber_master": _teks(isi.get("source")) or "dataset-database",
-                "status_verifikasi": STATUS_DISETUJUI,
-            }
-        )
+        kolom_indikator = {
+            "id_indikator": iid,
+            "kategori": kategori,
+            "nomor": int(nomor),
+            "kode_indikator": _teks(baris.get("Kode Indikator")),
+            "nama_indikator": _teks(baris.get("Nama Indikator (RPJPD Provinsi / dipakai Kaltara)")),
+            "kelompok": _teks(baris.get("Kelompok / Pilar")),
+            "kelompok_makro": _teks(baris.get("Kelompok Makro")),
+            "arah_pembangunan": _teks(baris.get("Arah Pembangunan")),
+            "satuan": None,
+            "opd_pengampu": _teks(baris.get("Perangkat Daerah Pengampu (Kaltara)")),
+            "sumber_data": _teks(baris.get("Sumber Data (RPJPD Provinsi)")),
+            "frekuensi": _teks(baris.get("Frekuensi (RPJPD Provinsi)")),
+            "status_metadata": _teks(baris.get("Status Metadata")),
+            "status_ketersediaan": _teks(baris.get("Ketersediaan Data")),
+            "periode_data": _teks(baris.get("Periode Data")),
+            "tahun_terakhir": int(baris["Tahun Data Terakhir"])
+            if _angka(baris.get("Tahun Data Terakhir"))
+            else None,
+            "is_proxy": (_teks(baris.get("Indikator Proxy?")) or "").casefold() in {"ya", "yes"},
+            "catatan_teknis": _teks(baris.get("Catatan Kualitas Data")),
+            "status_rpjmd": "MASUK_RPJMD",
+            "sumber_master": _teks(isi.get("source")) or "dataset-database",
+            "status_verifikasi": STATUS_DISETUJUI,
+        }
+        # Kunci makro hanya ikut bila terisi: unggahan workbook lama yang tak
+        # punya kolomnya tidak boleh mengosongkan klasifikasi yang sudah diisi
+        # lewat admin CRUD (muat_dataset menetapkan tiap kunci yang ada).
+        if kolom_indikator["kelompok_makro"] is None:
+            kolom_indikator.pop("kelompok_makro")
+        indikator.append(kolom_indikator)
         metadata.append(
             {
                 "id_indikator": iid,

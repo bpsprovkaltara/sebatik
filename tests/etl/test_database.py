@@ -166,3 +166,31 @@ def test_kode_nilai_yang_tidak_dikenal_menggagalkan_transformasi():
     )
     with pytest.raises(DatasetTidakValid, match="tidak ada di sheet master"):
         transformasi_sumber_database(sumber)
+
+
+def test_transformasi_membawa_kelompok_makro():
+    sumber = sumber_database()
+    sumber["sheets"]["Basis Data Indikator"][0].append("Kelompok Makro")
+    for baris in sumber["sheets"]["Basis Data Indikator"][1:]:
+        baris.append("Makro - Ekonomi" if baris[0] == "ISV-001" else "Non-Makro")
+    dataset = transformasi_sumber_database(sumber)
+    isv = next(i for i in dataset["data"]["indikator"] if i["id_indikator"] == "ISV-001")
+    assert isv["kelompok_makro"] == "Makro - Ekonomi"
+
+
+def test_transformasi_tanpa_kolom_makro_tidak_menghasil_kunci():
+    # Workbook lama tanpa kolom: kunci tak ada supaya muat_dataset tidak
+    # menimpa klasifikasi yang sudah diisi admin dengan NULL.
+    dataset = transformasi_sumber_database(sumber_database())
+    assert all("kelompok_makro" not in i for i in dataset["data"]["indikator"])
+
+
+def test_muat_dataset_mengisi_kelompok_makro(session):
+    session.add(Indikator(id_indikator="ISV-001", kategori="ISV", nomor=1, nama_indikator="Lama"))
+    session.flush()
+    sumber = sumber_database()
+    sumber["sheets"]["Basis Data Indikator"][0].append("Kelompok Makro")
+    for baris in sumber["sheets"]["Basis Data Indikator"][1:]:
+        baris.append("Makro - Ekonomi")
+    muat_dataset(session, transformasi_sumber_database(sumber))
+    assert session.get(Indikator, "ISV-001").kelompok_makro == "Makro - Ekonomi"
