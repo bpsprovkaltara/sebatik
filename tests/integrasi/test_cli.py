@@ -130,3 +130,63 @@ def test_seed_indikator_dilewati_saat_sudah_terisi(session, tmp_path):
 
     assert jumlah == 0
     assert repo_indikator.jumlah(session) == 1
+
+
+def _seed_makro(tmp_path, isi):
+    import json
+
+    berkas = tmp_path / "seed.json"
+    berkas.write_text(json.dumps({"indikator": isi}), encoding="utf-8")
+    return berkas
+
+
+def test_perbarui_kelompok_makro_mengisi_yang_kosong(session, tmp_path):
+    from backend.app.cli import perbarui_kelompok_makro
+    from backend.app.models import Indikator
+
+    session.add(Indikator(id_indikator="ISV-001", kategori="ISV", nomor=1, nama_indikator="A"))
+    session.add(
+        Indikator(
+            id_indikator="IUP-050",
+            kategori="IUP",
+            nomor=50,
+            nama_indikator="B",
+            kelompok_makro="Makro - Harga",
+        )
+    )
+    session.flush()
+    berkas = _seed_makro(
+        tmp_path,
+        [
+            {"id_indikator": "ISV-001", "kelompok_makro": "Makro - Ekonomi"},
+            {"id_indikator": "IUP-050", "kelompok_makro": "Makro - Harga"},
+            {"id_indikator": "ISV-999", "kelompok_makro": "Makro - Ekonomi"},
+        ],
+    )
+
+    ubah, lewat = perbarui_kelompok_makro(session, berkas)
+
+    assert (ubah, lewat) == (1, 2)
+    assert session.get(Indikator, "ISV-001").kelompok_makro == "Makro - Ekonomi"
+
+
+def test_perbarui_kelompok_makro_tidak_menimpa_isi_dengan_null(session, tmp_path):
+    from backend.app.cli import perbarui_kelompok_makro
+    from backend.app.models import Indikator
+
+    session.add(
+        Indikator(
+            id_indikator="ISV-001",
+            kategori="ISV",
+            nomor=1,
+            nama_indikator="A",
+            kelompok_makro="Inputan Admin",
+        )
+    )
+    session.flush()
+    berkas = _seed_makro(tmp_path, [{"id_indikator": "ISV-001", "kelompok_makro": None}])
+
+    ubah, _ = perbarui_kelompok_makro(session, berkas)
+
+    assert ubah == 0
+    assert session.get(Indikator, "ISV-001").kelompok_makro == "Inputan Admin"

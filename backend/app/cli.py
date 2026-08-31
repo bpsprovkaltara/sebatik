@@ -20,7 +20,7 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from .database import SessionLocal
-from .models import KODE_PROVINSI, Peran, Wilayah
+from .models import KODE_PROVINSI, Indikator, Peran, Wilayah
 from .repositories import indikator as repo_indikator
 from .repositories import pengguna as repo_pengguna
 from .repositories import wilayah as repo_wilayah
@@ -153,6 +153,34 @@ def perintah_seed_indikator() -> int:
         return 0
 
 
+def perbarui_kelompok_makro(session: Session, berkas: Path = BERKAS_SEED_INDIKATOR) -> tuple[int, int]:
+    """Isi ulang klasifikasi `kelompok_makro` dari fixture seed.
+
+    Hanya kolom itu yang disentuh — instalasi yang sudah berjalan tidak perlu
+    seed ulang. Nilai NULL di fixture tidak menimpa klasifikasi yang sudah
+    diisi lewat admin CRUD. Tanpa commit, pemanggil yang memutuskan.
+    """
+    muatan = json.loads(berkas.read_text(encoding="utf-8"))
+    ubah = lewat = 0
+    for baris in muatan.get("indikator", []):
+        baru = baris.get("kelompok_makro")
+        indikator = session.get(Indikator, baris["id_indikator"])
+        if indikator is None or baru is None or indikator.kelompok_makro == baru:
+            lewat += 1
+            continue
+        indikator.kelompok_makro = baru
+        ubah += 1
+    return ubah, lewat
+
+
+def perintah_perbarui_makro() -> int:
+    with SessionLocal() as session:
+        ubah, lewat = perbarui_kelompok_makro(session)
+        session.commit()
+        print(f"Kelompok makro diperbarui: {ubah} diubah, {lewat} dilewati.")
+        return 0
+
+
 def perintah_periksa() -> int:
     """Ringkasan cepat kesiapan basis data."""
     with SessionLocal() as session:
@@ -182,12 +210,18 @@ def main(argv: list[str] | None = None) -> int:
         "seed-indikator",
         help="isi indikator+metadata+nilai baseline dari fixture bila tabel indikator kosong",
     )
+    sub.add_parser(
+        "perbarui-kelompok-makro",
+        help="isi ulang klasifikasi kelompok_makro indikator dari fixture seed",
+    )
 
     argumen = parser.parse_args(argv)
     if argumen.perintah == "seed":
         return perintah_seed(argumen.tampilkan_sandi)
     if argumen.perintah == "seed-indikator":
         return perintah_seed_indikator()
+    if argumen.perintah == "perbarui-kelompok-makro":
+        return perintah_perbarui_makro()
     return perintah_periksa()
 
 
