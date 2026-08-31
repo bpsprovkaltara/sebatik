@@ -54,5 +54,11 @@ done
 echo "[entrypoint] seed indikator (idempoten)..."
 python -m backend.app.cli seed-indikator
 
+# Isi ulang klasifikasi kelompok_makro bagi instalasi yang tabel indikatornya
+# sudah terisi sebelum kolom itu dikenal (seed-indikator di atas dilewati).
+# Idempoten dan hanya menyentuh kolom tersebut — aman di tiap redeploy.
+echo "[entrypoint] perbarui kelompok makro (idempoten)..."
+python -m backend.app.cli perbarui-kelompok-makro
+
 echo "[entrypoint] menjalankan server."
 exec "$@"
