@@ -120,9 +120,7 @@ def transformasi_sumber_database(isi: dict[str, Any]) -> dict[str, Any]:
             "status_metadata": _teks(baris.get("Status Metadata")),
             "status_ketersediaan": _teks(baris.get("Ketersediaan Data")),
             "periode_data": _teks(baris.get("Periode Data")),
-            "tahun_terakhir": int(baris["Tahun Data Terakhir"])
-            if _angka(baris.get("Tahun Data Terakhir"))
-            else None,
+            "tahun_terakhir": int(baris["Tahun Data Terakhir"]) if _angka(baris.get("Tahun Data Terakhir")) else None,
             "is_proxy": (_teks(baris.get("Indikator Proxy?")) or "").casefold() in {"ya", "yes"},
             "catatan_teknis": _teks(baris.get("Catatan Kualitas Data")),
             "status_rpjmd": "MASUK_RPJMD",
