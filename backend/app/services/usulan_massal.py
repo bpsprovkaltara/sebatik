@@ -367,7 +367,6 @@ def detail(session: Session, massal_id: int) -> dict[str, Any] | None:
         "nama_file_asli": massal.nama_file_asli,
         "status": massal.status,
         "alasan_penolakan": massal.alasan_penolakan,
-        "pengusul_id": massal.pengusul_id,
         "diff": _diff_tersimpan(massal),
     }
 

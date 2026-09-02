@@ -20,6 +20,7 @@ from . import (
     insight,
     unggahan,
     usulan,
+    usulan_massal,
     validitas,
     wilayah,
 )
@@ -41,6 +42,7 @@ SEMUA_ROUTER: tuple[APIRouter, ...] = (
     admin.router,
     usulan.router,
     unggahan.router,
+    usulan_massal.router,
 )
 
 __all__ = ["SEMUA_ROUTER"]

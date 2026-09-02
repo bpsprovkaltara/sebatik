@@ -297,6 +297,17 @@ def auth_operator(client: TestClient) -> dict[str, str]:
 
 
 @pytest.fixture(scope="session")
+def auth_verifikator(client: TestClient) -> dict[str, str]:
+    """Header Authorization untuk akun verifikator uji (tingkat provinsi)."""
+    response = client.post(
+        "/api/v1/auth/login",
+        data={"username": "verifikator.65", "password": SANDI_ADMIN},
+    )
+    assert response.status_code == 200, "akun verifikator benih harus dapat masuk"
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+@pytest.fixture(scope="session")
 def client_produksi(tmp_path_factory: pytest.TempPathFactory) -> Iterator[TestClient]:
     """Aplikasi di atas salinan data produksi yang sudah dipindahkan.
 
