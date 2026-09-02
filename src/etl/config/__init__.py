@@ -98,6 +98,32 @@ class SumberPemilik:
 
 
 @dataclass(frozen=True)
+class GrupPemenuhan:
+    """Satu blok kolom nilai pada workbook pemenuhan (Realisasi / Target).
+
+    Posisi kolom pertamanya tidak ditulis di sini: ia dicari dari label grup di
+    baris header pertama, sehingga penambahan kolom di kiri tidak merusak apa pun.
+    """
+
+    label: str
+    jenis: str
+    tahun: tuple[int, ...]
+    kolom_akhir_label: str | None = None
+    tahun_kolom_label: int | None = None
+
+
+@dataclass(frozen=True)
+class SumberPemenuhan:
+    """Tata letak workbook 'Pemenuhan Data' kab/kota."""
+
+    baris_header: tuple[int, int]
+    baris: Baris
+    kolom: dict[str, str]
+    grup: tuple[GrupPemenuhan, ...]
+    pola_sheet_wilayah: str
+
+
+@dataclass(frozen=True)
 class KonfigurasiWorkbook:
     versi: int
     isv_nomor_maksimum: int
@@ -109,6 +135,7 @@ class KonfigurasiWorkbook:
     sheet_audit: tuple[str, ...]
     tahun_valid: tuple[int, int]
     sheet_wajib: tuple[str, ...] = field(default=())
+    pemenuhan: SumberPemenuhan | None = None
 
 
 def _baris(data: dict[str, Any]) -> Baris:
@@ -124,6 +151,31 @@ def _blok(data: dict[str, Any]) -> Blok:
         kolom=data.get("kolom"),
         tahun=data.get("tahun"),
         hanya_jenis=data.get("hanya_jenis"),
+    )
+
+
+def _pemenuhan(data: dict[str, Any] | None) -> SumberPemenuhan | None:
+    """Bagian `pemenuhan` bersifat opsional; workbook versi lain boleh tanpa itu."""
+    if not data:
+        return None
+    baris_header = tuple(int(nomor) for nomor in data["baris_header"])
+    if len(baris_header) != 2:
+        raise KonfigurasiTidakValid("pemenuhan.baris_header harus berisi dua nomor baris")
+    return SumberPemenuhan(
+        baris_header=(baris_header[0], baris_header[1]),
+        baris=_baris(data["baris"]),
+        kolom=dict(data["kolom"]),
+        grup=tuple(
+            GrupPemenuhan(
+                label=str(item["label"]),
+                jenis=str(item["jenis"]),
+                tahun=tuple(int(tahun) for tahun in item["tahun"]),
+                kolom_akhir_label=item.get("kolom_akhir_label"),
+                tahun_kolom_label=item.get("tahun_kolom_label"),
+            )
+            for item in data["grup"]
+        ),
+        pola_sheet_wilayah=str(data["pola_sheet_wilayah"]),
     )
 
 
@@ -185,6 +237,7 @@ def muat(path: Path | None = None) -> KonfigurasiWorkbook:
         sheet_audit=tuple(mentah["audit"]["sheet"]),
         tahun_valid=tuple(mentah["audit"]["tahun_valid"]),
         sheet_wajib=tuple(dict.fromkeys([master.sheet, pemilik.sheet, *(s.sheet for s in sumber_nilai)])),
+        pemenuhan=_pemenuhan(mentah.get("pemenuhan")),
     )
     _validasi(konfigurasi)
     return konfigurasi

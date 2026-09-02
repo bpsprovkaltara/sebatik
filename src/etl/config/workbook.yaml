@@ -143,6 +143,35 @@ nilai:
         kolom_akhir: 12
         tahun_awal: 2025
 
+# Workbook "Pemenuhan Data" kab/kota: satu sheet per wilayah, header dua tingkat.
+# Berkas ini diisi operator, bukan pipeline ETL provinsi, sehingga tata letaknya
+# berdiri sendiri: posisi kolom dicari dari label header, dan rentang tahun tiap
+# grup ditetapkan di sini supaya tidak ada satu pun angka tahun di dalam kode.
+pemenuhan:
+  baris_header: [1, 2]
+  baris:
+    awal: 3
+    akhir: null
+  # Sheet bernama kode wilayah (angka) dianggap sheet milik wilayah lain dan
+  # diabaikan; berkas tanpa satu pun sheet berpola ini berarti berkas keliru.
+  pola_sheet_wilayah: "^[0-9]{2,10}$"
+  kolom:
+    id_indikator: "ID Indikator"
+    nama: "Nama Indikator"
+    ketersediaan: "Ketersediaan Data"
+    sumber: "Sumber Data"
+  # Grup kolom nilai: label grup di baris 1, tahun di baris 2.
+  grup:
+    - label: "Realisasi"
+      jenis: realisasi
+      tahun: [2021, 2022, 2023, 2024, 2025]
+    - label: "Target"
+      jenis: target
+      tahun: [2025, 2026, 2027, 2028, 2029]
+      # Kolom terakhir grup target berlabel teks, bukan angka.
+      kolom_akhir_label: "Target 2045"
+      tahun_kolom_label: 2045
+
 # Sheet yang diperiksa `src.etl.audit`; sama dengan yang dipakai pipeline agar
 # audit dan pipeline tidak menyimpang.
 audit:
