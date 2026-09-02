@@ -181,6 +181,43 @@ def perintah_perbarui_makro() -> int:
         return 0
 
 
+# Kolom kerangka pembangunan yang boleh diisi ulang dari fixture seed.
+KOLOM_KLASIFIKASI = ("sasaran_visi", "misi_agenda", "arah_ie", "indikator_induk", "kelompok_makro")
+
+
+def perbarui_klasifikasi(session: Session, berkas: Path = BERKAS_SEED_INDIKATOR) -> tuple[int, int]:
+    """Isi ulang klasifikasi kerangka dari fixture seed bila masih kosong.
+
+    Menutup celah instalasi lama yang seeded sebelum kolom `sasaran_visi`,
+    `misi_agenda`, dan `indikator_induk` diturunkan dari workbook. Hanya nilai
+    yang masih kosong yang diisi — hasil koreksi admin CRUD tidak ditimpa.
+    Tanpa commit, pemanggil yang memutuskan.
+    """
+    muatan = json.loads(berkas.read_text(encoding="utf-8"))
+    ubah = lewat = 0
+    for baris in muatan.get("indikator", []):
+        indikator = session.get(Indikator, baris["id_indikator"])
+        if indikator is None:
+            lewat += 1
+            continue
+        for kolom in KOLOM_KLASIFIKASI:
+            baru = baris.get(kolom)
+            if baru is None or getattr(indikator, kolom) is not None:
+                lewat += 1
+                continue
+            setattr(indikator, kolom, baru)
+            ubah += 1
+    return ubah, lewat
+
+
+def perintah_perbarui_klasifikasi() -> int:
+    with SessionLocal() as session:
+        ubah, lewat = perbarui_klasifikasi(session)
+        session.commit()
+        print(f"Klasifikasi kerangka diperbarui: {ubah} diubah, {lewat} dilewati.")
+        return 0
+
+
 def perintah_periksa() -> int:
     """Ringkasan cepat kesiapan basis data."""
     with SessionLocal() as session:
@@ -214,6 +251,10 @@ def main(argv: list[str] | None = None) -> int:
         "perbarui-kelompok-makro",
         help="isi ulang klasifikasi kelompok_makro indikator dari fixture seed",
     )
+    sub.add_parser(
+        "perbarui-klasifikasi",
+        help="isi ulang klasifikasi kerangka (sasaran_visi, misi_agenda, arah_ie, indikator_induk) yang masih kosong",
+    )
 
     argumen = parser.parse_args(argv)
     if argumen.perintah == "seed":
@@ -222,6 +263,8 @@ def main(argv: list[str] | None = None) -> int:
         return perintah_seed_indikator()
     if argumen.perintah == "perbarui-kelompok-makro":
         return perintah_perbarui_makro()
+    if argumen.perintah == "perbarui-klasifikasi":
+        return perintah_perbarui_klasifikasi()
     return perintah_periksa()
 
 

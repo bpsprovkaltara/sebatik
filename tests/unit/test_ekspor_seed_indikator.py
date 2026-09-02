@@ -6,10 +6,13 @@ bergantung pada data/raw/ yang tidak ter-commit.
 
 from __future__ import annotations
 
+import json
+
 import pytest
 from openpyxl import Workbook
 
 from scripts.ekspor_seed_indikator import (
+    _kelompok_makro_sebelumnya,
     baca_indikator_dan_metadata,
     baca_nilai,
     indeks_kanonis,
@@ -108,6 +111,68 @@ def test_arah_pembangunan_untuk_isv_arah_ie_untuk_iup():
     assert isv["arah_ie"] is None
     assert iup["arah_ie"] == "IE1 - Kesehatan untuk Semua"
     assert iup["arah_pembangunan"] is None
+
+
+def test_klasifikasi_kerangka_ikut_diekspor():
+    wb = _wb_indikator(
+        [
+            [
+                "ISV-001",
+                "ISV",
+                "Sasaran Visi Indonesia Emas 2045",
+                "Peningkatan Pendapatan per Kapita",
+                "1",
+                "PDRB per Kapita",
+                "Tidak",
+                "def isv",
+                "rumus isv",
+                "interp isv",
+                "BPS",
+                "Tahunan",
+                "Lengkap",
+                "BPS",
+                "Tersedia",
+                "Tahunan",
+                2025,
+                None,
+                None,
+                None,
+            ],
+            [
+                "IUP-001",
+                "IUP",
+                "Transformasi Sosial",
+                "IE1 - Kesehatan untuk Semua",
+                "1",
+                "Usia Harapan Hidup",
+                "Tidak",
+                "def iup",
+                "rumus iup",
+                "interp iup",
+                "BPS",
+                "Tahunan",
+                "Lengkap",
+                "Dinkes",
+                "Tersedia",
+                "Tahunan",
+                2025,
+                None,
+                None,
+                None,
+            ],
+        ]
+    )
+
+    indikator, _metadata = baca_indikator_dan_metadata(wb)
+    isv = next(i for i in indikator if i["id_indikator"] == "ISV-001")
+    iup = next(i for i in indikator if i["id_indikator"] == "IUP-001")
+
+    assert isv["sasaran_visi"] == "Peningkatan Pendapatan per Kapita"
+    assert isv["misi_agenda"] is None
+    assert isv["indikator_induk"] is None
+    assert iup["sasaran_visi"] is None
+    assert iup["misi_agenda"] == "Transformasi Sosial"
+    assert iup["indikator_induk"] == "Usia Harapan Hidup"
 
 
 def test_nomor_diturunkan_dari_suffix_id():
@@ -384,3 +449,24 @@ def test_kelompok_makro_none_saat_kolom_tak_ada():
     )
     indikator, _ = baca_indikator_dan_metadata(wb)
     assert indikator[0]["kelompok_makro"] is None
+
+
+def test_kelompok_makro_sebelumnya_dibaca_dari_fixture(tmp_path):
+    """Regenerasi tidak menghapus klasifikasi makro dari workbook tanpa kolomnya."""
+    berkas = tmp_path / "seed.json"
+    berkas.write_text(
+        json.dumps(
+            {
+                "indikator": [
+                    {"id_indikator": "ISV-001", "kelompok_makro": "Makro - Ekonomi"},
+                    {"id_indikator": "IUP-001", "kelompok_makro": None},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert _kelompok_makro_sebelumnya(berkas) == {
+        "ISV-001": "Makro - Ekonomi",
+        "IUP-001": None,
+    }
+    assert _kelompok_makro_sebelumnya(tmp_path / "tak-ada.json") == {}

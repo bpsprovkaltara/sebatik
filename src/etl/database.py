@@ -17,6 +17,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from .transform.klasifikasi import klasifikasi_kerangka
+
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
 
@@ -87,6 +89,7 @@ def transformasi_sumber_database(isi: dict[str, Any]) -> dict[str, Any]:
 
     indikator: list[dict[str, Any]] = []
     metadata: list[dict[str, Any]] = []
+    ringkas: list[dict[str, Any]] = []
     terlihat: set[str] = set()
     # (kategori, kode) -> id_indikator. Sheet nilai TIDAK boleh digabung lewat
     # "ID Indikator": kedua sheet memakai penomoran IUP yang berbeda, sehingga
@@ -104,15 +107,24 @@ def transformasi_sumber_database(isi: dict[str, Any]) -> dict[str, Any]:
         kode_master = _teks(baris.get("Kode Indikator"))
         if kode_master:
             indeks_kode[(kategori, kode_master)] = iid
+        ringkas.append(
+            {
+                "id_indikator": iid,
+                "kategori": kategori,
+                "kelompok": _teks(baris.get("Kelompok / Pilar")),
+                "arah_pembangunan": _teks(baris.get("Arah Pembangunan")),
+                "kode_indikator": kode_master,
+                "nama_indikator": _teks(baris.get("Nama Indikator (RPJPD Provinsi / dipakai Kaltara)")),
+            }
+        )
         kolom_indikator = {
             "id_indikator": iid,
             "kategori": kategori,
             "nomor": int(nomor),
-            "kode_indikator": _teks(baris.get("Kode Indikator")),
+            "kode_indikator": kode_master,
             "nama_indikator": _teks(baris.get("Nama Indikator (RPJPD Provinsi / dipakai Kaltara)")),
             "kelompok": _teks(baris.get("Kelompok / Pilar")),
             "kelompok_makro": _teks(baris.get("Kelompok Makro")),
-            "arah_pembangunan": _teks(baris.get("Arah Pembangunan")),
             "satuan": None,
             "opd_pengampu": _teks(baris.get("Perangkat Daerah Pengampu (Kaltara)")),
             "sumber_data": _teks(baris.get("Sumber Data (RPJPD Provinsi)")),
@@ -145,6 +157,18 @@ def transformasi_sumber_database(isi: dict[str, Any]) -> dict[str, Any]:
                 "sumber_metadata": "master-terklasifikasi",
             }
         )
+
+    # Kolom turunan kerangka pembangunan memakai aturan yang sama dengan ekspor
+    # seed (`scripts/ekspor_seed_indikator.py`). Nilai None tidak disertakan —
+    # seperti `kelompok_makro` di atas — supaya unggahan admin tidak
+    # mengosongkan klasifikasi yang sudah diisi lewat CRUD.
+    klasifikasi = klasifikasi_kerangka(ringkas)
+    for kolom in indikator:
+        for nama, nilai_kolom in klasifikasi.get(kolom["id_indikator"], {}).items():
+            if nilai_kolom is None:
+                kolom.pop(nama, None)
+            else:
+                kolom[nama] = nilai_kolom
 
     nilai: list[dict[str, Any]] = []
     kunci_nilai: set[tuple[str, int, str]] = set()

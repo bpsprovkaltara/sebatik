@@ -185,6 +185,30 @@ def test_transformasi_tanpa_kolom_makro_tidak_menghasil_kunci():
     assert all("kelompok_makro" not in i for i in dataset["data"]["indikator"])
 
 
+def test_transformasi_menurunkan_klasifikasi_kerangka():
+    """Kolom 'Arah Pembangunan' dipisah per kategori; kolom kosong tak ikut.
+
+    Baris IUP tidak boleh membawa `arah_pembangunan` berisi kode IE — kunci
+    yang tak ada mencegah unggahan mengosongkan koreksi admin.
+    """
+    dataset = transformasi_sumber_database(sumber_database())
+    indikator = {i["id_indikator"]: i for i in dataset["data"]["indikator"]}
+
+    isv = indikator["ISV-001"]
+    assert isv["sasaran_visi"] == "Arah"
+    assert isv["arah_pembangunan"] == "Arah"
+    assert "misi_agenda" not in isv
+    assert "arah_ie" not in isv
+    assert "indikator_induk" not in isv
+
+    iup = indikator["IUP-007"]
+    assert iup["misi_agenda"] == "Kelompok"
+    assert iup["arah_ie"] == "Arah"
+    assert iup["indikator_induk"] == "Indikator 7"
+    assert "sasaran_visi" not in iup
+    assert "arah_pembangunan" not in iup
+
+
 def test_muat_dataset_mengisi_kelompok_makro(session):
     session.add(Indikator(id_indikator="ISV-001", kategori="ISV", nomor=1, nama_indikator="Lama"))
     session.flush()

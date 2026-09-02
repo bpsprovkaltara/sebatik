@@ -58,58 +58,10 @@ NAMA_ARAH = (
     "Berketahanan Energi, Air, dan Kemandirian Pangan",
     "Resiliensi terhadap Bencana dan Perubahan Iklim",
 )
-NAMA_IUP = (
-    "Usia Harapan Hidup",
-    "Kesehatan Ibu dan Anak",
-    "Penanganan Tuberkulosis",
-    "Cakupan Kepesertaan Jaminan Kesehatan Nasional",
-    "Hasil Pembelajaran",
-    "Rata-rata Lama Sekolah",
-    "Harapan Lama Sekolah",
-    "Proporsi Penduduk Berkualifikasi Pendidikan Tinggi",
-    "Pekerja Lulusan Pendidikan Menengah dan Tinggi di Bidang Keahlian Menengah Tinggi",
-    "Tingkat Kemiskinan",
-    "Cakupan Kepesertaan Jaminan Sosial Ketenagakerjaan",
-    "Penyandang Disabilitas Bekerja di Sektor Formal",
-    "Produktivitas Industri dan Pertanian",
-    "Pembentukan Modal Tetap Bruto",
-    "Tingkat Pengangguran Terbuka",
-    "Tingkat Partisipasi Angkatan Kerja Perempuan",
-    "Kontribusi Pariwisata terhadap PDRB",
-    "Kontribusi Ekonomi Kreatif terhadap PDRB",
-    "Produktivitas Perkotaan",
-    "Biaya Logistik",
-    "Pembentukan Modal Tetap Bruto terhadap PDRB",
-    "Ekspor Barang dan Jasa",
-    "Kota dan Desa Maju, Inklusif, dan Berkelanjutan",
-    "Indeks Reformasi Hukum",
-    "Indeks Sistem Pemerintahan Berbasis Elektronik",
-    "Indeks Pelayanan Publik",
-    "Indeks Integritas Nasional",
-    "Indeks Pembangunan Hukum",
-    "Rasa Aman di Lingkungan Tempat Tinggal",
-    "Indeks Demokrasi Indonesia",
-    "Rasio Pajak Daerah terhadap PDRB",
-    "Tingkat Inflasi",
-    "Pendalaman dan Intermediasi Sektor Keuangan",
-    "Inklusi Keuangan",
-    "Ketangguhan Diplomasi",
-    "Ketangguhan Pertahanan",
-    "Indeks Pembangunan Kebudayaan",
-    "Indeks Kerukunan Umat Beragama",
-    "Indeks Pembangunan Kualitas Keluarga",
-    "Indeks Ketimpangan Gender",
-    "Indeks Pengelolaan Keanekaragaman Hayati",
-    "Kualitas Lingkungan Hidup",
-    "Ketahanan Energi, Air, dan Pangan",
-    "Indeks Risiko Bencana",
-    "Persentase Penurunan Emisi GRK",
-)
 NAMA_KELOMPOK_BUKU = {
     "sasaran_visi": NAMA_SASARAN_VISI,
     "misi_agenda": NAMA_MISI,
     "arah_ie": NAMA_ARAH,
-    "indikator_induk": NAMA_IUP,
 }
 
 
@@ -185,10 +137,16 @@ def _kelompok_dimensi(daftar: list, kolom: str) -> list[dict[str, object]]:
     hasil = []
     for urutan, nama_asli in enumerate(dict.fromkeys(getattr(item, kolom) for item in daftar), start=1):
         anggota = [item for item in daftar if getattr(item, kolom) == nama_asli]
-        nama_buku = NAMA_KELOMPOK_BUKU[kolom][urutan - 1]
+        if kolom == "indikator_induk":
+            # Nama 45 indikator utama diambil dari kolom F workbook (nilai
+            # tersimpan), bukan pemetaan urutan: urutan kemunculan nomor kode
+            # (1..45) tidak sama dengan urutan daftar buku.
+            nama = nama_asli
+        else:
+            nama = NAMA_KELOMPOK_BUKU[kolom][urutan - 1]
         hasil.append(
             {
-                "nama": nama_buku,
+                "nama": nama,
                 "jumlah_indikator": len(anggota),
                 "id_indikator": [item.id_indikator for item in anggota],
             }

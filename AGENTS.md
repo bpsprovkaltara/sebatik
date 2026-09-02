@@ -26,6 +26,10 @@ python -m alembic -c backend/alembic.ini downgrade -1
 python -m backend.app.cli seed --tampilkan-sandi
 python -m backend.app.cli periksa
 
+# Isi ulang klasifikasi kerangka (sasaran_visi, misi_agenda, arah_ie,
+# indikator_induk) yang masih kosong pada instalasi lama — dari fixture seed
+python -m backend.app.cli perbarui-klasifikasi
+
 # Pindahkan data dari pemasangan SQLite lama
 python scripts/migrasi_ke_skema_target.py --periksa
 python scripts/migrasi_ke_skema_target.py --jalankan
@@ -124,6 +128,7 @@ OPERATOR (wilayah) -> MENUNGGU_VERIFIKASI -> VERIFIKATOR/ADMIN -> DISETUJUI / DI
 - **`arah_baik` belum lengkap.** 63 dari 86 indikator belum punya arah baik terverifikasi, sehingga capaiannya berstatus `BELUM_ADA_DATA`. Diisi lewat `PUT /api/v1/arah-baik/{id}`. Ini kondisi data, bukan bug.
 - **Skema hanya lewat Alembic.** Tidak ada migrasi atau seed yang berjalan saat modul diimpor. Jangan menambahkannya kembali.
 - **ETL data-driven.** Jangan menambahkan nomor baris/kolom atau rentang tahun ke kode; tempatnya di `src/etl/config/workbook.yaml`.
+- **Klasifikasi kerangka.** `sasaran_visi`, `misi_agenda`, `arah_ie`, `indikator_induk` tidak pernah tertulis eksplisit di workbook — diturunkan dari kolom C/D (dan E/F untuk `indikator_induk`) oleh `src/etl/transform/klasifikasi.py`. Ubah derivasi di sana, bukan di dua pemanggil (`scripts/ekspor_seed_indikator.py` dan `src/etl/database.py`) yang memakainya.
 - **Kontrak API.** `tests/api/test_kontrak.py` menjaga bentuk respons publik. Bila kontrak memang perlu berubah, ubah tesnya dalam commit yang sama beserta alasannya.
 - **Tautan frontend.** Rute didefinisikan di `frontend/src/lib/rute.js`. Tautan hash lama (`#capaian`) masih dialihkan otomatis; jangan membuat tautan baru dalam bentuk itu.
 - **Sesi dua token.** Token akses berumur 2 jam dan dikirim di header `Authorization`; sesi disambung token segar berumur 24 jam yang hidup sebagai cookie httpOnly di `/api/v1/auth`. `api/client.js` menyegarkan sekali saat 401 lalu mengulang permintaan — jangan menambahkan penanganan 401 sendiri di halaman. Keluar harus lewat `keluarSesi()` supaya cookie segar ikut dihapus.

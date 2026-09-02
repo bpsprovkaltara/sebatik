@@ -8,8 +8,6 @@
       "nama_indikator": "PDRB per Kapita (Rp Juta)",
       "kelompok": "Sasaran Visi Indonesia Emas 2045",
       "kelompok_makro": "Makro - Ekonomi",
-      "arah_pembangunan": "Peningkatan Pendapatan per Kapita",
-      "arah_ie": null,
       "opd_pengampu": "BPS",
       "sumber_data": "Badan Pusat Statistik",
       "frekuensi": "Tahunan",
@@ -19,7 +17,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] BPS PDRB per Kapita ADHB\n[Keterangan RPJMD / Catatan Kaltara] Menggunakan indikator proxy"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] BPS PDRB per Kapita ADHB\n[Keterangan RPJMD / Catatan Kaltara] Menggunakan indikator proxy",
+      "sasaran_visi": "Peningkatan Pendapatan per Kapita",
+      "misi_agenda": null,
+      "arah_ie": null,
+      "indikator_induk": null,
+      "arah_pembangunan": "Peningkatan Pendapatan per Kapita"
     },
     {
       "id_indikator": "ISV-002",
@@ -29,8 +32,6 @@
       "nama_indikator": "Indeks Ekonomi Biru Indonesia (IBEI)",
       "kelompok": "Sasaran Visi Indonesia Emas 2045",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": "Peningkatan Pendapatan per Kapita",
-      "arah_ie": null,
       "opd_pengampu": "Dinas Perikanan dan Kelautan",
       "sumber_data": "Kementerian PPN/Bappenas",
       "frekuensi": "Setiap tahun",
@@ -40,7 +41,12 @@
       "tahun_terakhir": 2023,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] Sumber data Bapennas\n[Keterangan RPJMD / Catatan Kaltara] Menggunakan indikator proxy"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] Sumber data Bapennas\n[Keterangan RPJMD / Catatan Kaltara] Menggunakan indikator proxy",
+      "sasaran_visi": "Peningkatan Pendapatan per Kapita",
+      "misi_agenda": null,
+      "arah_ie": null,
+      "indikator_induk": null,
+      "arah_pembangunan": "Peningkatan Pendapatan per Kapita"
     },
     {
       "id_indikator": "ISV-003",
@@ -50,8 +56,6 @@
       "nama_indikator": "Kontribusi PDRB Industri Pengolahan (%)",
       "kelompok": "Sasaran Visi Indonesia Emas 2045",
       "kelompok_makro": "Makro - Ekonomi",
-      "arah_pembangunan": "Peningkatan Pendapatan per Kapita",
-      "arah_ie": null,
       "opd_pengampu": "BPS",
       "sumber_data": "Badan Pusat Statistik",
       "frekuensi": "Triwulanan, Tahunan",
@@ -61,7 +65,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] BPS: Distribusi Industri Pengolahan\n[Keterangan RPJMD / Catatan Kaltara] dobel dengan IUP"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] BPS: Distribusi Industri Pengolahan\n[Keterangan RPJMD / Catatan Kaltara] dobel dengan IUP",
+      "sasaran_visi": "Peningkatan Pendapatan per Kapita",
+      "misi_agenda": null,
+      "arah_ie": null,
+      "indikator_induk": null,
+      "arah_pembangunan": "Peningkatan Pendapatan per Kapita"
     },
     {
       "id_indikator": "ISV-004",
@@ -71,8 +80,6 @@
       "nama_indikator": "Tingkat kemiskinan",
       "kelompok": "Sasaran Visi Indonesia Emas 2045",
       "kelompok_makro": "Makro - Sosial & Ketenagakerjaan",
-      "arah_pembangunan": "Pengentasan Kemiskinan dan Ketimpangan",
-      "arah_ie": null,
       "opd_pengampu": "BPS",
       "sumber_data": "Survei Sosial Ekonomi Nasional (Susenas)",
       "frekuensi": "Dua kali per tahun (Maret dan September)",
@@ -82,7 +89,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Periodisitas semesteran (2 nilai per tahun)\n[Keterangan (Rakor Kaltara)] BPS\n[Keterangan RPJMD / Catatan Kaltara] dobel dengan IUP"
+      "catatan_teknis": "[Catatan Kualitas Data] Periodisitas semesteran (2 nilai per tahun)\n[Keterangan (Rakor Kaltara)] BPS\n[Keterangan RPJMD / Catatan Kaltara] dobel dengan IUP",
+      "sasaran_visi": "Pengentasan Kemiskinan dan Ketimpangan",
+      "misi_agenda": null,
+      "arah_ie": null,
+      "indikator_induk": null,
+      "arah_pembangunan": "Pengentasan Kemiskinan dan Ketimpangan"
     },
     {
       "id_indikator": "ISV-005",
@@ -92,8 +104,6 @@
       "nama_indikator": "Rasio gini",
       "kelompok": "Sasaran Visi Indonesia Emas 2045",
       "kelompok_makro": "Makro - Sosial & Ketenagakerjaan",
-      "arah_pembangunan": "Pengentasan Kemiskinan dan Ketimpangan",
-      "arah_ie": null,
       "opd_pengampu": "BPS",
       "sumber_data": "Badan Pusat Statistik, Survei Sosial Ekonomi Nasional",
       "frekuensi": "Dua kali setahun, bulan Maret dan September setiap tahunnya.",
@@ -103,7 +113,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Periodisitas semesteran (2 nilai per tahun)\n[Keterangan (Rakor Kaltara)] BPS"
+      "catatan_teknis": "[Catatan Kualitas Data] Periodisitas semesteran (2 nilai per tahun)\n[Keterangan (Rakor Kaltara)] BPS",
+      "sasaran_visi": "Pengentasan Kemiskinan dan Ketimpangan",
+      "misi_agenda": null,
+      "arah_ie": null,
+      "indikator_induk": null,
+      "arah_pembangunan": "Pengentasan Kemiskinan dan Ketimpangan"
     },
     {
       "id_indikator": "ISV-006",
@@ -113,8 +128,6 @@
       "nama_indikator": "Kontribusi PDRB Provinsi",
       "kelompok": "Sasaran Visi Indonesia Emas 2045",
       "kelompok_makro": "Makro - Ekonomi",
-      "arah_pembangunan": "Pengentasan Kemiskinan dan Ketimpangan",
-      "arah_ie": null,
       "opd_pengampu": "BPS",
       "sumber_data": "Badan Pusat Statistik",
       "frekuensi": "Triwulanan",
@@ -124,7 +137,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan RPJMD / Catatan Kaltara] Menggunakan indikator proxy"
+      "catatan_teknis": "[Keterangan RPJMD / Catatan Kaltara] Menggunakan indikator proxy",
+      "sasaran_visi": "Pengentasan Kemiskinan dan Ketimpangan",
+      "misi_agenda": null,
+      "arah_ie": null,
+      "indikator_induk": null,
+      "arah_pembangunan": "Pengentasan Kemiskinan dan Ketimpangan"
     },
     {
       "id_indikator": "ISV-007",
@@ -134,8 +152,6 @@
       "nama_indikator": "Indeks Daya Saing Daerah",
       "kelompok": "Sasaran Visi Indonesia Emas 2045",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": "Kepemimpinan dan Pengaruh di Dunia Internasional Meningkat",
-      "arah_ie": null,
       "opd_pengampu": "BAPPEDA",
       "sumber_data": null,
       "frekuensi": null,
@@ -145,7 +161,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] data dari luar BPS. butuh pejelasan metadata\n[Keterangan RPJMD / Catatan Kaltara] Menggunakan indikator proxy"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] data dari luar BPS. butuh pejelasan metadata\n[Keterangan RPJMD / Catatan Kaltara] Menggunakan indikator proxy",
+      "sasaran_visi": "Kepemimpinan dan Pengaruh di Dunia Internasional Meningkat",
+      "misi_agenda": null,
+      "arah_ie": null,
+      "indikator_induk": null,
+      "arah_pembangunan": "Kepemimpinan dan Pengaruh di Dunia Internasional Meningkat"
     },
     {
       "id_indikator": "ISV-008",
@@ -155,8 +176,6 @@
       "nama_indikator": "Indeks Modal Manusia",
       "kelompok": "Sasaran Visi Indonesia Emas 2045",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": "Peningkatan Daya Saing Sumber Daya Manusia",
-      "arah_ie": null,
       "opd_pengampu": "BAPPEDA",
       "sumber_data": "SUPAS, SP, SSGI, SKI, BPS, AN Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi",
       "frekuensi": "SSGI: tahunan SKI: 5 tahunan SUPAS dan SP: 10 tahunan Badan Pusat Statistik: tahunan AN Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi: tahunan",
@@ -166,7 +185,12 @@
       "tahun_terakhir": null,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] masuk dalam RPJMD namun data belum ada"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] masuk dalam RPJMD namun data belum ada",
+      "sasaran_visi": "Peningkatan Daya Saing Sumber Daya Manusia",
+      "misi_agenda": null,
+      "arah_ie": null,
+      "indikator_induk": null,
+      "arah_pembangunan": "Peningkatan Daya Saing Sumber Daya Manusia"
     },
     {
       "id_indikator": "ISV-009",
@@ -176,8 +200,6 @@
       "nama_indikator": "Penurunan intensitas emisi GRK",
       "kelompok": "Sasaran Visi Indonesia Emas 2045",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": "Penurunan Emisi GRK menuju Net Zero Emission",
-      "arah_ie": null,
       "opd_pengampu": "Dinas Lingkungan Hidup",
       "sumber_data": "1. Penurunan Emisi Gas Rumah Kaca (GRK): Laporan AKSARA, Kementerian PPN/Bappenas; 2. Produk Domestik Regional Bruto (Harga Konstan 2010): BPS.",
       "frekuensi": "Tahunan",
@@ -187,7 +209,12 @@
       "tahun_terakhir": 2023,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] 1. Penurunan Emisi Gas Rumah Kaca (GRK): Laporan AKSARA, Kementerian PPN/Bappenas; 2. Produk Domestik Regional Bruto (Harga Konstan 2010): BPS.\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] 1. Penurunan Emisi Gas Rumah Kaca (GRK): Laporan AKSARA, Kementerian PPN/Bappenas; 2. Produk Domestik Regional Bruto (Harga Konstan 2010): BPS.\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": "Penurunan Emisi GRK menuju Net Zero Emission",
+      "misi_agenda": null,
+      "arah_ie": null,
+      "indikator_induk": null,
+      "arah_pembangunan": "Penurunan Emisi GRK menuju Net Zero Emission"
     },
     {
       "id_indikator": "ISV-010",
@@ -197,8 +224,6 @@
       "nama_indikator": "Indeks Kualitas Lingkungan Hidup",
       "kelompok": "Sasaran Visi Indonesia Emas 2045",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": "Penurunan Emisi GRK menuju Net Zero Emission",
-      "arah_ie": null,
       "opd_pengampu": "Dinas Lingkungan Hidup",
       "sumber_data": "Data yang dipergunakan dalam perhitungan IKLH berasal dari data pemantauan kualitas lingkungan pada media air, udara, tutupan lahan, tutupan ekosistem gambut, dan air laut yang dilakukan oleh Pemerintah Daerah Provinsi",
       "frekuensi": "Data pemantauan yang dipergunakan dalam perhitungan IKLH adalah data pemantauan tahun berjalan dengan durasi pemantauan 1 tahun",
@@ -208,7 +233,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan RPJMD / Catatan Kaltara] Tidak Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan RPJMD / Catatan Kaltara] Tidak Masuk RPJMD Kaltara",
+      "sasaran_visi": "Penurunan Emisi GRK menuju Net Zero Emission",
+      "misi_agenda": null,
+      "arah_ie": null,
+      "indikator_induk": null,
+      "arah_pembangunan": "Penurunan Emisi GRK menuju Net Zero Emission"
     },
     {
       "id_indikator": "IUP-001",
@@ -218,8 +248,6 @@
       "nama_indikator": "Usia Harapan Hidup",
       "kelompok": "Transformasi Sosial",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE1 - Kesehatan untuk Semua",
       "opd_pengampu": "BPS",
       "sumber_data": "Proyeksi dari SUPAS dan SP sebagai proksi/pendekatan",
       "frekuensi": "SP: 10 tahunan SUPAS: 10 tahunan",
@@ -229,7 +257,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] BPS\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] BPS\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Sosial",
+      "arah_ie": "IE1 - Kesehatan untuk Semua",
+      "indikator_induk": "Usia Harapan Hidup",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-002",
@@ -239,8 +272,6 @@
       "nama_indikator": "Kesehatan Ibu dan Anak: Angka Kematian Ibu",
       "kelompok": "Transformasi Sosial",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE1 - Kesehatan untuk Semua",
       "opd_pengampu": "Dinas Kesehatan",
       "sumber_data": "Sensus Penduduk (SP) dan Survei Penduduk Antar Sensus (SUPAS)",
       "frekuensi": "Sensus Penduduk (SP): 10 tahunan Survei Penduduk Antar Sensus (SUPAS): 10 tahunan",
@@ -250,7 +281,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Sosial",
+      "arah_ie": "IE1 - Kesehatan untuk Semua",
+      "indikator_induk": "Kesehatan Ibu dan Anak",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-003",
@@ -260,8 +296,6 @@
       "nama_indikator": "Kesehatan Ibu dan Anak: Prevalensi stunting (pendek dan sangat pendek) pada balita",
       "kelompok": "Transformasi Sosial",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE1 - Kesehatan untuk Semua",
       "opd_pengampu": "Dinas Kesehatan",
       "sumber_data": "SSGI Survei Kesehatan Indonesia perlu dieksplor penggunaan data program Kementerian Kesehatan (E-PPGBM) untuk penyediaan data tahunan",
       "frekuensi": "SSGI: tahunan Survei Kesehatan Indonesia : 5 tahunan",
@@ -271,7 +305,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] SSGI Kemenkes\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] SSGI Kemenkes\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Sosial",
+      "arah_ie": "IE1 - Kesehatan untuk Semua",
+      "indikator_induk": "Kesehatan Ibu dan Anak",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-004",
@@ -281,8 +320,6 @@
       "nama_indikator": "Insidensi Tuberkulosis (per 100.000 penduduk): Cakupan penemuan kasus Tuberkulosis (treatment coverage)",
       "kelompok": "Transformasi Sosial",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE1 - Kesehatan untuk Semua",
       "opd_pengampu": "Dinas Kesehatan",
       "sumber_data": "Data Program Kementerian Kesehatan",
       "frekuensi": "Tahunan",
@@ -292,7 +329,12 @@
       "tahun_terakhir": 2024,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia, dari Dinkes/Kemenkes\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia, dari Dinkes/Kemenkes\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Sosial",
+      "arah_ie": "IE1 - Kesehatan untuk Semua",
+      "indikator_induk": "Insidensi Tuberkulosis (per 100.000 penduduk)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-005",
@@ -302,8 +344,6 @@
       "nama_indikator": "Cakupan kepesertaan jaminan kesehatan nasional",
       "kelompok": "Transformasi Sosial",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE1 - Kesehatan untuk Semua",
       "opd_pengampu": "BPJS",
       "sumber_data": "BPJS DJSN",
       "frekuensi": "Tahunan",
@@ -313,7 +353,12 @@
       "tahun_terakhir": 2024,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] sumber data BPJS dan DJSN menurut bukped\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] sumber data BPJS dan DJSN menurut bukped\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Sosial",
+      "arah_ie": "IE1 - Kesehatan untuk Semua",
+      "indikator_induk": "Cakupan kepesertaan jaminan kesehatan nasional",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-006",
@@ -323,8 +368,6 @@
       "nama_indikator": "Persentase kabupaten/kota yang mencapai standar kompetensi minimum pada asesmen tingkat nasional untuk: i) Literasi Membaca",
       "kelompok": "Transformasi Sosial",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE2 - Pendidikan Berkualitas yang Merata",
       "opd_pengampu": "Dinas Pendidikan",
       "sumber_data": "Asesmen Nasional, Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi",
       "frekuensi": "Tahunan",
@@ -334,7 +377,12 @@
       "tahun_terakhir": null,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Sosial",
+      "arah_ie": "IE2 - Pendidikan Berkualitas yang Merata",
+      "indikator_induk": "Hasil Pembelajaran",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-007",
@@ -344,8 +392,6 @@
       "nama_indikator": "Persentase satuan pendidikan yang mencapai standar kompetensi minimum pada asesmen tingkat nasional untuk: ii) Numerasi",
       "kelompok": "Transformasi Sosial",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE2 - Pendidikan Berkualitas yang Merata",
       "opd_pengampu": "Dinas Pendidikan",
       "sumber_data": "Asesmen Nasional, Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi",
       "frekuensi": "Tahunan",
@@ -355,7 +401,12 @@
       "tahun_terakhir": null,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Sosial",
+      "arah_ie": "IE2 - Pendidikan Berkualitas yang Merata",
+      "indikator_induk": "Hasil Pembelajaran",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-008",
@@ -365,8 +416,6 @@
       "nama_indikator": "Persentase kabupaten/kota yang mencapai standar kompetensi minimum pada asesmen tingkat nasional untuk: i) Literasi Membaca",
       "kelompok": "Transformasi Sosial",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE2 - Pendidikan Berkualitas yang Merata",
       "opd_pengampu": null,
       "sumber_data": "Asesmen Nasional, Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi",
       "frekuensi": "Tahunan",
@@ -376,7 +425,12 @@
       "tahun_terakhir": null,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025; Belum ada target\n[Keterangan RPJMD / Catatan Kaltara] Tidak Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025; Belum ada target\n[Keterangan RPJMD / Catatan Kaltara] Tidak Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Sosial",
+      "arah_ie": "IE2 - Pendidikan Berkualitas yang Merata",
+      "indikator_induk": "Hasil Pembelajaran",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-009",
@@ -386,8 +440,6 @@
       "nama_indikator": "Persentase satuan pendidikan yang mencapai standar",
       "kelompok": "Transformasi Sosial",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE2 - Pendidikan Berkualitas yang Merata",
       "opd_pengampu": null,
       "sumber_data": "Asesmen Nasional, Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi",
       "frekuensi": "Tahunan",
@@ -397,7 +449,12 @@
       "tahun_terakhir": null,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025; Belum ada target\n[Keterangan RPJMD / Catatan Kaltara] Tidak Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025; Belum ada target\n[Keterangan RPJMD / Catatan Kaltara] Tidak Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Sosial",
+      "arah_ie": "IE2 - Pendidikan Berkualitas yang Merata",
+      "indikator_induk": "Hasil Pembelajaran",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-010",
@@ -407,8 +464,6 @@
       "nama_indikator": "Hasil Pembelajaran: Rata-rata lama sekolah penduduk usia di atas 15 tahun (tahun)",
       "kelompok": "Transformasi Sosial",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE2 - Pendidikan Berkualitas yang Merata",
       "opd_pengampu": "BPS",
       "sumber_data": "Susenas, Badan Pusat Statistik",
       "frekuensi": "Tahunan (hasil survei bulan Maret di setiap tahunnya)",
@@ -418,7 +473,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] BPS\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] BPS\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Sosial",
+      "arah_ie": "IE2 - Pendidikan Berkualitas yang Merata",
+      "indikator_induk": "Hasil Pembelajaran",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-011",
@@ -428,8 +488,6 @@
       "nama_indikator": "Hasil Pembelajaran: Harapan lama sekolah",
       "kelompok": "Transformasi Sosial",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE2 - Pendidikan Berkualitas yang Merata",
       "opd_pengampu": "BPS",
       "sumber_data": "Susenas, Badan Pusat Statistik",
       "frekuensi": "Tahunan (hasil survei bulan Maret di setiap tahunnya)",
@@ -439,7 +497,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] BPS\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] BPS\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Sosial",
+      "arah_ie": "IE2 - Pendidikan Berkualitas yang Merata",
+      "indikator_induk": "Hasil Pembelajaran",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-012",
@@ -449,8 +512,6 @@
       "nama_indikator": "Proporsi Penduduk Berusia 15 Tahun ke atas yang Berkualifikasi Pendidikan Tinggi (%)",
       "kelompok": "Transformasi Sosial",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE2 - Pendidikan Berkualitas yang Merata",
       "opd_pengampu": "BPS",
       "sumber_data": "Survei Sosial Ekonomi Nasional (Susenas) oleh Badan Pusat Statistik (BPS)",
       "frekuensi": "Tahunan",
@@ -460,7 +521,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Target 2045 bukan angka tunggal (\"11,92 - 12,67\")\n[Keterangan (Rakor Kaltara)] BPS: Susenas\n[Keterangan RPJMD / Catatan Kaltara] Tidak Masuk RPJMD Kaltara, digantikan oleh proxy"
+      "catatan_teknis": "[Catatan Kualitas Data] Target 2045 bukan angka tunggal (\"11,92 - 12,67\")\n[Keterangan (Rakor Kaltara)] BPS: Susenas\n[Keterangan RPJMD / Catatan Kaltara] Tidak Masuk RPJMD Kaltara, digantikan oleh proxy",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Sosial",
+      "arah_ie": "IE2 - Pendidikan Berkualitas yang Merata",
+      "indikator_induk": "Proporsi Penduduk Berusia 15 Tahun ke atas yang Berkualifikasi Pendidikan Tinggi (%)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-013",
@@ -470,8 +536,6 @@
       "nama_indikator": "Persentase pekerja lulusan pendidikan menengah dan tinggi yang bekerja di bidang keahlian menengah tinggi",
       "kelompok": "Transformasi Sosial",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE2 - Pendidikan Berkualitas yang Merata",
       "opd_pengampu": "Dinas Sosial",
       "sumber_data": "Survei Angkatan Kerja Nasional (Sakernas) oleh Badan Pusat Statistik (BPS)",
       "frekuensi": "Dua kali per tahun (Februari dan Agustus), namun yang digunakan adalah publikasi Agustus.",
@@ -481,7 +545,12 @@
       "tahun_terakhir": null,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] (Sakernas) definisi bidang keahlian menengah tinggi tidak ada ukuran jelasnya\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] (Sakernas) definisi bidang keahlian menengah tinggi tidak ada ukuran jelasnya\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Sosial",
+      "arah_ie": "IE2 - Pendidikan Berkualitas yang Merata",
+      "indikator_induk": "Persentase pekerja lulusan pendidikan menengah dan tinggi yang bekerja di bidang keahlian menengah tinggi",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-014",
@@ -491,8 +560,6 @@
       "nama_indikator": "Tingkat kemiskinan",
       "kelompok": "Transformasi Sosial",
       "kelompok_makro": "Makro - Sosial & Ketenagakerjaan",
-      "arah_pembangunan": null,
-      "arah_ie": "IE3 - Perlindungan Sosial yang Adaptif",
       "opd_pengampu": "BPS",
       "sumber_data": "Survei Sosial Ekonomi Nasional (Susenas)",
       "frekuensi": "Dua kali per tahun (Maret dan September)",
@@ -502,7 +569,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Periodisitas semesteran (2 nilai per tahun)\n[Keterangan (Rakor Kaltara)] BPS\n[Keterangan RPJMD / Catatan Kaltara] Bingung, Apa bedanya dengan tingkat kemiskinan yang di ISV"
+      "catatan_teknis": "[Catatan Kualitas Data] Periodisitas semesteran (2 nilai per tahun)\n[Keterangan (Rakor Kaltara)] BPS\n[Keterangan RPJMD / Catatan Kaltara] Bingung, Apa bedanya dengan tingkat kemiskinan yang di ISV",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Sosial",
+      "arah_ie": "IE3 - Perlindungan Sosial yang Adaptif",
+      "indikator_induk": "Tingkat kemiskinan",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-015",
@@ -512,8 +584,6 @@
       "nama_indikator": "Cakupan kepesertaan jaminan sosial ketenagakerjaan",
       "kelompok": "Transformasi Sosial",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE3 - Perlindungan Sosial yang Adaptif",
       "opd_pengampu": "Dinas Pendidikan",
       "sumber_data": "BPJS Ketenagakerjaan dan BPS, Susenas.",
       "frekuensi": "Setiap bulan dan survei dua kali setahun, bulan Maret dan September setiap tahunnya.",
@@ -523,7 +593,12 @@
       "tahun_terakhir": 2024,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] BPS: Sakernas (di Susenas tidak bisa mengolah data jaminan sosial ketenagakerjaan)\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] BPS: Sakernas (di Susenas tidak bisa mengolah data jaminan sosial ketenagakerjaan)\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Sosial",
+      "arah_ie": "IE3 - Perlindungan Sosial yang Adaptif",
+      "indikator_induk": "Cakupan kepesertaan jaminan sosial ketenagakerjaan",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-016",
@@ -533,8 +608,6 @@
       "nama_indikator": "Persentase penyandang disabilitas bekerja di sektor formal (%)",
       "kelompok": "Transformasi Sosial",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE3 - Perlindungan Sosial yang Adaptif",
       "opd_pengampu": "Dinas Ketenagakerjaan dan Migrasi",
       "sumber_data": "Survei Angkatan Kerja Nasional (Sakernas)",
       "frekuensi": null,
@@ -544,7 +617,12 @@
       "tahun_terakhir": null,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] BPS: Sakernas\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] BPS: Sakernas\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Sosial",
+      "arah_ie": "IE3 - Perlindungan Sosial yang Adaptif",
+      "indikator_induk": "Persentase penyandang disabilitas bekerja di sektor formal (%)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-017",
@@ -554,8 +632,6 @@
       "nama_indikator": "Produktivitas Industri dan Pertanian: Rasio PDRB Industri Pengolahan (%)",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Makro - Ekonomi",
-      "arah_pembangunan": null,
-      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
       "opd_pengampu": "BPS",
       "sumber_data": "Badan Pusat Statistik",
       "frekuensi": "Triwulanan, Tahunan",
@@ -565,7 +641,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] BPS: Distribusi Industri Pengolahan\n[Keterangan RPJMD / Catatan Kaltara] Bingung, Apa bedanya dengan Kontirubsi industri manufaktur yang di ISV"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] BPS: Distribusi Industri Pengolahan\n[Keterangan RPJMD / Catatan Kaltara] Bingung, Apa bedanya dengan Kontirubsi industri manufaktur yang di ISV",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
+      "indikator_induk": "Produktivitas Industri dan Pertanian",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-018",
@@ -575,8 +656,6 @@
       "nama_indikator": "Produktivitas Industri dan Pertanian: Pertumbuhan PDRB Pertanian, Kehutanan dan Perikanan (%)",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Makro - Ekonomi",
-      "arah_pembangunan": null,
-      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
       "opd_pengampu": "BPS",
       "sumber_data": null,
       "frekuensi": null,
@@ -586,7 +665,12 @@
       "tahun_terakhir": null,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Metadata belum tersedia di buku\n[Keterangan (Rakor Kaltara)] BPS: Laju Perumbuhan PDRB Pertanian, Kehutanan, dan Perikanan\n[Keterangan RPJMD / Catatan Kaltara] Tidak Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Metadata belum tersedia di buku\n[Keterangan (Rakor Kaltara)] BPS: Laju Perumbuhan PDRB Pertanian, Kehutanan, dan Perikanan\n[Keterangan RPJMD / Catatan Kaltara] Tidak Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
+      "indikator_induk": "Produktivitas Industri dan Pertanian",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-019",
@@ -596,8 +680,6 @@
       "nama_indikator": "Produktivitas Industri dan Pertanian: Pertumbuhan PDRB Sektor Industri Pengolahan Nonmigas Provinsi",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Makro - Ekonomi",
-      "arah_pembangunan": null,
-      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
       "opd_pengampu": "BPS",
       "sumber_data": null,
       "frekuensi": null,
@@ -607,7 +689,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada target; Metadata belum tersedia di buku\n[Keterangan (Rakor Kaltara)] BPS: Laju Perumbuhan PDRB Industri Pengolahan Nonmigas\n[Keterangan RPJMD / Catatan Kaltara] Bingung, Apa bedanya dengan Kontirubsi industri manufaktur yang di ISV"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada target; Metadata belum tersedia di buku\n[Keterangan (Rakor Kaltara)] BPS: Laju Perumbuhan PDRB Industri Pengolahan Nonmigas\n[Keterangan RPJMD / Catatan Kaltara] Bingung, Apa bedanya dengan Kontirubsi industri manufaktur yang di ISV",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
+      "indikator_induk": "Produktivitas Industri dan Pertanian",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-020",
@@ -617,8 +704,6 @@
       "nama_indikator": "Rasio PDRB Penyediaan Akomodasi Makan dan Minum (%)",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Makro - Ekonomi",
-      "arah_pembangunan": null,
-      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
       "opd_pengampu": "BPS",
       "sumber_data": "Badan Pusat Statistik Daerah, Kementerian Pariwisata dan Ekonomi Kreatif",
       "frekuensi": "Tahunan",
@@ -628,7 +713,12 @@
       "tahun_terakhir": null,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy"
+      "catatan_teknis": "[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
+      "indikator_induk": "Jumlah Tamu Wisatawan Mancanegara (Ribu Orang)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-021",
@@ -638,8 +728,6 @@
       "nama_indikator": "Jumlah Tamu Wisatawan Mancanegara (Ribu Orang)",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
       "opd_pengampu": "Dinas Pariwisata",
       "sumber_data": "Badan Pusat Statistik, Kementerian Pariwisata dan Ekonomi Kreatif",
       "frekuensi": "Tahunan",
@@ -649,7 +737,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Satuan target 2045 tidak konsisten dengan target 2025-2029\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy"
+      "catatan_teknis": "[Catatan Kualitas Data] Satuan target 2045 tidak konsisten dengan target 2025-2029\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
+      "indikator_induk": "Jumlah Tamu Wisatawan Mancanegara (Ribu Orang)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-022",
@@ -659,8 +752,6 @@
       "nama_indikator": "Nilai Tambah Ekonomi Kreatif (Rupiah)",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
       "opd_pengampu": "Dinas Pariwisata",
       "sumber_data": "Badan Pusat Statistik daerah, Kementerian Pariwisata dan Ekonomi Kreatif",
       "frekuensi": "Tahunan",
@@ -670,7 +761,12 @@
       "tahun_terakhir": null,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data tidak tersedia, subsektor yang digunakan berbeda.\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara, tapi bingung dengan metadatanya"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data tidak tersedia, subsektor yang digunakan berbeda.\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara, tapi bingung dengan metadatanya",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
+      "indikator_induk": "Nilai Tambah Ekonomi Kreatif (Rupiah)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-023",
@@ -680,8 +776,6 @@
       "nama_indikator": "Proporsi Jumlah Usaha Kecil dan Menengah Non Pertanian pada Level Provinsi",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
       "opd_pengampu": "Dinas Koperasi, UKM",
       "sumber_data": "• Sensus Ekonomi (10 tahun sekali). • Data Pendataan Lengkap UMKM, Kementerian Koperasi dan UKM (masih dalam tahap pengumpulan dan pengembangan) • Data UMKM yang dikumpulkan oleh daerah",
       "frekuensi": "Tahunan",
@@ -691,7 +785,12 @@
       "tahun_terakhir": 2024,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara, menggunakan indikator proxy"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara, menggunakan indikator proxy",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
+      "indikator_induk": "Return on Asset (ROA) BUMD",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-024",
@@ -701,8 +800,6 @@
       "nama_indikator": "Proporsi Jumlah Industri Kecil dan Menengah (IKM) (%)",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
       "opd_pengampu": null,
       "sumber_data": "• Survei Industri Kecil dan Menengah, Badan Pusat Statistik • Survei Industri Menengah dan Besar, Badan Pusat Statistik",
       "frekuensi": "Tahunan",
@@ -712,7 +809,12 @@
       "tahun_terakhir": null,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025; Belum ada target\n[Keterangan RPJMD / Catatan Kaltara] Terdapat pada Pedoman RPJPD Provinsi, belum masuk daftar pemantauan Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025; Belum ada target\n[Keterangan RPJMD / Catatan Kaltara] Terdapat pada Pedoman RPJPD Provinsi, belum masuk daftar pemantauan Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
+      "indikator_induk": "Return on Asset (ROA) BUMD",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-025",
@@ -722,8 +824,6 @@
       "nama_indikator": "Produktivitas UMKM, Koperasi, BUMN: Rasio Kewirausahaan",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
       "opd_pengampu": "Dinas Koperasi, UKM",
       "sumber_data": "Survei Angkatan Kerja Nasional (Sakernas). Badan Pusat Statistik",
       "frekuensi": "Sakernas dilaksanakan dua kali dalam setahun (Februari dan Agustus). Perhitungan untuk indikator merujuk pada Sakernas bulan Agustus.",
@@ -733,7 +833,12 @@
       "tahun_terakhir": 2024,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] BPS: Sakernas\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] BPS: Sakernas\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
+      "indikator_induk": "Return on Asset (ROA) BUMD",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-026",
@@ -743,8 +848,6 @@
       "nama_indikator": "Rasio Volume Usaha Koperasi terhadap PDRB",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
       "opd_pengampu": "Dinas Koperasi, UKM",
       "sumber_data": "• Volume usaha koperasi daerah: ODS Koperasi. Kementerian Koperasi dan UKM. • PDRB: PDRB Seri 2010. Badan Pusat Statistik.",
       "frekuensi": "Tahunan",
@@ -754,7 +857,12 @@
       "tahun_terakhir": 2024,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] PDRB ADHB Kaltara (Juta Rupiah) 2021: 111.530.221,6 2022: 138.674.956,6 2023: 147.278.623,3 2024: 146.976.698,9 2025: 156.025.744,7 Sumber data volume usaha koperasi daerah dari ODS Koperasi. Kementerian Koperasi dan UKM\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] PDRB ADHB Kaltara (Juta Rupiah) 2021: 111.530.221,6 2022: 138.674.956,6 2023: 147.278.623,3 2024: 146.976.698,9 2025: 156.025.744,7 Sumber data volume usaha koperasi daerah dari ODS Koperasi. Kementerian Koperasi dan UKM\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
+      "indikator_induk": "Return on Asset (ROA) BUMD",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-027",
@@ -764,8 +872,6 @@
       "nama_indikator": "Return on Asset (ROA) BUMD",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
       "opd_pengampu": "Dinas Koperasi, UKM",
       "sumber_data": "LKPD, BPS, Laporan keuangan BUMD. (*) *menyesuaikan ketersediaan data di daerah dan akan dikonfirmasi lebih lanjut",
       "frekuensi": "Tahunan",
@@ -775,7 +881,12 @@
       "tahun_terakhir": null,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
+      "indikator_induk": "Return on Asset (ROA) BUMD",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-028",
@@ -785,8 +896,6 @@
       "nama_indikator": "Penciptaan Lapangan Kerja yang Baik: Tingkat Pengangguran Terbuka (Semester 1;Semester 2)",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Makro - Sosial & Ketenagakerjaan",
-      "arah_pembangunan": null,
-      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
       "opd_pengampu": "BPS",
       "sumber_data": "Badan Pusat Statistik: Survei Angkatan Kerja Nasional (Sakernas)",
       "frekuensi": "Dua kali per tahun (Februari dan Agustus)",
@@ -796,7 +905,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Realisasi 2021 bukan angka tunggal (\"4.67;4.58\"); Periodisitas semesteran (2 nilai per tahun)\n[Keterangan (Rakor Kaltara)] BPS: Sakernas\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Realisasi 2021 bukan angka tunggal (\"4.67;4.58\"); Periodisitas semesteran (2 nilai per tahun)\n[Keterangan (Rakor Kaltara)] BPS: Sakernas\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
+      "indikator_induk": "Penciptaan Lapangan Kerja yang Baik",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-029",
@@ -806,8 +920,6 @@
       "nama_indikator": "Penciptaan Lapangan Kerja yang Baik: Proporsi Penciptaan Lapangan Kerja Formal (%)",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Makro - Sosial & Ketenagakerjaan",
-      "arah_pembangunan": null,
-      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
       "opd_pengampu": "Dinas Tenaga Kerja dan Transmigrasi",
       "sumber_data": null,
       "frekuensi": null,
@@ -817,7 +929,12 @@
       "tahun_terakhir": null,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025; Metadata belum tersedia di buku\n[Keterangan (Rakor Kaltara)] tidak ada kondef didalam buku pedomannya\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025; Metadata belum tersedia di buku\n[Keterangan (Rakor Kaltara)] tidak ada kondef didalam buku pedomannya\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
+      "indikator_induk": "Penciptaan Lapangan Kerja yang Baik",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-030",
@@ -827,8 +944,6 @@
       "nama_indikator": "Tingkat Partisipasi Angkatan Kerja Perempuan",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Makro - Sosial & Ketenagakerjaan",
-      "arah_pembangunan": null,
-      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
       "opd_pengampu": "BPS",
       "sumber_data": "Badan Pusat Statistik: Survei Angkatan Kerja Nasional (Sakernas)",
       "frekuensi": "Dua kali per tahun (Februari dan Agustus)",
@@ -838,7 +953,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Periodisitas semesteran (2 nilai per tahun)\n[Keterangan (Rakor Kaltara)] BPS: Sakernas\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Periodisitas semesteran (2 nilai per tahun)\n[Keterangan (Rakor Kaltara)] BPS: Sakernas\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
+      "indikator_induk": "Tingkat Partisipasi Angkatan Kerja Perempuan",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-031",
@@ -848,8 +968,6 @@
       "nama_indikator": "Indeks Inovasi Daerah",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
       "opd_pengampu": "BAPPEDA",
       "sumber_data": null,
       "frekuensi": null,
@@ -859,7 +977,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Metadata belum tersedia di buku\n[Keterangan (Rakor Kaltara)] Data dari eksternal BPS, butuh penjelasan meta data\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Metadata belum tersedia di buku\n[Keterangan (Rakor Kaltara)] Data dari eksternal BPS, butuh penjelasan meta data\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE4 - Iptek, Inovasi, dan Produktivitas Ekonomi",
+      "indikator_induk": "Indeks Inovasi Daerah",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-032",
@@ -869,8 +992,6 @@
       "nama_indikator": "Tingkat Penerapan Ekonomi Hijau: Indeks Ekonomi Hijau",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE5 - Penerapan Ekonomi Hijau",
       "opd_pengampu": "Dinas ESDM",
       "sumber_data": "1. Persentase luas tutupan hutan dari luas daratan (%): Buku Rekalkulasi Penutupan Lahan Indonesia, KLHK 2. Bauran Energi Baru Terbarukan (EBT) dari pasokan energi primer (%): Handbook of Energy and Economy Statistics, Kementerian ESDM 3. Kualitas air permukaan - konsentrasi BOD (mg/L): Statistik Lingkungan Hidup, BPS 4. Kualitas udara - konsentrasi NO2 (µg/m3): Laporan Kualitas Udara, KLHK 5. Persentase penurunan emisi kumulatif dari baseline (%): Laporan Perhitungan AKSARA, Bappenas 6. Penurunan tutupan lahan gambut (%): Balai Besar Sumberdaya Lahan dan Pertanian (Diolah) 7. Intensitas Emisi: Laporan Perhitungan AKSARA, Bappenas 8. Intensitas Energi Final (BOE/2010 IDR miliar): Handbook of Energy and Economy Statistics dan Statistik Ketenagalistrikan, ESDM (Diolah) 9. Produk Domestik Regional Bruto (PDRB) Harga Konstan 2010 (2010 IDR miliar): BPS 10. Produktivitas pertanian (ton/hektar/tahun): Kementerian Pertanian, Kementerian Kelautan dan Perikanan, dan BPS 11. Produktivitas Tenaga Kerja Sektor Industri Manufaktur (IDR juta/orang): BPS 12. Produktivitas Tenaga Kerja Sektor Jasa (IDR juta/orang): BPS 13. Rata-rata Lama Sekolah (tahun): BPS 14. Angka Harapan Hidup (tahun): BPS 15. Tingkat Kemiskinan (%): BPS 16. Tingkat Pengangguran Terbuka (%): BPS",
       "frekuensi": "Tahunan",
@@ -880,7 +1001,12 @@
       "tahun_terakhir": 2023,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data belum tersedia. sumber data dari Bappenas\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data belum tersedia. sumber data dari Bappenas\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE5 - Penerapan Ekonomi Hijau",
+      "indikator_induk": "Tingkat Penerapan Ekonomi Hijau",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-033",
@@ -890,8 +1016,6 @@
       "nama_indikator": "Tingkat Penerapan Ekonomi Hijau: Porsi EBT dalam Bauran Energi Primer (%)",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE5 - Penerapan Ekonomi Hijau",
       "opd_pengampu": "BRIDA",
       "sumber_data": "Kementerian Energi dan Sumber Daya Mineral.",
       "frekuensi": "Tahunan",
@@ -901,7 +1025,12 @@
       "tahun_terakhir": 2024,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data belum tersedia. sumber data dari ESDM\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data belum tersedia. sumber data dari ESDM\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE5 - Penerapan Ekonomi Hijau",
+      "indikator_induk": "Tingkat Penerapan Ekonomi Hijau",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-034",
@@ -911,8 +1040,6 @@
       "nama_indikator": "Indeks Pembangunan Teknologi Informasi dan Komunikasi",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE6 - Transformasi Digital",
       "opd_pengampu": "Dinas Perindustrian dan Perdagangan",
       "sumber_data": "Badan Pusat Statistik (BPS) dan Kementerian Komunikasi dan Informatika",
       "frekuensi": "Tahunan",
@@ -922,7 +1049,12 @@
       "tahun_terakhir": 2024,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data belum tersedia. sumber data BPS dan Komdigi\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data belum tersedia. sumber data BPS dan Komdigi\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE6 - Transformasi Digital",
+      "indikator_induk": "Indeks Pembangunan Teknologi Informasi dan Komunikasi",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-035",
@@ -932,8 +1064,6 @@
       "nama_indikator": "Koefisien Variasi Harga Antar Wilayah Tingkat Provinsi",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Makro - Harga",
-      "arah_pembangunan": null,
-      "arah_ie": "IE7 - Integrasi Ekonomi Domestik dan Global",
       "opd_pengampu": "Dinas Penanaman Modal dan Pelayanan Terpatu Satu Pintu",
       "sumber_data": "Harga Barang Kebutuhan Pokok dan Barang Penting Tahunan di tingkat Kabupaten/Kota Kementerian Perdagangan, melalui Sistem Pemantauan Pasar dan Kebutuhan Pokok (SP2KP)",
       "frekuensi": "Tahunan",
@@ -943,7 +1073,12 @@
       "tahun_terakhir": null,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data belum tersedia; sumber data: kementerian perdagangan\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data belum tersedia; sumber data: kementerian perdagangan\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE7 - Integrasi Ekonomi Domestik dan Global",
+      "indikator_induk": "Koefisien Variasi Harga Antar Wilayah Tingkat Provinsi",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-036",
@@ -953,8 +1088,6 @@
       "nama_indikator": "Pembentukan Modal Tetap Bruto (% PDRB)",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Makro - Ekonomi",
-      "arah_pembangunan": null,
-      "arah_ie": "IE7 - Integrasi Ekonomi Domestik dan Global",
       "opd_pengampu": "BPS",
       "sumber_data": "Badan Pusat Statistik",
       "frekuensi": "Triwulanan dan Tahunan",
@@ -964,7 +1097,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] data berbeda dengan yang di input bapperida. perlu konfirmasi metode penghitungan\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] data berbeda dengan yang di input bapperida. perlu konfirmasi metode penghitungan\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE7 - Integrasi Ekonomi Domestik dan Global",
+      "indikator_induk": "Pembentukan Modal Tetap Bruto (% PDRB)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-037",
@@ -974,8 +1112,6 @@
       "nama_indikator": "Ekspor Barang dan Jasa (% PDRB)",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Makro - Ekonomi",
-      "arah_pembangunan": null,
-      "arah_ie": "IE7 - Integrasi Ekonomi Domestik dan Global",
       "opd_pengampu": "BPS",
       "sumber_data": "Badan Pusat Statistik",
       "frekuensi": "Tahunan",
@@ -985,7 +1121,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] data berbeda dengan yang di input bapperida. perlu konfirmasi metode penghitungan\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] data berbeda dengan yang di input bapperida. perlu konfirmasi metode penghitungan\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE7 - Integrasi Ekonomi Domestik dan Global",
+      "indikator_induk": "Ekspor Barang dan Jasa (% PDRB)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-038",
@@ -995,8 +1136,6 @@
       "nama_indikator": "Kota Maju, Inklusif, dan Berkelanjutan: Rumah tangga dengan akses hunian layak, terjangkau, dan berkelanjutan (%)",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE8 - Perkotaan dan Perdesaan sebagai Pusat Pertumbuhan Ekonomi",
       "opd_pengampu": "BPS",
       "sumber_data": "• Survei Sosial Ekonomi Nasional (Susenas) KOR BPS • Data Kementerian PUPR (untuk mengetahui status pelaksanaan PBG dan SLF di Kabupaten/Kota)",
       "frekuensi": "Tahunan",
@@ -1006,7 +1145,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] BPS: persentase rumah tangga yang memiliki akses terhadap hunian yang layak dan terjangkau\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] BPS: persentase rumah tangga yang memiliki akses terhadap hunian yang layak dan terjangkau\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE8 - Perkotaan dan Perdesaan sebagai Pusat Pertumbuhan Ekonomi",
+      "indikator_induk": "Kota Maju, Inklusif, dan Berkelanjutan",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-039",
@@ -1016,8 +1160,6 @@
       "nama_indikator": "Kota Maju, Inklusif, dan Berkelanjutan: Persentase Desa Mandiri (%)",
       "kelompok": "Transformasi Ekonomi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE8 - Perkotaan dan Perdesaan sebagai Pusat Pertumbuhan Ekonomi",
       "opd_pengampu": "Setda-Biro Organisasi",
       "sumber_data": "Desa yang dikelola oleh Kementerian Desa PDTT",
       "frekuensi": "Tahunan",
@@ -1027,7 +1169,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] DPMD: Data Indeks Desa Membangun untuk wilayah Kalimantan Utara https://dpmd.kaltaraprov.go.id/rekap/idm.php?tahun=&kecamatan=&status=\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] DPMD: Data Indeks Desa Membangun untuk wilayah Kalimantan Utara https://dpmd.kaltaraprov.go.id/rekap/idm.php?tahun=&kecamatan=&status=\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Ekonomi",
+      "arah_ie": "IE8 - Perkotaan dan Perdesaan sebagai Pusat Pertumbuhan Ekonomi",
+      "indikator_induk": "Kota Maju, Inklusif, dan Berkelanjutan",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-040",
@@ -1037,8 +1184,6 @@
       "nama_indikator": "Indeks Reformasi Hukum",
       "kelompok": "Transformasi Tata Kelola",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE9 - Regulasi dan Tata Kelola yang Berintegritas dan Adaptif",
       "opd_pengampu": "Diskominfosantik",
       "sumber_data": "Kementerian Hukum dan HAM",
       "frekuensi": "Tahunan",
@@ -1048,7 +1193,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Tata Kelola",
+      "arah_ie": "IE9 - Regulasi dan Tata Kelola yang Berintegritas dan Adaptif",
+      "indikator_induk": "Indeks Reformasi Hukum",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-041",
@@ -1058,8 +1208,6 @@
       "nama_indikator": "Indeks Sistem Pemerintahan Berbasis Elektronik",
       "kelompok": "Transformasi Tata Kelola",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE9 - Regulasi dan Tata Kelola yang Berintegritas dan Adaptif",
       "opd_pengampu": "Setda-Biro Organisasi",
       "sumber_data": "Kementerian Pendayagunaan Aparatur Negara dan Reformasi Birokrasi.",
       "frekuensi": "Tahunan",
@@ -1069,7 +1217,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] Sumber data KemenPANRB\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] Sumber data KemenPANRB\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Tata Kelola",
+      "arah_ie": "IE9 - Regulasi dan Tata Kelola yang Berintegritas dan Adaptif",
+      "indikator_induk": "Indeks Sistem Pemerintahan Berbasis Elektronik",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-042",
@@ -1079,8 +1232,6 @@
       "nama_indikator": "Indeks Pelayanan Publik",
       "kelompok": "Transformasi Tata Kelola",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE9 - Regulasi dan Tata Kelola yang Berintegritas dan Adaptif",
       "opd_pengampu": "Setda-Biro Organisasi",
       "sumber_data": "Kementerian Pendayagunaan Aparatur Negara dan Reformasi Birokrasi.",
       "frekuensi": "Tahunan",
@@ -1090,7 +1241,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] Data bersumber dari Bappeda\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] Data bersumber dari Bappeda\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Tata Kelola",
+      "arah_ie": "IE9 - Regulasi dan Tata Kelola yang Berintegritas dan Adaptif",
+      "indikator_induk": "Indeks Pelayanan Publik",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-044",
@@ -1100,8 +1256,6 @@
       "nama_indikator": "Anti Korupsi: Indeks Integritas Nasional -",
       "kelompok": "Transformasi Tata Kelola",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE9 - Regulasi dan Tata Kelola yang Berintegritas dan Adaptif",
       "opd_pengampu": "Setda-Biro Organisasi",
       "sumber_data": "Komisi Pemberantasan Korupsi",
       "frekuensi": "Tahunan",
@@ -1111,7 +1265,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Transformasi Tata Kelola",
+      "arah_ie": "IE9 - Regulasi dan Tata Kelola yang Berintegritas dan Adaptif",
+      "indikator_induk": "Anti Korupsi",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-045",
@@ -1121,8 +1280,6 @@
       "nama_indikator": "a. Persentase Penegakan Hukum Peraturan Daerah",
       "kelompok": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE10 - Hukum Berkeadilan, Keamanan Nasional Tangguh, dan Demokrasi Substansial",
       "opd_pengampu": "Dinas P3A",
       "sumber_data": null,
       "frekuensi": null,
@@ -1132,7 +1289,12 @@
       "tahun_terakhir": null,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] tidak ada kondef didalam buku pedomannya\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] tidak ada kondef didalam buku pedomannya\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy",
+      "sasaran_visi": null,
+      "misi_agenda": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
+      "arah_ie": "IE10 - Hukum Berkeadilan, Keamanan Nasional Tangguh, dan Demokrasi Substansial",
+      "indikator_induk": "Persentase Penegakan Hukum Peraturan Daerah",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-046",
@@ -1142,8 +1304,6 @@
       "nama_indikator": "b. Persentase Capaian Pelaksanaan Aksi HAM",
       "kelompok": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE10 - Hukum Berkeadilan, Keamanan Nasional Tangguh, dan Demokrasi Substansial",
       "opd_pengampu": "Badan Kesatuan Bangsa dan Politik Daerah",
       "sumber_data": null,
       "frekuensi": null,
@@ -1153,7 +1313,12 @@
       "tahun_terakhir": null,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] tidak ada kondef didalam buku pedomannya\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] tidak ada kondef didalam buku pedomannya\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy",
+      "sasaran_visi": null,
+      "misi_agenda": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
+      "arah_ie": "IE10 - Hukum Berkeadilan, Keamanan Nasional Tangguh, dan Demokrasi Substansial",
+      "indikator_induk": "Persentase Penegakan Hukum Peraturan Daerah",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-047",
@@ -1163,8 +1328,6 @@
       "nama_indikator": "Proporsi Penduduk yang Merasa Aman Berjalan Sendirian di Area Tempat Tinggalnya (%)",
       "kelompok": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE10 - Hukum Berkeadilan, Keamanan Nasional Tangguh, dan Demokrasi Substansial",
       "opd_pengampu": "BAPENDA",
       "sumber_data": "Badan Pusat Statistik (Modul Susenas Hansos)",
       "frekuensi": "Per 3 tahun",
@@ -1174,7 +1337,12 @@
       "tahun_terakhir": null,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] - 2021 bersumber SPTK, nama indikatornya persentase ruta yg merasa khawatir dgn keamanan saat berjalan kaki sendirian di malam hari - 2022-2023 hasil proyeksi dr 2021 - 2024 bersumber dr Susenas MBSP 2025, nama indikatornya persentase ruta yg merasa aman saat berjalan kaki sendirian pd malam hari di lingkungan sekitar rumah - 2025 bersumber dr Susenas Maret 2025, nama indikatornya persentase ruta yg merasa aman saat berjalan kaki sendirian pd malam hari di lingkungan sekitar rumah Nama indikator yg digunakan pd 2021-2023 berbeda dgn 2024. Jd, sebenarnya tidak bisa dibandingkan. Yang ditampilkan hanya tahun 2024 dan 2025 saja,\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] - 2021 bersumber SPTK, nama indikatornya persentase ruta yg merasa khawatir dgn keamanan saat berjalan kaki sendirian di malam hari - 2022-2023 hasil proyeksi dr 2021 - 2024 bersumber dr Susenas MBSP 2025, nama indikatornya persentase ruta yg merasa aman saat berjalan kaki sendirian pd malam hari di lingkungan sekitar rumah - 2025 bersumber dr Susenas Maret 2025, nama indikatornya persentase ruta yg merasa aman saat berjalan kaki sendirian pd malam hari di lingkungan sekitar rumah Nama indikator yg digunakan pd 2021-2023 berbeda dgn 2024. Jd, sebenarnya tidak bisa dibandingkan. Yang ditampilkan hanya tahun 2024 dan 2025 saja,\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
+      "arah_ie": "IE10 - Hukum Berkeadilan, Keamanan Nasional Tangguh, dan Demokrasi Substansial",
+      "indikator_induk": "Proporsi Penduduk yang Merasa Aman Berjalan Sendirian di Area Tempat Tinggalnya (%)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-048",
@@ -1184,8 +1352,6 @@
       "nama_indikator": "Indeks Demokrasi Indonesia",
       "kelompok": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE10 - Hukum Berkeadilan, Keamanan Nasional Tangguh, dan Demokrasi Substansial",
       "opd_pengampu": "BPS",
       "sumber_data": "§ Badan Pusat Statistik (BPS) RI (https://www.bps.go.id/subject/34/politik-dan- keamanan.html#subjekViewTab3) § BPS masing-masing Provinsi",
       "frekuensi": "Tahunan",
@@ -1195,7 +1361,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Target 2045 bukan angka tunggal (\"Tinggi\")\n[Keterangan (Rakor Kaltara)] BPS\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Target 2045 bukan angka tunggal (\"Tinggi\")\n[Keterangan (Rakor Kaltara)] BPS\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
+      "arah_ie": "IE10 - Hukum Berkeadilan, Keamanan Nasional Tangguh, dan Demokrasi Substansial",
+      "indikator_induk": "Indeks Demokrasi Indonesia",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-049",
@@ -1205,8 +1376,6 @@
       "nama_indikator": "Rasio Pajak Daerah terhadap PDRB (%)",
       "kelompok": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
       "kelompok_makro": "Makro - Fiskal & Keuangan",
-      "arah_pembangunan": null,
-      "arah_ie": "IE11 - Stabilitas Ekonomi Makro",
       "opd_pengampu": "Bappenda dan BKAD",
       "sumber_data": "BPS, Sistem Informasi Keuangan Daerah (SIKD).",
       "frekuensi": "Data Triwulanan sesuai dengan rilis PDRB.",
@@ -1216,7 +1385,12 @@
       "tahun_terakhir": null,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
+      "arah_ie": "IE11 - Stabilitas Ekonomi Makro",
+      "indikator_induk": "Rasio Pajak Daerah terhadap PDRB (%)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-050",
@@ -1226,8 +1400,6 @@
       "nama_indikator": "Tingkat inflasi",
       "kelompok": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
       "kelompok_makro": "Makro - Harga",
-      "arah_pembangunan": null,
-      "arah_ie": "IE11 - Stabilitas Ekonomi Makro",
       "opd_pengampu": "BPS",
       "sumber_data": "Badan Pusat Statistik (catatan: Hingga saat ini BPS tidak me-release data inflasi tingkat Provinsi, melainkan inflasi tingkat Kabupaten/Kota IHK. Sehingga perlu mendorong BPS untuk dapat mempublikasi tingkat inflasi di tingkat Provinsi)",
       "frekuensi": "Bulanan",
@@ -1237,7 +1409,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] YoY\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] YoY\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
+      "arah_ie": "IE11 - Stabilitas Ekonomi Makro",
+      "indikator_induk": "Tingkat inflasi",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-052",
@@ -1247,8 +1424,6 @@
       "nama_indikator": "Total Dana Pihak Ketiga/PDRB (%)",
       "kelompok": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
       "kelompok_makro": "Makro - Fiskal & Keuangan",
-      "arah_pembangunan": null,
-      "arah_ie": "IE11 - Stabilitas Ekonomi Makro",
       "opd_pengampu": "Setda-Biro Ekonomi",
       "sumber_data": "Total Dana Pihak Ketiga = Otoritas Jasa Keuangan (OJK), PDB = Badan Pusat Statistik (BPS)",
       "frekuensi": "Dana Pihak Ketiga = Bulanan PDRB = Triwulan",
@@ -1258,7 +1433,12 @@
       "tahun_terakhir": null,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data DPK bersumber dari OJK, butuh penjelasan meta data terkait konversi satuan dan nilai tahunan\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data DPK bersumber dari OJK, butuh penjelasan meta data terkait konversi satuan dan nilai tahunan\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
+      "arah_ie": "IE11 - Stabilitas Ekonomi Makro",
+      "indikator_induk": "Total Dana Pihak Ketiga/PDRB (%)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-053",
@@ -1268,8 +1448,6 @@
       "nama_indikator": "Pendalaman/Intermediasi Sektor Keuangan: Aset Dana Pensiun/PDRB (%)",
       "kelompok": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
       "kelompok_makro": "Makro - Fiskal & Keuangan",
-      "arah_pembangunan": null,
-      "arah_ie": "IE11 - Stabilitas Ekonomi Makro",
       "opd_pengampu": "Setda-Biro Ekonomi",
       "sumber_data": "Aset Dana Pensiun per Provinsi = Otoritas Jasa Keuangan PDRB = Badan Pusat Statistik",
       "frekuensi": "Aset Dana Pensiun per Provinsi = Bulanan",
@@ -1279,7 +1457,12 @@
       "tahun_terakhir": null,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data ADP belum tersedia. sumber data dari eksternal\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data ADP belum tersedia. sumber data dari eksternal\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
+      "arah_ie": "IE11 - Stabilitas Ekonomi Makro",
+      "indikator_induk": "Total Dana Pihak Ketiga/PDRB (%)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-054",
@@ -1289,8 +1472,6 @@
       "nama_indikator": "Nilai Transaksi Saham per Kapita per Provinsi (Rupiah)",
       "kelompok": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE11 - Stabilitas Ekonomi Makro",
       "opd_pengampu": "Setda-Biro Ekonomi",
       "sumber_data": "Otoritas Jasa Keuangan",
       "frekuensi": "Tahunan",
@@ -1300,7 +1481,12 @@
       "tahun_terakhir": null,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data belum tersedia. sumber data dari OJK\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data belum tersedia. sumber data dari OJK\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy",
+      "sasaran_visi": null,
+      "misi_agenda": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
+      "arah_ie": "IE11 - Stabilitas Ekonomi Makro",
+      "indikator_induk": "Total Dana Pihak Ketiga/PDRB (%)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-055",
@@ -1310,8 +1496,6 @@
       "nama_indikator": "Pendalaman/Intermediasi Sektor Keuangan: Total Kredit/PDB (%)",
       "kelompok": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
       "kelompok_makro": "Makro - Fiskal & Keuangan",
-      "arah_pembangunan": null,
-      "arah_ie": "IE11 - Stabilitas Ekonomi Makro",
       "opd_pengampu": "Setda-Biro Ekonomi",
       "sumber_data": "Total Kredit per provinsi= Otoritas Jasa Keuangan (OJK), PDRB = Badan Pusat Statistik (BPS)",
       "frekuensi": "Total Kredit per Provinsi = Bulanan, PDRB = Triwulanan",
@@ -1321,7 +1505,12 @@
       "tahun_terakhir": null,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data Total Kedit belum tersedia. sumber data dari eksternal\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Data Total Kedit belum tersedia. sumber data dari eksternal\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
+      "arah_ie": "IE11 - Stabilitas Ekonomi Makro",
+      "indikator_induk": "Total Dana Pihak Ketiga/PDRB (%)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-056",
@@ -1331,8 +1520,6 @@
       "nama_indikator": "Inklusi Keuangan (%)",
       "kelompok": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE11 - Stabilitas Ekonomi Makro",
       "opd_pengampu": "OJK",
       "sumber_data": "Otoritas Jasa Keuangan (OJK)",
       "frekuensi": "Setiap tiga tahun sekali",
@@ -1342,7 +1529,12 @@
       "tahun_terakhir": null,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] angka hingga level provinsi tidak tersedia pada tahun 2021, 2023-2025\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] angka hingga level provinsi tidak tersedia pada tahun 2021, 2023-2025\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
+      "arah_ie": "IE11 - Stabilitas Ekonomi Makro",
+      "indikator_induk": "Inklusi Keuangan (%)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-057",
@@ -1352,8 +1544,6 @@
       "nama_indikator": "Jumlah Kerja Sama Provinsi",
       "kelompok": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE12 - Ketangguhan Diplomasi dan Pertahanan Berdaya Gentar Kawasan",
       "opd_pengampu": "Bapperida",
       "sumber_data": null,
       "frekuensi": null,
@@ -1363,7 +1553,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Belum tersedia metadata\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Belum tersedia metadata\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy",
+      "sasaran_visi": null,
+      "misi_agenda": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
+      "arah_ie": "IE12 - Ketangguhan Diplomasi dan Pertahanan Berdaya Gentar Kawasan",
+      "indikator_induk": "Jumlah Kerja Sama Provinsi",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-059",
@@ -1373,8 +1568,6 @@
       "nama_indikator": "Indeks Ketahanan Nasional",
       "kelompok": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE12 - Ketangguhan Diplomasi dan Pertahanan Berdaya Gentar Kawasan",
       "opd_pengampu": "Bapperida",
       "sumber_data": null,
       "frekuensi": null,
@@ -1384,7 +1577,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Belum tersedia untuk kalimantan utara, data bersumber dari Bapperida\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Belum tersedia untuk kalimantan utara, data bersumber dari Bapperida\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy",
+      "sasaran_visi": null,
+      "misi_agenda": "Supremasi Hukum, Stabilitas, dan Kepemimpinan Indonesia",
+      "arah_ie": "IE12 - Ketangguhan Diplomasi dan Pertahanan Berdaya Gentar Kawasan",
+      "indikator_induk": "Indeks Ketahanan Nasional",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-060",
@@ -1394,8 +1592,6 @@
       "nama_indikator": "Indeks Pembangunan Kebudayaan",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE13 - Beragama Maslahat dan Berkebudayaan Maju",
       "opd_pengampu": "Badan Kesatuan Bangsa dan Politik Daerah",
       "sumber_data": "Ditjen Kebudayaan, Kemendikbudristek",
       "frekuensi": "Tahunan",
@@ -1405,7 +1601,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] Kementerian Kebudayaan RI. Data tahun 2025 belum tersedia.\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] Kementerian Kebudayaan RI. Data tahun 2025 belum tersedia.\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE13 - Beragama Maslahat dan Berkebudayaan Maju",
+      "indikator_induk": "Indeks Pembangunan Kebudayaan",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-061",
@@ -1415,8 +1616,6 @@
       "nama_indikator": "Indeks Kerukunan Umat Beragama:",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE13 - Beragama Maslahat dan Berkebudayaan Maju",
       "opd_pengampu": "Kemenag",
       "sumber_data": "Balitbang, Kemenag",
       "frekuensi": "Tahunan",
@@ -1426,7 +1625,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE13 - Beragama Maslahat dan Berkebudayaan Maju",
+      "indikator_induk": "Indeks Kerukunan Umat Beragama",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-062",
@@ -1436,8 +1640,6 @@
       "nama_indikator": "Indeks Pembangunan Kualitas Keluarga",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE14 - Keluarga Berkualitas, Kesetaraan Gender, dan Masyarakat Inklusif",
       "opd_pengampu": "Dinas P3A",
       "sumber_data": "Badan Pusat Statistik, BKKBN, Kementerian PPPA",
       "frekuensi": "Tahunan",
@@ -1447,7 +1649,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Target 2045 bukan angka tunggal (\"76,58 - 76,72\")\n[Keterangan (Rakor Kaltara)] Data Indeks Kualitas Keluarga KemenPPPA terakhir sampai tahun 2023\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Target 2045 bukan angka tunggal (\"76,58 - 76,72\")\n[Keterangan (Rakor Kaltara)] Data Indeks Kualitas Keluarga KemenPPPA terakhir sampai tahun 2023\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE14 - Keluarga Berkualitas, Kesetaraan Gender, dan Masyarakat Inklusif",
+      "indikator_induk": "Indeks Pembangunan Kualitas Keluarga",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-063",
@@ -1457,8 +1664,6 @@
       "nama_indikator": "Indeks Ketimpangan Gender (IKG)",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE14 - Keluarga Berkualitas, Kesetaraan Gender, dan Masyarakat Inklusif",
       "opd_pengampu": "BPS",
       "sumber_data": "Survei Sosial Ekonomi Nasional (Susenas) BPS, Survei Angkatan Kerja Nasional (Sakernas) BPS, dan Sekretaris Dewan (Sekwan)",
       "frekuensi": "Tahunan",
@@ -1468,7 +1673,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE14 - Keluarga Berkualitas, Kesetaraan Gender, dan Masyarakat Inklusif",
+      "indikator_induk": "Indeks Ketimpangan Gender (IKG)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-064",
@@ -1478,8 +1688,6 @@
       "nama_indikator": "Indeks Pengelolaan Keanekaragaman Hayati Daerah",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE15 - Lingkungan Hidup Berkualitas",
       "opd_pengampu": "DInas Lingkungan Hidup",
       "sumber_data": "● Buku Statistik Lingkungan Hidup dan Kehutanan KLHK ● Buku Statistik Lingkungan Hidup BPS ● Buku Statistik Lahan Pertanian Kementerian Pertanian ● Website Sistem Informasi Statistik KLHK (https://statistik.menlhk.go.id/sisklhk/) ● Website Statistik KKP (https://statistik.kkp.go.id/home.php) ● Website Satu Data Kementerian Pertanian (https://satudata.pertanian.go.id) ● Website Statistik Kehutanan BPS (https://www.bps.go.id/subject/60/kehutanan.html) ● Website Statistik Perikanan BPS (https://www.bps.go.id/subject/56/perikanan.html)",
       "frekuensi": "Tahunan",
@@ -1489,7 +1697,12 @@
       "tahun_terakhir": null,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE15 - Lingkungan Hidup Berkualitas",
+      "indikator_induk": "Indeks Pengelolaan Keanekaragaman Hayati Daerah",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-065",
@@ -1499,8 +1712,6 @@
       "nama_indikator": "Kualitas Lingkungan Hidup: Indeks Kualitas Lingkungan Hidup - Indeks Kualitas Udara (IKU)",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE15 - Lingkungan Hidup Berkualitas",
       "opd_pengampu": "DInas Lingkungan Hidup",
       "sumber_data": "Data yang dipergunakan dalam perhitungan IKLH berasal dari data pemantauan kualitas lingkungan pada media air, udara, tutupan lahan, tutupan ekosistem gambut, dan air laut yang dilakukan oleh Pemerintah Daerah Provinsi",
       "frekuensi": "Data pemantauan yang dipergunakan dalam perhitungan IKLH adalah data pemantauan tahun berjalan dengan durasi pemantauan 1 tahun",
@@ -1510,7 +1721,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada target\n[Keterangan RPJMD / Catatan Kaltara] Tidak masuk dalam RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada target\n[Keterangan RPJMD / Catatan Kaltara] Tidak masuk dalam RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE15 - Lingkungan Hidup Berkualitas",
+      "indikator_induk": "Kualitas Lingkungan Hidup",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-066",
@@ -1520,8 +1736,6 @@
       "nama_indikator": "Kualitas Lingkungan Hidup: Indeks Kualitas Lingkungan Hidup - Indeks Kualitas Air (IKA)",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE15 - Lingkungan Hidup Berkualitas",
       "opd_pengampu": "DInas Lingkungan Hidup",
       "sumber_data": "Data yang dipergunakan dalam perhitungan IKLH berasal dari data pemantauan kualitas lingkungan pada media air, udara, tutupan lahan, tutupan ekosistem gambut, dan air laut yang dilakukan oleh Pemerintah Daerah Provinsi",
       "frekuensi": "Data pemantauan yang dipergunakan dalam perhitungan IKLH adalah data pemantauan tahun berjalan dengan durasi pemantauan 1 tahun",
@@ -1531,7 +1745,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada target\n[Keterangan RPJMD / Catatan Kaltara] Tidak masuk dalam RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada target\n[Keterangan RPJMD / Catatan Kaltara] Tidak masuk dalam RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE15 - Lingkungan Hidup Berkualitas",
+      "indikator_induk": "Kualitas Lingkungan Hidup",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-068",
@@ -1541,8 +1760,6 @@
       "nama_indikator": "Kualitas Lingkungan Hidup: Indeks Kualitas Lingkungan Hidup - Indeks Kualitas Lahan (IKL)",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE15 - Lingkungan Hidup Berkualitas",
       "opd_pengampu": "DInas Lingkungan Hidup",
       "sumber_data": "Data yang dipergunakan dalam perhitungan IKLH berasal dari data pemantauan kualitas lingkungan pada media air, udara, tutupan lahan, tutupan ekosistem gambut, dan air laut yang dilakukan oleh Pemerintah Daerah Provinsi",
       "frekuensi": "Data pemantauan yang dipergunakan dalam perhitungan IKLH adalah data pemantauan tahun berjalan dengan durasi pemantauan 1 tahun",
@@ -1552,7 +1769,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada target\n[Keterangan RPJMD / Catatan Kaltara] Tidak masuk dalam RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada target\n[Keterangan RPJMD / Catatan Kaltara] Tidak masuk dalam RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE15 - Lingkungan Hidup Berkualitas",
+      "indikator_induk": "Kualitas Lingkungan Hidup",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-069",
@@ -1562,8 +1784,6 @@
       "nama_indikator": "Kualitas Lingkungan Hidup: Indeks Kualitas Lingkungan Hidup - Indeks Kualitas Air Laut (IKAL)",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE15 - Lingkungan Hidup Berkualitas",
       "opd_pengampu": "DInas Lingkungan Hidup",
       "sumber_data": "Data yang dipergunakan dalam perhitungan IKLH berasal dari data pemantauan kualitas lingkungan pada media air, udara, tutupan lahan, tutupan ekosistem gambut, dan air laut yang dilakukan oleh Pemerintah Daerah Provinsi",
       "frekuensi": "Data pemantauan yang dipergunakan dalam perhitungan IKLH adalah data pemantauan tahun berjalan dengan durasi pemantauan 1 tahun",
@@ -1573,7 +1793,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada target\n[Keterangan RPJMD / Catatan Kaltara] Tidak masuk dalam RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada target\n[Keterangan RPJMD / Catatan Kaltara] Tidak masuk dalam RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE15 - Lingkungan Hidup Berkualitas",
+      "indikator_induk": "Kualitas Lingkungan Hidup",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-070",
@@ -1583,8 +1808,6 @@
       "nama_indikator": "Kualitas Lingkungan Hidup: Rumah Tangga dengan Akses Sanitasi Aman (%)",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE15 - Lingkungan Hidup Berkualitas",
       "opd_pengampu": "BPS",
       "sumber_data": "1. Survei Sosial Ekonomi Nasional (Susenas) KOR BPS 2. Data Infrastruktur Kementerian PUPR",
       "frekuensi": "Tahunan",
@@ -1594,7 +1817,12 @@
       "tahun_terakhir": null,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] BPS: Susenas\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] BPS: Susenas\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE15 - Lingkungan Hidup Berkualitas",
+      "indikator_induk": "Kualitas Lingkungan Hidup",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-071",
@@ -1604,8 +1832,6 @@
       "nama_indikator": "Kualitas Lingkungan Hidup: Timbulan Sampah Terolah di Fasilitas Pengolahan Sampah (%)",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE15 - Lingkungan Hidup Berkualitas",
       "opd_pengampu": "DInas Lingkungan Hidup",
       "sumber_data": "1. Survei Sosial Ekonomi Nasional (Susenas) KOR BPS dan Podes (masih dalam proses uji coba) 2. Sistem Informasi Pengelolaan Sampah Nasional (SIPSN) Kementerian Lingkungan Hidup dan Kehutanan 3. SI INSAN Kementerian PUPR",
       "frekuensi": "1. Survei Sosial Ekonomi Nasional (Susenas) KOR BPS dan Podes: Tahunan 2. Sistem Informasi Pengelolaan Sampah Nasional (SIPSN) Kementerian Lingkungan Hidup dan Kehutanan: Tahunan 3. SI INSAN Kementerian PUPR: Tahunan",
@@ -1615,7 +1841,12 @@
       "tahun_terakhir": null,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE15 - Lingkungan Hidup Berkualitas",
+      "indikator_induk": "Kualitas Lingkungan Hidup",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-072",
@@ -1625,8 +1856,6 @@
       "nama_indikator": "Proporsi Rumah Tangga (RT) Dengan Layanan Penuh Pengumpulan Sampah (% RT)",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE15 - Lingkungan Hidup Berkualitas",
       "opd_pengampu": null,
       "sumber_data": "1. Survei Sosial Ekonomi Nasional (Susenas) MKP BPS 2. Survei Sosial Ekonomi Nasional (Susenas) KOR BPS (masih dalam tahap pengusulan)",
       "frekuensi": "1. Survei Sosial Ekonomi Nasional (Susenas) MKP BPS: 3 Tahunan 2. Survei Sosial Ekonomi Nasional (Susenas) KOR BPS: Tahunan",
@@ -1636,7 +1865,12 @@
       "tahun_terakhir": null,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025; Belum ada target\n[Keterangan RPJMD / Catatan Kaltara] Terdapat pada Pedoman RPJPD Provinsi, belum masuk daftar pemantauan Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025; Belum ada target\n[Keterangan RPJMD / Catatan Kaltara] Terdapat pada Pedoman RPJPD Provinsi, belum masuk daftar pemantauan Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE15 - Lingkungan Hidup Berkualitas",
+      "indikator_induk": "Kualitas Lingkungan Hidup",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-073",
@@ -1646,8 +1880,6 @@
       "nama_indikator": "Konsumsi Listrik per Kapita (kWh)",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE16 - Berketahanan Energi, Air, dan Kemandirian Pangan",
       "opd_pengampu": null,
       "sumber_data": "Kementerian ESDM, PT PLN, dan BPS",
       "frekuensi": "Tahunan",
@@ -1657,7 +1889,12 @@
       "tahun_terakhir": 2024,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Konsumsi Listrik per kapita (kWh/Kapita) adalah pemakaian tenaga listrik dibagi jumlah penduduk pada suatu wilayah dalam periode satu tahun. Pemakaian tenaga listrik tersebut merupakan jumlah kWh (kilo Watt hours) energi listrik yang digunakan secara langsung ataupun tidak langsung. sumber data Kementerian ESDM, PT PLN, dan BPS (sepertinya BPS Hanya jumlah penduduk saja)\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Konsumsi Listrik per kapita (kWh/Kapita) adalah pemakaian tenaga listrik dibagi jumlah penduduk pada suatu wilayah dalam periode satu tahun. Pemakaian tenaga listrik tersebut merupakan jumlah kWh (kilo Watt hours) energi listrik yang digunakan secara langsung ataupun tidak langsung. sumber data Kementerian ESDM, PT PLN, dan BPS (sepertinya BPS Hanya jumlah penduduk saja)\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE16 - Berketahanan Energi, Air, dan Kemandirian Pangan",
+      "indikator_induk": "Kapasitas Air Baku (m3/detik)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-074",
@@ -1667,8 +1904,6 @@
       "nama_indikator": "Intensitas Energi Primer (SBM/Rp Milyar)",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE16 - Berketahanan Energi, Air, dan Kemandirian Pangan",
       "opd_pengampu": null,
       "sumber_data": "Handbook of Energy & Economic Statistics of Indonesia, Kementerian ESDM",
       "frekuensi": "Tahunan",
@@ -1678,7 +1913,12 @@
       "tahun_terakhir": 2024,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Intensitas energi primer diperoleh dengan cara membagi total pasokan energi primer dengan produk domestik bruto berdasarkan paritas daya beli. sumbernya Handbook of Energy & Economic Statistics of Indonesia, Kementerian ESDM\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Intensitas energi primer diperoleh dengan cara membagi total pasokan energi primer dengan produk domestik bruto berdasarkan paritas daya beli. sumbernya Handbook of Energy & Economic Statistics of Indonesia, Kementerian ESDM\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE16 - Berketahanan Energi, Air, dan Kemandirian Pangan",
+      "indikator_induk": "Kapasitas Air Baku (m3/detik)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-075",
@@ -1688,8 +1928,6 @@
       "nama_indikator": "Ketahanan Energi, Air, dan Pangan: Prevalensi ketidakcukupan konsumsi pangan (%)",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE16 - Berketahanan Energi, Air, dan Kemandirian Pangan",
       "opd_pengampu": "BPS",
       "sumber_data": "Badan Pusat Statistik",
       "frekuensi": "Tahunan",
@@ -1699,7 +1937,12 @@
       "tahun_terakhir": 2024,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan (Rakor Kaltara)] BPS: Susenas\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Keterangan (Rakor Kaltara)] BPS: Susenas\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE16 - Berketahanan Energi, Air, dan Kemandirian Pangan",
+      "indikator_induk": "Kapasitas Air Baku (m3/detik)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-076",
@@ -1709,8 +1952,6 @@
       "nama_indikator": "Kapasitas Air Baku (m3/detik)",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE16 - Berketahanan Energi, Air, dan Kemandirian Pangan",
       "opd_pengampu": null,
       "sumber_data": "1. Buku Informasi Statistik Infrastruktur PUPR (Kementerian Pekerjaan Umum dan Perumahan Rakyat)",
       "frekuensi": "1. Buku Informasi Statistik Infrastruktur PUPR (Kementerian Pekerjaan Umum dan Perumahan Rakyat) – Per Tahun",
@@ -1720,7 +1961,12 @@
       "tahun_terakhir": null,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Debit air yang dapat diolah dan atau dimanfaatkan untuk keperluan domestik, perkotaan, industri, dan lain-lain yang bersumber dari mata air, air tanah, air permukaan, air hujan, atau sumber air lainnya. sumber 1. Buku Informasi Statistik Infrastruktur PUPR (Kementerian Pekerjaan Umum dan Perumahan Rakyat)\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] Debit air yang dapat diolah dan atau dimanfaatkan untuk keperluan domestik, perkotaan, industri, dan lain-lain yang bersumber dari mata air, air tanah, air permukaan, air hujan, atau sumber air lainnya. sumber 1. Buku Informasi Statistik Infrastruktur PUPR (Kementerian Pekerjaan Umum dan Perumahan Rakyat)\n[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE16 - Berketahanan Energi, Air, dan Kemandirian Pangan",
+      "indikator_induk": "Kapasitas Air Baku (m3/detik)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-077",
@@ -1730,8 +1976,6 @@
       "nama_indikator": "Ketahanan Energi, Air, dan Pangan: Ketahanan Air - Akses Rumah Tangga Perkotaan terhadap Air Siap Minum Perpipaan (%)",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE16 - Berketahanan Energi, Air, dan Kemandirian Pangan",
       "opd_pengampu": "Dinas Lingkungan Hidup",
       "sumber_data": "1. Surveilans Kualitas Air Minum Rumah Tangga oleh Kementerian Kesehatan/Dinas Kesehatan 2. Survei Sosial Ekonomi Nasional (Susenas) KOR BPS",
       "frekuensi": "SKAM RT : Tahunan Susenas KOR : Tahunan",
@@ -1741,7 +1985,12 @@
       "tahun_terakhir": null,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] 1. Surveilans Kualitas Air Minum Rumah Tangga oleh Kementerian Kesehatan/Dinas Kesehatan 2. Survei Sosial Ekonomi Nasional (Susenas) KOR BPS\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] 1. Surveilans Kualitas Air Minum Rumah Tangga oleh Kementerian Kesehatan/Dinas Kesehatan 2. Survei Sosial Ekonomi Nasional (Susenas) KOR BPS\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE16 - Berketahanan Energi, Air, dan Kemandirian Pangan",
+      "indikator_induk": "Kapasitas Air Baku (m3/detik)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-078",
@@ -1751,8 +2000,6 @@
       "nama_indikator": "Indeks Risiko Bencana (IRB)",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE17 - Resiliensi terhadap Bencana dan Perubahan Iklim",
       "opd_pengampu": "BPBD",
       "sumber_data": "BNPB",
       "frekuensi": "Tahunan",
@@ -1762,7 +2009,12 @@
       "tahun_terakhir": 2025,
       "is_proxy": true,
       "nama_proxy": null,
-      "catatan_teknis": "[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy"
+      "catatan_teknis": "[Keterangan RPJMD / Catatan Kaltara] indikator tidak ada di kaltara, digantikan oleh indikator proxy",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE17 - Resiliensi terhadap Bencana dan Perubahan Iklim",
+      "indikator_induk": "Indeks Risiko Bencana (IRB)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-079",
@@ -1772,8 +2024,6 @@
       "nama_indikator": "Persentase Penurunan Emisi GRK(%): Kumulatif",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE17 - Resiliensi terhadap Bencana dan Perubahan Iklim",
       "opd_pengampu": "DInas Lingkungan Hidup",
       "sumber_data": "Sistem AKSARA Bappenas",
       "frekuensi": "Tahunan",
@@ -1783,7 +2033,12 @@
       "tahun_terakhir": null,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE17 - Resiliensi terhadap Bencana dan Perubahan Iklim",
+      "indikator_induk": "Persentase Penurunan Emisi GRK(%)",
+      "arah_pembangunan": null
     },
     {
       "id_indikator": "IUP-080",
@@ -1793,8 +2048,6 @@
       "nama_indikator": "Persentase Penurunan Emisi GRK(%): Tahunan",
       "kelompok": "Ketahanan Sosial Budaya dan Ekologi",
       "kelompok_makro": "Non-Makro",
-      "arah_pembangunan": null,
-      "arah_ie": "IE17 - Resiliensi terhadap Bencana dan Perubahan Iklim",
       "opd_pengampu": "Dinas Lingkungan Hidup",
       "sumber_data": "Sistem AKSARA Bappenas",
       "frekuensi": "Tahunan",
@@ -1804,7 +2057,12 @@
       "tahun_terakhir": null,
       "is_proxy": false,
       "nama_proxy": null,
-      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara"
+      "catatan_teknis": "[Catatan Kualitas Data] Belum ada realisasi 2021-2025\n[Keterangan (Rakor Kaltara)] data tidak tersedia\n[Keterangan RPJMD / Catatan Kaltara] Masuk RPJMD Kaltara",
+      "sasaran_visi": null,
+      "misi_agenda": "Ketahanan Sosial Budaya dan Ekologi",
+      "arah_ie": "IE17 - Resiliensi terhadap Bencana dan Perubahan Iklim",
+      "indikator_induk": "Persentase Penurunan Emisi GRK(%)",
+      "arah_pembangunan": null
     }
   ],
   "metadata_indikator": [

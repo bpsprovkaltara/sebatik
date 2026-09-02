@@ -11,6 +11,7 @@ from src.etl.transform import (
     enum_rpjmd,
     id_indikator,
     kategori_dari_nomor,
+    klasifikasi_kerangka,
     nomor_dalam_kategori,
     parse_angka,
 )
@@ -109,3 +110,139 @@ def test_pdf_label_dan_pencocokan_nama():
         )
         >= 85
     )
+
+
+def _baris(iid, kategori, kelompok, arah, kode, nama):
+    return {
+        "id_indikator": iid,
+        "kategori": kategori,
+        "kelompok": kelompok,
+        "arah_pembangunan": arah,
+        "kode_indikator": kode,
+        "nama_indikator": nama,
+    }
+
+
+def test_klasifikasi_isv_dan_iup_memakai_kolom_yang_berbeda():
+    """Kolom 'Arah Pembangunan' bermakna beda per kategori; jangan disatukan."""
+    hasil = klasifikasi_kerangka(
+        [
+            _baris(
+                "ISV-001",
+                "ISV",
+                "Sasaran Visi Indonesia Emas 2045",
+                "Peningkatan Pendapatan per Kapita",
+                "1",
+                "PDRB per Kapita",
+            ),
+            _baris("IUP-001", "IUP", "Transformasi Sosial", "IE1 - Kesehatan untuk Semua", "1", "Usia Harapan Hidup"),
+        ]
+    )
+    isv = hasil["ISV-001"]
+    assert isv["sasaran_visi"] == "Peningkatan Pendapatan per Kapita"
+    assert isv["arah_pembangunan"] == "Peningkatan Pendapatan per Kapita"
+    assert isv["misi_agenda"] is None
+    assert isv["arah_ie"] is None
+    assert isv["indikator_induk"] is None
+
+    iup = hasil["IUP-001"]
+    assert iup["misi_agenda"] == "Transformasi Sosial"
+    assert iup["arah_ie"] == "IE1 - Kesehatan untuk Semua"
+    assert iup["indikator_induk"] == "Usia Harapan Hidup"
+    assert iup["sasaran_visi"] is None
+    assert iup["arah_pembangunan"] is None
+
+
+def test_induk_dipakai_nama_baris_kode_bulat_saat_ada():
+    """Grup yang punya baris berkode bulat (mis. '8') memakai nama baris itu."""
+    hasil = klasifikasi_kerangka(
+        [
+            _baris("IUP-014", "IUP", "Transformasi Sosial", "IE2 - ...", "8", "Tingkat kemiskinan"),
+            _baris("IUP-200", "IUP", "Transformasi Sosial", "IE2 - ...", "8.a", "Tingkat kemiskinan: Variasi"),
+        ]
+    )
+    assert hasil["IUP-014"]["indikator_induk"] == "Tingkat kemiskinan"
+    assert hasil["IUP-200"]["indikator_induk"] == "Tingkat kemiskinan"
+
+
+def test_induk_bersubkode_dipakai_prefix_terpendek():
+    """Tanpa baris berkode bulat, prefix sebelum ':' terpendek jadi nama grup.
+
+    Grup kode 5 memuat AKM (prefix panjang) dan Hasil Pembelajaran; nama grup
+    harus yang paling umum, bukan yang paling spesifik.
+    """
+    hasil = klasifikasi_kerangka(
+        [
+            _baris(
+                "IUP-006",
+                "IUP",
+                "Transformasi Sosial",
+                "IE2 - ...",
+                "5.a.1",
+                "Persentase kabupaten/kota yang mencapai standar kompetensi minimum pada asesmen tingkat nasional untuk: i) Literasi Membaca",
+            ),
+            _baris(
+                "IUP-010",
+                "IUP",
+                "Transformasi Sosial",
+                "IE2 - ...",
+                "5.c",
+                "Hasil Pembelajaran: Rata-rata lama sekolah penduduk usia di atas 15 tahun",
+            ),
+        ]
+    )
+    assert hasil["IUP-006"]["indikator_induk"] == "Hasil Pembelajaran"
+    assert hasil["IUP-010"]["indikator_induk"] == "Hasil Pembelajaran"
+
+
+def test_induk_baris_berkode_bulat_dengan_titik_dua_dipakai_prefix():
+    """Baris berkode bulat yang namanya memuat ':' dipakai bagian depannya."""
+    hasil = klasifikasi_kerangka(
+        [
+            _baris(
+                "IUP-004",
+                "IUP",
+                "Transformasi Sosial",
+                "IE1 - ...",
+                "3",
+                "Insidensi Tuberkulosis (per 100.000 penduduk): Cakupan penemuan kasus Tuberkulosis",
+            ),
+        ]
+    )
+    assert hasil["IUP-004"]["indikator_induk"] == "Insidensi Tuberkulosis (per 100.000 penduduk)"
+
+
+def test_induk_membersihkan_penanda_urutan_dan_sisa_tanda():
+    """Penanda 'a. ' di depan dan sisa ' -' di belakang tidak ikut jadi nama."""
+    hasil = klasifikasi_kerangka(
+        [
+            _baris(
+                "IUP-045",
+                "IUP",
+                "Supremasi Hukum",
+                "IE10 - ...",
+                "28",
+                "a. Persentase Penegakan Hukum Peraturan Daerah",
+            ),
+            _baris(
+                "IUP-044",
+                "IUP",
+                "Transformasi Tata Kelola",
+                "IE9 - ...",
+                "27.a",
+                "Anti Korupsi: Indeks Integritas Nasional -",
+            ),
+        ]
+    )
+    assert hasil["IUP-045"]["indikator_induk"] == "Persentase Penegakan Hukum Peraturan Daerah"
+    assert hasil["IUP-044"]["indikator_induk"] == "Anti Korupsi"
+
+
+def test_klasifikasi_melewati_baris_tanpa_id_atau_kategori_asing():
+    hasil = klasifikasi_kerangka(
+        [
+            _baris(None, "ISV", "Kelompok", "Arah", "1", "Nama"),
+            _baris("ISV-001", "XXX", "Kelompok", "Arah", "1", "Nama"),
+        ]
+    )
+    assert hasil == {}

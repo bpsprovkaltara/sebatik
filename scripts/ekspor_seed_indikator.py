@@ -10,6 +10,10 @@ Kolom "Arah Pembangunan" di sheet sumber berarti dua hal berbeda tergantung
 kategori: untuk ISV ia kalimat arah pembangunan (`indikator.arah_pembangunan`),
 untuk IUP ia kode pilar Indonesia Emas (`indikator.arah_ie`). Jangan disatukan.
 
+Pembagian itu beserta turunan kerangka lainnya (`sasaran_visi`, `misi_agenda`,
+`indikator_induk`) tinggal di `src.etl.transform.klasifikasi` supaya jalur
+unggahan admin memakai aturan yang persis sama.
+
 Format `id_indikator` di sini tiga digit (`ISV-001`) dan dibaca apa adanya dari
 kolomnya. `src/etl/common.py::indicator_id()` menghasilkan format dua digit
 untuk workbook lama yang bentuknya berbeda — jangan dipakai di sini.
@@ -48,6 +52,7 @@ from openpyxl import load_workbook
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.etl.common import clean_text, parse_angka  # noqa: E402
+from src.etl.transform import klasifikasi_kerangka  # noqa: E402
 from src.etl.transform.proxy import ekstrak_proxy  # noqa: E402
 
 SHEET_INDIKATOR = "Basis Data Indikator"
@@ -84,6 +89,7 @@ def baca_indikator_dan_metadata(wb: Any) -> tuple[list[dict[str, Any]], list[dic
 
     indikator: list[dict[str, Any]] = []
     metadata: list[dict[str, Any]] = []
+    ringkas: list[dict[str, Any]] = []
 
     for baris in range(2, ws.max_row + 1):
         id_indikator = clean_text(sel(baris, "ID Indikator"))
@@ -94,11 +100,17 @@ def baca_indikator_dan_metadata(wb: Any) -> tuple[list[dict[str, Any]], list[dic
         suffix = id_indikator.split("-")[-1]
         nomor = int(suffix) if suffix.isdigit() else None
 
-        # "Arah Pembangunan" berarti dua hal berbeda tergantung kategori —
-        # lihat catatan di docstring modul ini.
         kolom_arah = clean_text(sel(baris, "Arah Pembangunan"))
-        arah_pembangunan = kolom_arah if kategori == "ISV" else None
-        arah_ie = kolom_arah if kategori == "IUP" else None
+        ringkas.append(
+            {
+                "id_indikator": id_indikator,
+                "kategori": kategori,
+                "kelompok": clean_text(sel(baris, "Kelompok / Pilar")),
+                "arah_pembangunan": kolom_arah,
+                "kode_indikator": clean_text(sel(baris, "Kode Indikator")),
+                "nama_indikator": clean_text(sel(baris, "Nama Indikator (RPJPD Provinsi / dipakai Kaltara)")),
+            }
+        )
 
         is_proxy, nama_proxy = ekstrak_proxy(
             sel(baris, "Indikator Proxy?"),
@@ -124,8 +136,6 @@ def baca_indikator_dan_metadata(wb: Any) -> tuple[list[dict[str, Any]], list[dic
                 "kelompok": clean_text(sel(baris, "Kelompok / Pilar")),
                 # Kolom 36 di workbook klasifikasi; absen di versi lama.
                 "kelompok_makro": clean_text(sel(baris, "Kelompok Makro")),
-                "arah_pembangunan": arah_pembangunan,
-                "arah_ie": arah_ie,
                 "opd_pengampu": clean_text(sel(baris, "Perangkat Daerah Pengampu (Kaltara)")),
                 "sumber_data": sumber_data,
                 "frekuensi": frekuensi,
@@ -149,6 +159,12 @@ def baca_indikator_dan_metadata(wb: Any) -> tuple[list[dict[str, Any]], list[dic
                 "status_metadata": status_metadata,
             }
         )
+
+    # Kolom turunan kerangka pembangunan memakai aturan yang sama dengan
+    # jalur unggahan admin (lihat modul `src.etl.transform.klasifikasi`).
+    klasifikasi = klasifikasi_kerangka(ringkas)
+    for satu in indikator:
+        satu.update(klasifikasi[satu["id_indikator"]])
 
     return indikator, metadata
 
@@ -227,6 +243,23 @@ def baca_nilai(wb: Any, indeks: dict[tuple[str, str], str]) -> list[dict[str, An
     return hasil
 
 
+def _kelompok_makro_sebelumnya(target: Path) -> dict[str, str | None]:
+    """`id_indikator` -> `kelompok_makro` dari fixture lama, bila ada.
+
+    Workbook saat ini tidak memuat kolom "Kelompok Makro" (kolom 36 pada versi
+    yang lebih baru), sehingga regenerasi tidak boleh menghapus klasifikasi
+    yang sudah di-commit dan dipakai beranda. Bila sumber memang punya kolomnya,
+    hasil baca workbook tetap menang.
+    """
+    if not target.exists():
+        return {}
+    try:
+        lama = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return {baris["id_indikator"]: baris.get("kelompok_makro") for baris in lama.get("indikator", [])}
+
+
 def main(sumber: Path, target: Path) -> None:
     wb = load_workbook(sumber, data_only=True, read_only=True)
     indikator, metadata = baca_indikator_dan_metadata(wb)
@@ -237,6 +270,14 @@ def main(sumber: Path, target: Path) -> None:
             f"Diharapkan {JUMLAH_INDIKATOR_DIHARAPKAN} baris indikator, didapat {len(indikator)}. "
             "Periksa apakah sheet 'Basis Data Indikator' berubah struktur."
         )
+
+    # Bawa maju klasifikasi makro dari fixture lama bila sheet sumber kosong.
+    if not any(i.get("kelompok_makro") for i in indikator):
+        sebelumnya = _kelompok_makro_sebelumnya(target)
+        for satu in indikator:
+            lama = sebelumnya.get(satu["id_indikator"])
+            if lama and satu.get("kelompok_makro") is None:
+                satu["kelompok_makro"] = lama
 
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(
