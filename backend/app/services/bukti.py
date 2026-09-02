@@ -41,13 +41,19 @@ def ukuran_wajar(jumlah_byte: int) -> bool:
     return jumlah_byte <= settings.max_bukti_bytes
 
 
-def direktori_usulan(usulan_id: int) -> Path:
-    return Path(settings.evidence_dir) / str(usulan_id)
+def direktori_usulan(usulan_id: int, prefiks: str = "") -> Path:
+    """Folder bukti satu usulan.
+
+    `prefiks` memisahkan antrean yang penomorannya berdiri sendiri: id usulan
+    satuan dan id usulan massal sama-sama mulai dari 1, sehingga tanpa prefiks
+    bukti keduanya akan berbagi folder.
+    """
+    return Path(settings.evidence_dir) / f"{prefiks}{usulan_id}"
 
 
-def simpan(usulan_id: int, nama_asli: str | None, isi: bytes, mime_type: str | None) -> BuktiSiap:
+def simpan(usulan_id: int, nama_asli: str | None, isi: bytes, mime_type: str | None, prefiks: str = "") -> BuktiSiap:
     """Tulis satu berkas bukti dengan nama yang tidak dapat dikendalikan pengunggah."""
-    tujuan = direktori_usulan(usulan_id)
+    tujuan = direktori_usulan(usulan_id, prefiks)
     tujuan.mkdir(parents=True, exist_ok=True)
     # Prefiks uuid mencegah tabrakan nama; `Path(...).name` membuang komponen
     # direktori sehingga "../../etc/passwd" menjadi "passwd".
