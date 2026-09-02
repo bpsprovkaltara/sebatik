@@ -358,6 +358,20 @@ def semua_nilai_provinsi(session: Session) -> list[NilaiIndikator]:
     return list(session.scalars(stmt))
 
 
+def semua_nilai_wilayah(session: Session, wilayah_kode: str) -> list[NilaiIndikator]:
+    """Seluruh nilai tahunan satu wilayah — dipakai penyusunan diff usulan massal.
+
+    Tanpa filter status verifikasi, sama seperti `semua_nilai_provinsi`: diff
+    harus membandingkan dengan seluruh baris yang menempati kunci alami, bukan
+    hanya yang sudah disetujui.
+    """
+    stmt = select(NilaiIndikator).where(
+        NilaiIndikator.wilayah_kode == wilayah_kode,
+        NilaiIndikator.periode.is_(None),
+    )
+    return list(session.scalars(stmt))
+
+
 def semua_indikator_ringkas(session: Session) -> list[Indikator]:
     """Dimensi indikator seadanya, tanpa filter verifikasi (untuk diff)."""
     return list(session.scalars(select(Indikator)))

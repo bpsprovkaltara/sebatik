@@ -10,11 +10,14 @@ from sqlalchemy.orm import Session, aliased
 
 from ..models import (
     BuktiDukung,
+    BuktiMassal,
+    KetersediaanWilayah,
     LogAktivitas,
     LogPerubahan,
     Pengguna,
     StatusVerifikasi,
     UnggahanExcel,
+    UsulanMassal,
     UsulanNilai,
     Wilayah,
 )
@@ -267,3 +270,105 @@ def daftar_unggahan(session: Session, batas: int = 10) -> list[tuple[UnggahanExc
         .limit(batas)
     )
     return [(baris, username) for baris, username in session.execute(stmt)]
+
+
+# --- usulan massal operator ------------------------------------------------
+#
+# Satu berkas = satu unit keputusan, jadi tabelnya berperan sebagai header
+# batch: nilainya tidak difan-out ke `usulan_nilai`, melainkan tetap di arsip.
+
+
+def catat_usulan_massal(session: Session, **kolom: Any) -> UsulanMassal:
+    massal = UsulanMassal(**kolom)
+    session.add(massal)
+    session.flush()  # id dibutuhkan untuk penamaan folder bukti
+    return massal
+
+
+def ambil_usulan_massal(session: Session, massal_id: int) -> UsulanMassal | None:
+    return session.get(UsulanMassal, massal_id)
+
+
+def ambil_usulan_massal_menunggu(session: Session, massal_id: int) -> UsulanMassal | None:
+    stmt = select(UsulanMassal).where(
+        UsulanMassal.id == massal_id,
+        UsulanMassal.status == StatusVerifikasi.MENUNGGU,
+    )
+    return session.scalars(stmt).first()
+
+
+def daftar_usulan_massal(
+    session: Session, *, pengusul_id: int | None = None, batas: int = 20
+) -> list[tuple[UsulanMassal, str | None]]:
+    """Batch terbaru beserta nama pengunggahnya, untuk riwayat dan antrean."""
+    stmt = (
+        select(UsulanMassal, Pengguna.username)
+        .join(Pengguna, Pengguna.id == UsulanMassal.pengusul_id, isouter=True)
+        .order_by(UsulanMassal.dibuat_pada.desc(), UsulanMassal.id.desc())
+        .limit(batas)
+    )
+    if pengusul_id is not None:
+        stmt = stmt.where(UsulanMassal.pengusul_id == pengusul_id)
+    return [(baris, username) for baris, username in session.execute(stmt)]
+
+
+def putuskan_usulan_massal(
+    massal: UsulanMassal, *, keputusan: str, alasan: str | None, verifikator_id: int, waktu: Any
+) -> None:
+    massal.status = keputusan
+    massal.verifikator_id = verifikator_id
+    massal.alasan_penolakan = alasan
+    massal.diputus_pada = waktu
+
+
+def catat_bukti_massal(session: Session, **kolom: Any) -> BuktiMassal:
+    bukti = BuktiMassal(**kolom)
+    session.add(bukti)
+    return bukti
+
+
+def daftar_bukti_massal(session: Session, massal_id: int) -> list[BuktiMassal]:
+    stmt = select(BuktiMassal).where(BuktiMassal.massal_id == massal_id).order_by(BuktiMassal.id)
+    return list(session.scalars(stmt))
+
+
+def ambil_bukti_massal(session: Session, massal_id: int, bukti_id: int) -> BuktiMassal | None:
+    stmt = select(BuktiMassal).where(BuktiMassal.id == bukti_id, BuktiMassal.massal_id == massal_id)
+    return session.scalars(stmt).first()
+
+
+def upsert_ketersediaan_wilayah(
+    session: Session,
+    *,
+    id_indikator: str,
+    wilayah_kode: str,
+    status: str,
+    sumber: str | None,
+    waktu: Any,
+) -> KetersediaanWilayah:
+    """Sisipkan atau perbarui satu klaim ketersediaan.
+
+    Ditulis sebagai SELECT lalu UPDATE/INSERT, bukan `ON CONFLICT` dialek
+    tertentu, supaya jalur tulis yang sama berlaku di SQLite maupun PostgreSQL —
+    aturan yang sama dipakai `repositories/nilai.py::upsert`.
+    """
+    baris = session.get(KetersediaanWilayah, (id_indikator, wilayah_kode))
+    if baris is None:
+        baris = KetersediaanWilayah(
+            id_indikator=id_indikator,
+            wilayah_kode=wilayah_kode,
+            status=status,
+            sumber=sumber,
+            diubah_pada=waktu,
+        )
+        session.add(baris)
+        # Baris yang masih tertunda belum masuk peta identitas, sehingga
+        # `session.get` berikutnya untuk kunci yang sama akan mengembalikan None
+        # dan menyisipkan duplikat. Satu berkas memuat puluhan baris
+        # ketersediaan, jadi kasus ini bukan teoretis.
+        session.flush()
+        return baris
+    baris.status = status
+    baris.sumber = sumber
+    baris.diubah_pada = waktu
+    return baris
