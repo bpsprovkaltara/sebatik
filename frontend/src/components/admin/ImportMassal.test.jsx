@@ -174,6 +174,9 @@ describe('ImportMassal — verifikator', () => {
     expect(wadah.querySelector('[data-uji="tabel-massal-baru"]')).toBeTruthy()
     expect(wadah.textContent).toContain('usulan#12')
     expect(wadah.textContent).toContain('surat.pdf')
+    /* Baris yang benar-benar baru tidak boleh diklaim berasal dari master/ETL. */
+    const barisBaru = wadah.querySelector('[data-uji="tabel-massal-baru"] tbody tr')
+    expect(barisBaru.textContent).not.toContain('master/ETL')
 
     await act(async () => wadah.querySelector('[data-uji="tombol-setujui-massal"]').click())
     expect(putuskan).toHaveBeenCalledTimes(1)

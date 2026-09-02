@@ -72,7 +72,15 @@ function TabelDiff({baris, uji}) {
               <td>{angka(item.lama)}</td>
               <td>{angka(item.baru ?? item.nilai)}</td>
               <td>
-                {item.asal ? <span className="indicator-state proxy">{item.asal}</span> : <small>master/ETL</small>}
+                {/* Baris yang sama sekali baru belum punya nilai lama, jadi ia tidak
+                    berasal dari mana pun — hanya baris berubah yang punya asal. */}
+                {item.asal ? (
+                  <span className="indicator-state proxy">{item.asal}</span>
+                ) : item.lama === null || item.lama === undefined ? (
+                  <small>—</small>
+                ) : (
+                  <small>master/ETL</small>
+                )}
               </td>
             </tr>
           ))}
