@@ -117,12 +117,15 @@ def test_status_jalur_tanpa_arah_terverifikasi():
 # --- aturan verifikasi -----------------------------------------------------
 
 
-def test_operator_hanya_boleh_mengusulkan_realisasi():
-    penolakan = svc_verifikasi.periksa_pengusulan(
-        peran="OPERATOR", jenis="target", wilayah_operator="6501", wilayah_diminta=None
-    )
-    assert penolakan is not None
-    assert penolakan.kode == 403
+def test_operator_boleh_mengusulkan_realisasi_dan_target():
+    """Spec 2026-09-02: target kab/kota diusulkan operator untuk wilayahnya."""
+    for jenis in ("realisasi", "target"):
+        assert (
+            svc_verifikasi.periksa_pengusulan(
+                peran="OPERATOR", jenis=jenis, wilayah_operator="6501", wilayah_diminta=None
+            )
+            is None
+        )
 
 
 def test_admin_boleh_mengusulkan_target():

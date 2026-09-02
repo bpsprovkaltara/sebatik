@@ -31,8 +31,10 @@ def periksa_pengusulan(
     """Aturan siapa boleh mengusulkan apa."""
     if jenis not in tuple(JenisNilai):
         return Penolakan(422, "Jenis tidak valid")
-    if peran == Peran.OPERATOR and jenis != JenisNilai.REALISASI:
-        return Penolakan(403, "Operator hanya dapat mengusulkan nilai realisasi")
+    # Operator boleh mengusulkan realisasi DAN target (spec 2026-09-02): target
+    # kab/kota memang diisi operator di workbook "Pemenuhan Data". Ia tetap
+    # terkunci ke wilayahnya lewat `lingkup_wilayah` di bawah, jadi tidak ada
+    # jalur untuk menulis target provinsi.
     lingkup = wilayah_operator if peran == Peran.OPERATOR else wilayah_diminta
     if not lingkup:
         return Penolakan(422, "Wilayah tidak valid")
