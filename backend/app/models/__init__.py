@@ -14,20 +14,23 @@ from .enums import (
     ArahBaik,
     JenisNilai,
     Peran,
+    StatusKetersediaan,
     StatusRpjmd,
     StatusUnggahan,
     StatusVerifikasi,
     TingkatWilayah,
 )
-from .indikator import Indikator, MetadataIndikator, NilaiIndikator
+from .indikator import Indikator, KetersediaanWilayah, MetadataIndikator, NilaiIndikator
 from .pengguna import Pengguna
 from .tata_kelola import (
     BuktiDukung,
+    BuktiMassal,
     LogAktivitas,
     LogPerubahan,
     PenugasanPic,
     SnapshotKetersediaan,
     UnggahanExcel,
+    UsulanMassal,
     UsulanNilai,
 )
 from .wilayah import KODE_PROVINSI, Wilayah
@@ -40,8 +43,10 @@ __all__ = [
     "ArahBaik",
     "Base",
     "BuktiDukung",
+    "BuktiMassal",
     "Indikator",
     "JenisNilai",
+    "KetersediaanWilayah",
     "LogAktivitas",
     "LogPerubahan",
     "MetadataIndikator",
@@ -50,11 +55,13 @@ __all__ = [
     "PenugasanPic",
     "Peran",
     "SnapshotKetersediaan",
+    "StatusKetersediaan",
     "StatusRpjmd",
     "StatusUnggahan",
     "StatusVerifikasi",
     "TingkatWilayah",
     "UnggahanExcel",
+    "UsulanMassal",
     "UsulanNilai",
     "Wilayah",
 ]

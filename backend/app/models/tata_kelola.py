@@ -153,3 +153,53 @@ class PenugasanPic(Base):
     nama_pic: Mapped[str] = mapped_column(Text, nullable=False)
 
     __table_args__ = (Index("ix_penugasan_pic_indikator", "id_indikator"),)
+
+
+class UsulanMassal(Base):
+    """Satu berkas 'Pemenuhan Data' = satu unit usulan dan satu keputusan.
+
+    Berbeda dari `UsulanNilai` yang satu baris = satu angka: di sini nilainya
+    tidak difan-out ke tabel usulan, melainkan tetap tinggal di arsip berkas
+    dan di-parse ulang saat verifikator memutuskan.
+    """
+
+    __tablename__ = "usulan_massal"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    pengusul_id: Mapped[int] = mapped_column(ForeignKey("pengguna.id"), nullable=False)
+    wilayah_kode: Mapped[str] = mapped_column(ForeignKey("wilayah.kode"), nullable=False)
+    nama_file_asli: Mapped[str] = mapped_column(Text, nullable=False)
+    path_arsip: Mapped[str] = mapped_column(Text, nullable=False)
+    checksum_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default=StatusVerifikasi.MENUNGGU)
+    ringkasan_diff: Mapped[str | None] = mapped_column(Text)
+    alasan_penolakan: Mapped[str | None] = mapped_column(Text)
+    verifikator_id: Mapped[int | None] = mapped_column(ForeignKey("pengguna.id"))
+    dibuat_pada: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    diputus_pada: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN (" + ",".join(f"'{item}'" for item in STATUS_VERIFIKASI) + ")",
+            name="ck_usulan_massal_status",
+        ),
+        Index("ix_usulan_massal_status", "status"),
+        Index("ix_usulan_massal_pengusul", "pengusul_id"),
+    )
+
+
+class BuktiMassal(Base):
+    """Bukti pendukung usulan massal; isi berkas di filesystem, bukan di basis data."""
+
+    __tablename__ = "usulan_massal_bukti"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    massal_id: Mapped[int] = mapped_column(ForeignKey("usulan_massal.id", ondelete="CASCADE"), nullable=False)
+    nama_file: Mapped[str] = mapped_column(Text, nullable=False)
+    path_file: Mapped[str] = mapped_column(Text, nullable=False)
+    mime_type: Mapped[str | None] = mapped_column(String(120))
+    ukuran: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    checksum_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    diunggah_pada: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+    __table_args__ = (Index("ix_bukti_massal", "massal_id"),)

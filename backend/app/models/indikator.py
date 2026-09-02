@@ -208,5 +208,24 @@ class NilaiIndikator(Base):
         )
 
 
+class KetersediaanWilayah(Base):
+    """Status ketersediaan data per indikator per wilayah, dari workbook pemenuhan.
+
+    Berbeda dari `snapshot_ketersediaan` yang mencatat riwayat provinsi: tabel ini
+    menyimpan klaim eksplisit operator ("sudah dicek, tidak tersedia") yang tidak
+    bisa diturunkan dari keberadaan baris nilai.
+    """
+
+    __tablename__ = "ketersediaan_wilayah"
+
+    id_indikator: Mapped[str] = mapped_column(
+        ForeignKey("indikator.id_indikator", ondelete="CASCADE"), primary_key=True
+    )
+    wilayah_kode: Mapped[str] = mapped_column(ForeignKey("wilayah.kode"), primary_key=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False)
+    sumber: Mapped[str | None] = mapped_column(Text)
+    diubah_pada: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 JENIS_REALISASI = JenisNilai.REALISASI
 JENIS_TARGET = JenisNilai.TARGET

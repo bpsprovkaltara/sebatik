@@ -35,6 +35,13 @@ class StatusUnggahan(StrEnum):
     DITOLAK = "DITOLAK"
 
 
+class StatusKetersediaan(StrEnum):
+    """Status ketersediaan data per indikator per wilayah (workbook pemenuhan)."""
+
+    TERSEDIA = "TERSEDIA"
+    TIDAK_TERSEDIA = "TIDAK_TERSEDIA"
+
+
 class TingkatWilayah(StrEnum):
     PROVINSI = "PROVINSI"
     KABUPATEN = "KABUPATEN"

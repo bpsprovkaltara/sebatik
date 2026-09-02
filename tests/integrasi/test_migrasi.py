@@ -29,6 +29,9 @@ TABEL_TARGET = {
     "unggahan_excel",
     "snapshot_ketersediaan",
     "penugasan_pic",
+    "usulan_massal",
+    "usulan_massal_bukti",
+    "ketersediaan_wilayah",
 }
 
 # Tabel yang harus hilang setelah konsolidasi (model-data.md §4).
