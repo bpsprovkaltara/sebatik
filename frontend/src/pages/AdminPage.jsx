@@ -1,10 +1,11 @@
-import {RUTE} from '../lib/rute'
+import {RUTE, ke} from '../lib/rute'
 import {clearToken, roleLabel, setToken, useToken} from '../auth'
 import * as endpoints from '../api/endpoints'
 import {EmptyState, Panel, Reveal, SectionHead} from '../ui'
 import {SmartSelect} from '../components/ui/SmartSelect'
-import {CheckCircle2, Eye, EyeOff, FileWarning, Info} from 'lucide-react'
+import {CheckCircle2, Eye, EyeOff, FileSpreadsheet, FileWarning, History, Info, PencilLine} from 'lucide-react'
 import {useEffect, useState} from 'react'
+import {useLocation} from 'react-router-dom'
 import {OperatorFlow} from '../components/admin/OperatorFlow'
 import {PasswordResetModal} from '../components/admin/PasswordResetModal'
 import {IndikatorManager} from '../components/admin/IndikatorManager'
@@ -17,6 +18,7 @@ import {usePageTitle} from '../hooks/usePageTitle'
 import {dateText} from '../lib/format'
 
 export default function AdminPage(){
+  const location=useLocation()
   const token=useToken()
   const [me,setMe]=useState(null),
     [regions,setRegions]=useState([]),[catalog,setCatalog]=useState([]),[users,setUsers]=useState([]),
@@ -69,6 +71,12 @@ export default function AdminPage(){
     if(token)refresh()
     else{setMe(null);setSubmissions([]);setUsers([]);setLogs([]);setEvidence(null)}
   },[token])
+
+  useEffect(()=>{
+    const bagian=new URLSearchParams(location.search).get('bagian')
+    if(!me||!bagian)return
+    requestAnimationFrame(()=>document.getElementById(bagian)?.scrollIntoView({behavior:'smooth',block:'start'}))
+  },[location.search,me])
 
   const login=async event=>{
     event.preventDefault()
@@ -279,6 +287,22 @@ export default function AdminPage(){
       {message}
     </div>}
 
+    {me?.peran==='OPERATOR'&&
+      <nav className="operator-menu panel" aria-label="Menu operator">
+        <a href={`${ke(RUTE.masuk)}?bagian=input-satuan`}>
+          <PencilLine size={18} aria-hidden="true"/>
+          <span><b>Input satuan</b><small>Kirim satu nilai indikator</small></span>
+        </a>
+        <a href={`${ke(RUTE.masuk)}?bagian=import-massal`}>
+          <FileSpreadsheet size={18} aria-hidden="true"/>
+          <span><b>Import massal</b><small>Template Pemenuhan Data</small></span>
+        </a>
+        <a href={`${ke(RUTE.masuk)}?bagian=riwayat`}>
+          <History size={18} aria-hidden="true"/>
+          <span><b>Riwayat usulan</b><small>Pantau status pengiriman</small></span>
+        </a>
+      </nav>}
+
     {me?.peran==='ADMIN'&&<>
       <section className="workspace-grid">
         <Reveal as="form" className="panel role-form" onSubmit={createAccount}>
@@ -344,7 +368,7 @@ export default function AdminPage(){
     </>}
 
     {me?.peran==='OPERATOR'&&
-      <section className="workspace-grid operator-grid">
+      <section id="input-satuan" className="workspace-grid operator-grid">
         <Reveal as="form" className="panel role-form" onSubmit={submitValue}>
           <SectionHead
             kicker="Input realisasi / target"
@@ -408,6 +432,7 @@ export default function AdminPage(){
       </Panel>}
 
     {me?.peran==='OPERATOR'&&
+      <div id="riwayat">
       <Panel delay={40} kicker="Riwayat usulan" title="Status data yang pernah dikirim">
         <SubmissionTable
           rows={submissions}
@@ -420,10 +445,13 @@ export default function AdminPage(){
             scrollTo({top:300,behavior:'smooth'})
           }}
         />
-      </Panel>}
+      </Panel>
+      </div>}
 
     {(me?.peran==='OPERATOR'||me?.peran==='VERIFIKATOR')&&
-      <ImportMassal me={me} onNotify={notify} onSelesai={refresh}/>}
+      <div id="import-massal">
+        <ImportMassal me={me} onNotify={notify} onSelesai={refresh}/>
+      </div>}
 
     {me?.peran==='ADMIN'&&
       <Panel delay={40} kicker="Audit nilai" title="Jejak perubahan terverifikasi">

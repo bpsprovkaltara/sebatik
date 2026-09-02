@@ -3366,6 +3366,46 @@ html:has(.home-app) { scroll-snap-type: y proximity; }
 .role-summary p { font-size: var(--fs-sm); color: var(--muted); line-height: var(--lh-relaxed); }
 
 /* --- Bagan alur operator --------------------------------------------------- */
+.operator-menu {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .75rem;
+  margin-bottom: 1.25rem;
+  padding: .8rem;
+}
+
+.operator-menu a {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  min-width: 0;
+  padding: .8rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.operator-menu a:hover,
+.operator-menu a:focus-visible {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  transform: translateY(-1px);
+}
+
+.operator-menu a > svg { color: var(--primary); flex: 0 0 auto; }
+.operator-menu a span { display: grid; min-width: 0; }
+.operator-menu a small { color: var(--muted); }
+
+#input-satuan,
+#import-massal,
+#riwayat { scroll-margin-top: 6rem; }
+
+@media (max-width: 720px) {
+  .operator-menu { grid-template-columns: 1fr; }
+}
+
 /* Garis penghubung digambar oleh pseudo-elemen tiap langkah, bukan oleh elemen
    tersendiri: satu garis tegak turun dari kartu ke kartu berikutnya, dengan
    mata panah kecil di ujungnya. Langkah terakhir tidak menggambar garis. */

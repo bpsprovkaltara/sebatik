@@ -76,5 +76,8 @@ describe('gerbang wajib ganti sandi', () => {
 
     expect(el.textContent).not.toContain('Ganti kata sandi dulu')
     expect(antrean).toHaveBeenCalled()
+    expect(el.querySelector('nav[aria-label="Menu operator"]')).toBeTruthy()
+    expect(el.querySelector('a[href="#/masuk?bagian=import-massal"]')).toBeTruthy()
+    expect(el.querySelector('#import-massal')).toBeTruthy()
   })
 })
