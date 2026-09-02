@@ -8,6 +8,7 @@ import {useEffect, useState} from 'react'
 import {OperatorFlow} from '../components/admin/OperatorFlow'
 import {PasswordResetModal} from '../components/admin/PasswordResetModal'
 import {IndikatorManager} from '../components/admin/IndikatorManager'
+import {ImportMassal} from '../components/admin/ImportMassal'
 import {SubmissionTable} from '../components/admin/SubmissionTable'
 import {UnggahExcelPanel} from '../components/admin/UnggahExcelPanel'
 import {LoginShell} from '../components/layout/LoginShell'
@@ -22,7 +23,7 @@ export default function AdminPage(){
     [submissions,setSubmissions]=useState([]),[logs,setLogs]=useState([]),[message,setMessage]=useState(''),
     [evidence,setEvidence]=useState(null),[accountRole,setAccountRole]=useState('OPERATOR'),
     [messageTone,setMessageTone]=useState('warning'),[showPassword,setShowPassword]=useState(false),[passwordUser,setPasswordUser]=useState(null),
-    [draft,setDraft]=useState({id_indikator:'',tahun:new Date().getFullYear(),periode:'',nilai:'',sumber:'',catatan:''})
+    [draft,setDraft]=useState({id_indikator:'',jenis:'realisasi',tahun:new Date().getFullYear(),periode:'',nilai:'',sumber:'',catatan:''})
 
   /* Pesan ruang kerja punya dua nada. `warning` untuk yang perlu dibaca ulang —
      kegagalan, sesi habis, berkas tidak terbuka. `success` untuk tindakan yang
@@ -178,7 +179,7 @@ export default function AdminPage(){
       if(!body.get('periode'))body.delete('periode')
       const result=await endpoints.kirimUsulan(body)
       notifyOk(`Usulan #${result.id} dikirim untuk verifikasi.`)
-      setDraft({id_indikator:'',tahun:new Date().getFullYear(),periode:'',nilai:'',sumber:'',catatan:''})
+      setDraft({id_indikator:'',jenis:'realisasi',tahun:new Date().getFullYear(),periode:'',nilai:'',sumber:'',catatan:''})
       event.currentTarget.reset()
       refresh()
     }catch(error){notify(error.message)}
@@ -346,11 +347,10 @@ export default function AdminPage(){
       <section className="workspace-grid operator-grid">
         <Reveal as="form" className="panel role-form" onSubmit={submitValue}>
           <SectionHead
-            kicker="Input realisasi"
+            kicker="Input realisasi / target"
             title="Kirim data indikator"
             desc="Koreksi angka dibuat sebagai usulan baru agar riwayat lama tidak hilang."
           />
-          <input type="hidden" name="jenis" value="realisasi"/>
           <SmartSelect
             name="id_indikator"
             value={draft.id_indikator}
@@ -360,6 +360,12 @@ export default function AdminPage(){
             placeholder="Pilih indikator"
             emptyText="Tidak ada indikator yang cocok"
           />
+          {/* Target kab/kota memang diisi operator (spec 2026-09-02); wilayahnya
+              tetap terkunci ke wilayah akun di sisi server. */}
+          <select name="jenis" value={draft.jenis} onChange={e=>setDraft({...draft,jenis:e.target.value})} aria-label="Jenis nilai">
+            <option value="realisasi">Realisasi</option>
+            <option value="target">Target</option>
+          </select>
           <div className="form-pair">
             <input name="tahun" type="number" min="2000" max="2045" value={draft.tahun} onChange={e=>setDraft({...draft,tahun:e.target.value})} required/>
             <select name="periode" value={draft.periode} onChange={e=>setDraft({...draft,periode:e.target.value})}>
@@ -369,7 +375,7 @@ export default function AdminPage(){
             </select>
           </div>
           <div className="form-pair">
-            <input name="nilai" type="number" step="any" value={draft.nilai} onChange={e=>setDraft({...draft,nilai:e.target.value})} placeholder="Nilai realisasi" required/>
+            <input name="nilai" type="number" step="any" value={draft.nilai} onChange={e=>setDraft({...draft,nilai:e.target.value})} placeholder={draft.jenis==="target"?"Nilai target":"Nilai realisasi"} required/>
             <input name="sumber" value={draft.sumber} onChange={e=>setDraft({...draft,sumber:e.target.value})} placeholder="Sumber/instansi pemberi data" required/>
           </div>
           <small className="form-hint">Untuk indikator semesteran, kirim Semester 1 dan Semester 2 sebagai dua usulan. Dashboard otomatis memakai semester terakhir yang telah disetujui.</small>
@@ -408,13 +414,16 @@ export default function AdminPage(){
           onEvidence={loadEvidence}
           onCorrect={row=>{
             setDraft({
-              id_indikator:row.id_indikator,tahun:row.tahun,periode:row.periode||'',nilai:row.nilai,sumber:row.sumber,
+              id_indikator:row.id_indikator,jenis:row.jenis||'realisasi',tahun:row.tahun,periode:row.periode||'',nilai:row.nilai,sumber:row.sumber,
               catatan:`Koreksi usulan #${row.id}: ${row.alasan_verifikasi||''}`
             })
             scrollTo({top:300,behavior:'smooth'})
           }}
         />
       </Panel>}
+
+    {(me?.peran==='OPERATOR'||me?.peran==='VERIFIKATOR')&&
+      <ImportMassal me={me} onNotify={notify} onSelesai={refresh}/>}
 
     {me?.peran==='ADMIN'&&
       <Panel delay={40} kicker="Audit nilai" title="Jejak perubahan terverifikasi">

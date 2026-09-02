@@ -75,4 +75,18 @@ export const setujuiUnggahan = id =>
   request(`${V1}/admin/unggah/${id}/setujui`, {method: 'POST', ...wajib})
 export const riwayatUnggahan = () => request(`${V1}/admin/unggah`, wajib)
 
+/* --- usulan massal operator ------------------------------------------------
+   Template dan bukti diunduh sebagai berkas, jadi keduanya memakai
+   `requestMentah` yang mengembalikan Response, bukan JSON. */
+export const unduhTemplateMassal = () => requestMentah(`${V1}/usulan-massal/template`)
+export const unggahUsulanMassal = form =>
+  request(`${V1}/usulan-massal`, {method: 'POST', body: form, ...wajib})
+export const daftarUsulanMassal = () => request(`${V1}/usulan-massal`, wajib)
+export const detailUsulanMassal = id => request(`${V1}/usulan-massal/${id}`, wajib)
+export const buktiUsulanMassal = id => request(`${V1}/usulan-massal/${id}/bukti`, wajib)
+export const berkasBuktiMassal = (massalId, buktiId) =>
+  requestMentah(`${V1}/usulan-massal/${massalId}/bukti/${buktiId}`)
+export const verifikasiUsulanMassal = (id, form) =>
+  request(`${V1}/usulan-massal/${id}/verifikasi`, {method: 'POST', body: form, ...wajib})
+
 export {qs}
