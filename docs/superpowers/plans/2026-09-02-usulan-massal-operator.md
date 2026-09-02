@@ -50,7 +50,7 @@
 **Interfaces:**
 - Produces: `StatusKetersediaan` (StrEnum: `TERSEDIA`, `TIDAK_TERSEDIA`); model `UsulanMassal`, `BuktiMassal`, `KetersediaanWilayah` — dipakai Task 4–6.
 
-- [ ] **Step 1: Tulis tes yang gagal**
+- [x] **Step 1: Tulis tes yang gagal**
 
 `tests/integrasi/test_model_usulan_massal.py`:
 
@@ -103,12 +103,12 @@ def test_ketersediaan_wilayah_pk_komposit():
         assert baris.sumber is None
 ```
 
-- [ ] **Step 2: Jalankan — pastikan gagal impor**
+- [x] **Step 2: Jalankan — pastikan gagal impor**
 
 Run: `python -m pytest tests/integrasi/test_model_usulan_massal.py -v`
 Expected: FAIL `ImportError: cannot import name 'UsulanMassal'`
 
-- [ ] **Step 3: Enum — tambah di `backend/app/models/enums.py`** setelah `StatusUnggahan`:
+- [x] **Step 3: Enum — tambah di `backend/app/models/enums.py`** setelah `StatusUnggahan`:
 
 ```python
 class StatusKetersediaan(StrEnum):
@@ -118,7 +118,7 @@ class StatusKetersediaan(StrEnum):
     TIDAK_TERSEDIA = "TIDAK_TERSEDIA"
 ```
 
-- [ ] **Step 4: Model — akhir `backend/app/models/tata_kelola.py`** (impor `StatusKetersediaan` dari `.enums` bersama impor yang ada):
+- [x] **Step 4: Model — akhir `backend/app/models/tata_kelola.py`** (impor `StatusKetersediaan` dari `.enums` bersama impor yang ada):
 
 ```python
 class UsulanMassal(Base):
@@ -190,12 +190,12 @@ class KetersediaanWilayah(Base):
 
 Perbarui `backend/app/models/__init__.py` agar mengekspor `UsulanMassal`, `BuktiMassal`, `KetersediaanWilayah`, `StatusKetersediaan` mengikuti baris ekspor yang sudah ada.
 
-- [ ] **Step 5: Tes model lulus**
+- [x] **Step 5: Tes model lulus**
 
 Run: `python -m pytest tests/integrasi/test_model_usulan_massal.py -v`
 Expected: PASS (3 tes)
 
-- [ ] **Step 6: Migrasi Alembic `backend/alembic/versions/0004_usulan_massal.py`**
+- [x] **Step 6: Migrasi Alembic `backend/alembic/versions/0004_usulan_massal.py`**
 
 ```python
 """Tabel usulan massal operator: header batch, bukti, ketersediaan per wilayah.
@@ -277,12 +277,12 @@ def downgrade() -> None:
 
 Perhatian: `wilayah_kode` di model memakai FK ke `wilayah.kode` — cocokkan panjang `String` dengan definisi kolom `wilayah.kode` di `backend/app/models/wilayah.py` (baca berkas itu; pakai panjang yang sama persis di migrasi).
 
-- [ ] **Step 7: Migrasi naik-turun terverifikasi**
+- [x] **Step 7: Migrasi naik-turun terverifikasi**
 
 Run: `python -m alembic -c backend/alembic.ini upgrade head && python -m alembic -c backend/alembic.ini downgrade -1 && python -m alembic -c backend/alembic.ini upgrade head`
 Expected: ketiganya sukses tanpa galat. `python -m pytest tests/integrasi/test_migrasi.py -v` juga PASS.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add backend/app/models/ backend/alembic/versions/0004_usulan_massal.py tests/integrasi/test_model_usulan_massal.py
@@ -304,7 +304,7 @@ git commit -m "feat: tabel usulan_massal, bukti, dan ketersediaan_wilayah"
   `{"nilai": [{"id": str, "tahun": int, "jenis": "realisasi"|"target", "nilai": float, "sumber": str|None}], "ketersediaan": [{"id": str, "status": "TERSEDIA"|"TIDAK_TERSEDIA", "sumber": str|None}]}`;
   raise `DatasetTidakValid` bila: sheet `wilayah_kode` tidak ada, ada ID indikator tak dikenal (divalidasi pemanggil — parser hanya memeriksa format ID `XXX-###`), atau sel berisi teks yang bukan angka.
 
-- [ ] **Step 1: Tulis tes yang gagal**
+- [x] **Step 1: Tulis tes yang gagal**
 
 `tests/etl/test_pemenuhan_parser.py`:
 
@@ -386,12 +386,12 @@ def test_sel_teks_aneh_ditolak_keras():
 
 Catatan: `test_sheet_wilayah_lain_diabaikan` dan `test_sheet_wilayah_diminta_wajib_ada` di atas sengaja membedakan dua hal: sheet **bernama kode wilayah lain** (valid Excel, diabaikan) vs **tidak ada sheet milik wilayah operator sama sekali** (berkas salah, `DatasetTidakValid`).
 
-- [ ] **Step 2: Jalankan — gagal impor**
+- [x] **Step 2: Jalankan — gagal impor**
 
 Run: `python -m pytest tests/etl/test_pemenuhan_parser.py -v`
 Expected: FAIL `ModuleNotFoundError: src.etl.transform.pemenuhan`
 
-- [ ] **Step 3: Konfigurasi `workbook.yaml`** — tambah setelah bagian `nilai:`:
+- [x] **Step 3: Konfigurasi `workbook.yaml`** — tambah setelah bagian `nilai:`:
 
 ```yaml
 # Workbook "Pemenuhan Data" kab/kota: satu sheet per wilayah, header dua tingkat.
@@ -420,7 +420,7 @@ pemenuhan:
 
 Muat konfigurasi lewat loader yang sudah ada di `src/etl/config/` (baca `loader.py` di folder itu dan ikuti cara bagian `master`/`nilai` dimuat; tambahkan `pemenuhan` sebagai kunci baru pada objek konfigurasi — JANGAN menulis nomor kolom di kode).
 
-- [ ] **Step 4: Implementasi `src/etl/transform/pemenuhan.py`**
+- [x] **Step 4: Implementasi `src/etl/transform/pemenuhan.py`**
 
 ```python
 """Transformasi workbook 'Pemenuhan Data' kab/kota menjadi dataset nilai.
@@ -533,12 +533,12 @@ def transformasi_pemenuhan(isi: bytes, wilayah_kode: str, nama_asli: str) -> dic
 
 Sesuaikan `baca_konfigurasi` dengan API loader nyata (`src/etl/config/`): jika loader mengembalikan dict, akses `konfig["pemenuhan"]`; jika dataclass, tambahkan field. Juga hapis `__import__("io")` menjadi `import io` biasa di atas berkas — ditulis begini hanya untuk ringkas; kode final harus polos.
 
-- [ ] **Step 5: Tes parser lulus**
+- [x] **Step 5: Tes parser lulus**
 
 Run: `python -m pytest tests/etl/test_pemenuhan_parser.py -v`
 Expected: PASS (8 tes)
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/etl/transform/pemenuhan.py src/etl/config/workbook.yaml src/etl/config/ tests/etl/test_pemenuhan_parser.py
@@ -556,7 +556,7 @@ git commit -m "feat: parser workbook pemenuhan data per wilayah"
 **Interfaces:**
 - Produces: `periksa_pengusulan(peran="OPERATOR", jenis="target", ...)` → `None` (diterima). Dipakai Task 6.
 
-- [ ] **Step 1: Ubah tes lama menjadi asersi perilaku baru**
+- [x] **Step 1: Ubah tes lama menjadi asersi perilaku baru**
 
 Ganti `test_operator_hanya_boleh_mengusulkan_realisasi` di `tests/unit/test_services_analitik.py`:
 
@@ -572,12 +572,12 @@ def test_operator_boleh_mengusulkan_realisasi_dan_target():
         )
 ```
 
-- [ ] **Step 2: Jalankan — tes baru gagal**
+- [x] **Step 2: Jalankan — tes baru gagal**
 
 Run: `python -m pytest tests/unit/test_services_analitik.py -v -k operator_boleh`
 Expected: FAIL (`penolakan.kode == 403` — aturan lama masih menolak target)
 
-- [ ] **Step 3: Hapus cabang larangan di `verifikasi.py`**
+- [x] **Step 3: Hapus cabang larangan di `verifikasi.py`**
 
 Hapus dua baris ini (baris 34–35):
 
@@ -588,12 +588,12 @@ Hapus dua baris ini (baris 34–35):
 
 Operator tetap terkunci wilayah lewat `lingkup_wilayah` di bawahnya — tidak ada jalur menulis wilayah `65`.
 
-- [ ] **Step 4: Seluruh tes unit lulus**
+- [x] **Step 4: Seluruh tes unit lulus**
 
 Run: `python -m pytest tests/unit/ -v`
 Expected: PASS semua (tidak ada tes lain yang mengandalkan 403 itu — sudah diverifikasi dengan grep).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/services/verifikasi.py tests/unit/test_services_analitik.py
@@ -621,7 +621,7 @@ git commit -m "feat: operator boleh mengusulkan target untuk wilayahnya"
   - `upsert_ketersediaan_wilayah(session, *, id_indikator, wilayah_kode, status, sumber, waktu)`
   - `repo_nilai.semua_nilai_wilayah(session, wilayah_kode)` — cermin `semua_nilai_provinsi` dengan filter wilayah.
 
-- [ ] **Step 1: Tulis tes integrasi yang gagal**
+- [x] **Step 1: Tulis tes integrasi yang gagal**
 
 `tests/integrasi/test_repository_usulan_massal.py` (ikuti pola engine inline di `tests/api/test_unggahan.py:192-209`; fixture `db_uji` dari `tests/api/conftest.py`):
 
@@ -697,12 +697,12 @@ def test_semua_nilai_wilayah(sesi):
 
 (Hapus kejanggalan `where_by :=` di atas — tulis `select(...).where(...)` polos. Pengecualian: jika benih tidak memuat nilai 6501, baca `tests/api/conftest.py` dan sesuaikan asersi terakhir dengan isi benih.)
 
-- [ ] **Step 2: Jalankan — gagal atribut**
+- [x] **Step 2: Jalankan — gagal atribut**
 
 Run: `python -m pytest tests/integrasi/test_repository_usulan_massal.py -v`
 Expected: FAIL `AttributeError: ... has no attribute 'catat_usulan_massal'`
 
-- [ ] **Step 3: Implementasi** — tambahkan di `repositories/tata_kelola.py` (impor model `UsulanMassal`, `BuktiMassal`, `KetersediaanWilayah` dari `..models`):
+- [x] **Step 3: Implementasi** — tambahkan di `repositories/tata_kelola.py` (impor model `UsulanMassal`, `BuktiMassal`, `KetersediaanWilayah` dari `..models`):
 
 ```python
 def catat_usulan_massal(session: Session, **kolom: Any) -> UsulanMassal:
@@ -796,12 +796,12 @@ Pakai versi kedua (SELECT+UPDATE) — lebih membosankan tapi bebas dialek. Hapus
 
 Di `repositories/nilai.py`, salin `semua_nilai_provinsi` menjadi `semua_nilai_wilayah(session, wilayah_kode: str)` dengan filter `NilaiIndikator.wilayah_kode == wilayah_kode` (baca implementasi aslinya dan tiru persis).
 
-- [ ] **Step 4: Tes lulus**
+- [x] **Step 4: Tes lulus**
 
 Run: `python -m pytest tests/integrasi/test_repository_usulan_massal.py -v`
 Expected: PASS (4 tes)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/repositories/ tests/integrasi/test_repository_usulan_massal.py
@@ -826,7 +826,7 @@ git commit -m "feat: repository usulan massal dan ketersediaan wilayah"
   - `detail(session, massal_id) -> dict | None`
   - `putuskan(session, massal, *, keputusan: str, alasan: str | None, verifikator_id: int) -> None` — satu transaksi.
 
-- [ ] **Step 1: Tes unit aturan diff (murni, tanpa DB)**
+- [x] **Step 1: Tes unit aturan diff (murni, tanpa DB)**
 
 `tests/unit/test_services_usulan_massal.py`:
 
@@ -864,9 +864,9 @@ def test_diff_kosong_bila_sama():
 
 (Implementasi `susun_diff_memori` mengikuti tes ini: nilai 2025 pada tes pertama TIDAK muncul di kedua daftar karena `lama == baru` — perhatikan saat menulis cabang `continue`.)
 
-- [ ] **Step 2: Tes gagal** — Run: `python -m pytest tests/unit/test_services_usulan_massal.py -v` → FAIL ImportError.
+- [x] **Step 2: Tes gagal** — Run: `python -m pytest tests/unit/test_services_usulan_massal.py -v` → FAIL ImportError.
 
-- [ ] **Step 3: Implementasi `backend/app/services/usulan_massal.py`**
+- [x] **Step 3: Implementasi `backend/app/services/usulan_massal.py`**
 
 Kerangka lengkap (lengkapi docstring Indonesia di tiap fungsi; pola transaksi ditiru dari `services/unggahan.py` dan `services/verifikasi.py`):
 
@@ -1097,9 +1097,9 @@ def detail(session: Session, massal_id: int) -> dict[str, Any] | None:
 
 Periksa signature `repo_nilai.upsert` di `repositories/nilai.py` dan cocokkan nama parameter persis (contoh di atas meniru pemanggilan di `services/verifikasi.py:96-109`).
 
-- [ ] **Step 4: Tes unit lulus** — Run: `python -m pytest tests/unit/test_services_usulan_massal.py -v` → PASS.
+- [x] **Step 4: Tes unit lulus** — Run: `python -m pytest tests/unit/test_services_usulan_massal.py -v` → PASS.
 
-- [ ] **Step 5: Tes integrasi alur penuh**
+- [x] **Step 5: Tes integrasi alur penuh**
 
 `tests/integrasi/test_service_usulan_massal.py` — helper workbook disalin dari `tests/etl/test_pemenuhan_parser.py`, fixture `sesi` dari Task 4:
 
@@ -1147,9 +1147,9 @@ def test_tolak_tidak_mengubah_nilai(sesi):
 
 Sesuaikan: `_workbook(nilai_2024=...)` berarti helper parser diberi parameter untuk menimpa sel 2024; bila benih `db_uji` TIDAK kosong untuk wilayah 6501, ganti asersi `== []` dengan pembandingan jumlah baris sebelum/sesudah.
 
-- [ ] **Step 6: Tes integrasi lulus** — Run: `python -m pytest tests/integrasi/test_service_usulan_massal.py -v` → PASS.
+- [x] **Step 6: Tes integrasi lulus** — Run: `python -m pytest tests/integrasi/test_service_usulan_massal.py -v` → PASS.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add backend/app/services/usulan_massal.py backend/app/services/bukti.py tests/unit/test_services_usulan_massal.py tests/integrasi/test_service_usulan_massal.py
@@ -1170,7 +1170,7 @@ git commit -m "feat: service usulan massal - template, diff, dan penerapan satu 
 - Consumes: service Task 5, `wajib_peran`, `svc_verifikasi.periksa_keputusan`, repo Task 4.
 - Produces: 7 endpoint sesuai spec §7.
 
-- [ ] **Step 1: Skema `backend/app/schemas/usulan_massal.py`**
+- [x] **Step 1: Skema `backend/app/schemas/usulan_massal.py`**
 
 ```python
 """Skema respons usulan massal (kontrak OpenAPI)."""
@@ -1255,7 +1255,7 @@ class DaftarBuktiMassalResponse(BaseModel):
     data: list[BuktiMassalItem]
 ```
 
-- [ ] **Step 2: Router `backend/app/routers/usulan_massal.py`**
+- [x] **Step 2: Router `backend/app/routers/usulan_massal.py`**
 
 Pola ditiru dari `routers/usulan.py` + `routers/unggahan.py` (konteks lengkap ada di kedua berkas itu — baca dulu):
 
@@ -1304,7 +1304,7 @@ Endpoint (isi fungsi mengikuti pola `routers/usulan.py` — validasi di service/
 
 Daftarkan `usulan_massal.router` di `backend/app/routers/__init__.py` setelah `unggahan.router`.
 
-- [ ] **Step 3: Tes API `tests/api/test_usulan_massal.py`**
+- [x] **Step 3: Tes API `tests/api/test_usulan_massal.py`**
 
 Pola dari `tests/api/test_unggahan.py`: helper `_workbook(wilayah="6501")` membangun berkas kotor (salin dari tes parser Task 2, tambah baris ISV-002 tanpa nilai), helper:
 
@@ -1418,12 +1418,12 @@ Buat fixture `auth_verifikator` di `tests/api/conftest.py` (salin `auth_operator
 
 Sesuaikan dua hal setelah membaca kode nyata: (1) bentuk query param endpoint explorer (`params={"wilayah": "6501"}` di atas adalah dugaan — verifikasi di `routers/explorer.py`), (2) service `riwayat` harus mengisi kolom `oleh` (username dari join repo) supaya skema `RiwayatMassal` konsisten.
 
-- [ ] **Step 4: Jalankan seluruh tes API + kontrak + arsitektur**
+- [x] **Step 4: Jalankan seluruh tes API + kontrak + arsitektur**
 
 Run: `python -m pytest tests/api/test_usulan_massal.py tests/api/test_kontrak_openapi.py tests/unit/test_arsitektur.py -v`
 Expected: PASS semua — termasuk kontrak `response_model` dan aturan lapisan atas berkas baru.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/schemas/usulan_massal.py backend/app/routers/ tests/api/test_usulan_massal.py tests/api/conftest.py
@@ -1445,7 +1445,7 @@ git commit -m "feat: endpoint usulan massal dengan satu keputusan verifikasi"
 - Consumes: endpoint Task 6; `useToken`/`profilSaya` pola AdminPage.
 - Produces: `ImportMassal` komponen default export.
 
-- [ ] **Step 1: Endpoints** — tambah di `frontend/src/api/endpoints.js` bagus tata kelola:
+- [x] **Step 1: Endpoints** — tambah di `frontend/src/api/endpoints.js` bagus tata kelola:
 
 ```javascript
 /* --- usulan massal --------------------------------------------------------- */
@@ -1464,7 +1464,7 @@ export const verifikasiUsulanMassal = (id, form) =>
 
 Periksa `requestMentah` di `api/client.js` menerima opsi kedua; sesuaikan bila signature-nya berbeda (baca dulu).
 
-- [ ] **Step 2: Komponen `ImportMassal.jsx`**
+- [x] **Step 2: Komponen `ImportMassal.jsx`**
 
 Struktur (fungsi, tanpa class; ikuti gaya `UnggahExcelPanel.jsx` — baca dulu berkas itu dan `SubmissionTable.jsx`):
 
@@ -1473,16 +1473,16 @@ Struktur (fungsi, tanpa class; ikuti gaya `UnggahExcelPanel.jsx` — baca dulu b
 - Verifikator (`me.peran === 'VERIFIKATOR'` && provinsi): tabel antrean MENUNGGU_VERIFIKASI; baris klik → `detailUsulanMassal(id)` pratinjau diff (tabel kecil nilai_baru/nilai_berubah + badge `asal`); tombol Setujui/Tolak (`prompt` alasan — pola `decide` AdminPage:102-113) → `verifikasiUsulanMassal`.
 - Tes vitest `ImportMassal.test.jsx`: mock `../api/endpoints` (pola mock di `AdminPage.test.jsx` — baca dulu), render dua peran, asersi tombol unduh muncul untuk operator, tombol keputusan untuk verifikator, unggah tanpa bukti menampilkan pesan wajib.
 
-- [ ] **Step 3: Pasang di `AdminPage.jsx`** — impor dan render `<ImportMassal me={me} notify={notify} notifyOk={notifyOk} refresh={refresh}/>` di ruang kerja, di samping `<UnggahExcelPanel>` (temukan posisinya dengan grep `UnggahExcelPanel` di berkas itu).
+- [x] **Step 3: Pasang di `AdminPage.jsx`** — impor dan render `<ImportMassal me={me} notify={notify} notifyOk={notifyOk} refresh={refresh}/>` di ruang kerja, di samping `<UnggahExcelPanel>` (temukan posisinya dengan grep `UnggahExcelPanel` di berkas itu).
 
-- [ ] **Step 4: Form satuan buka jenis target** — di `OperatorFlow.jsx`, cari select/kontrol `jenis` (grep `jenis`); bila operator sebelumnya dikunci ke realisasi (disabled/hidden opsi target), buka keduanya. Bila kontrol `jenis` memang belum ada untuk operator, tambahkan select `realisasi|target` yang mengirim field `jenis` ke `kirimUsulan`.
+- [x] **Step 4: Form satuan buka jenis target** — di `OperatorFlow.jsx`, cari select/kontrol `jenis` (grep `jenis`); bila operator sebelumnya dikunci ke realisasi (disabled/hidden opsi target), buka keduanya. Bila kontrol `jenis` memang belum ada untuk operator, tambahkan select `realisasi|target` yang mengirim field `jenis` ke `kirimUsulan`.
 
-- [ ] **Step 5: Tes frontend + build**
+- [x] **Step 5: Tes frontend + build**
 
 Run: `cd frontend && pnpm test && pnpm lint && pnpm build`
 Expected: semua PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add frontend/src/
@@ -1493,11 +1493,11 @@ git commit -m "feat: antarmuka import massal operator dan usulan target"
 
 ### Task 8: Verifikasi penuh
 
-- [ ] `python -m pytest --cov=backend/app --cov=src --cov-fail-under=80` → hijau, cakupan ≥ 80%.
-- [ ] `ruff check . && ruff format --check . && mypy backend src` → bersih.
-- [ ] `python -m alembic -c backend/alembic.ini upgrade head && python -m alembic -c backend/alembic.ini downgrade -1 && python -m alembic -c backend/alembic.ini upgrade head` → naik-turun sukses.
-- [ ] `cd frontend && pnpm lint && pnpm test && pnpm build` → bersih.
-- [ ] Perbaiki semua temuan, commit perbaikan (`fix: ...`), lalu push.
+- [x] `python -m pytest --cov=backend/app --cov=src --cov-fail-under=80` → hijau, cakupan ≥ 80%.
+- [x] `ruff check . && ruff format --check . && mypy backend src` → bersih.
+- [x] `python -m alembic -c backend/alembic.ini upgrade head && python -m alembic -c backend/alembic.ini downgrade -1 && python -m alembic -c backend/alembic.ini upgrade head` → naik-turun sukses.
+- [x] `cd frontend && pnpm lint && pnpm test && pnpm build` → bersih.
+- [x] Perbaiki semua temuan, commit perbaikan (`fix: ...`), lalu push.
 
 ## Checklis spek ↔ rencana
 
