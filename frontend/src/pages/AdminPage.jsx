@@ -184,24 +184,30 @@ export default function AdminPage(){
 
   const submitValue=async event=>{
     event.preventDefault()
+    // React 19 mengosongkan event.currentTarget setelah dispatch: elemen form
+    // wajib disimpan di sini, sebelum await pertama, supaya .reset() di bawah
+    // tidak melempar galat pada elemen yang sudah null.
+    const form=event.currentTarget
     try{
-      const body=new FormData(event.currentTarget)
+      const body=new FormData(form)
       // Pilihan "Tahunan" mengirim string kosong; server membacanya sebagai tanpa periode.
       if(!body.get('periode'))body.delete('periode')
       const result=await endpoints.kirimUsulan(body)
       notifyOk(`Usulan #${result.id} dikirim untuk verifikasi.`)
       setDraft({id_indikator:'',jenis:'realisasi',tahun:new Date().getFullYear(),periode:'',nilai:'',sumber:'',catatan:''})
-      event.currentTarget.reset()
+      form.reset()
       refresh()
     }catch(error){notify(error.message)}
   }
 
   const createAccount=async event=>{
     event.preventDefault()
+    // Lihat catatan di submitValue: currentTarget disimpan sebelum await.
+    const form=event.currentTarget
     try{
-      const result=await endpoints.buatPengguna(new FormData(event.currentTarget))
+      const result=await endpoints.buatPengguna(new FormData(form))
       notifyOk(`Akun ${result.username} dibuat.`)
-      event.currentTarget.reset()
+      form.reset()
       refresh()
     }catch(error){notify(error.message)}
   }
