@@ -468,7 +468,6 @@ def pindahkan_nilai(
             for kolom, isi in (
                 ("nilai", nilai_baru),
                 ("nilai_teks", baris.get("nilai_teks")),
-                ("label_periode", baris.get("label_periode")),
                 ("satuan_catatan", baris.get("satuan_catatan")),
             ):
                 if gabungan[kolom] is None:
@@ -487,7 +486,6 @@ def pindahkan_nilai(
             "periode": periode,
             "nilai": baris.get("nilai"),
             "nilai_teks": baris.get("nilai_teks"),
-            "label_periode": baris.get("label_periode"),
             "satuan_catatan": baris.get("satuan_catatan"),
             # `sumber_master` dan `sumber` menyatu menjadi satu kolom `sumber`.
             "sumber": baris.get("sumber") or baris.get("sumber_master"),

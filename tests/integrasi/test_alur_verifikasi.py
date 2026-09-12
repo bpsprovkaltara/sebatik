@@ -166,7 +166,7 @@ def test_nilai_semester_dan_tahunan_berdampingan(session, dunia):
 
     assert _jumlah_nilai(session) == 3
     terbaru = repo_nilai.nilai_periode_terbaru(session, "ISV-001", BULUNGAN, 2025)
-    assert (terbaru.periode, terbaru.nilai, terbaru.label_periode) == (2, 7.2, "Semester 2")
+    assert (terbaru.periode, terbaru.nilai) == (2, 7.2)
     # Angka tahunan tetap utuh dan tidak tertimpa rilis semester.
     tahunan = repo_nilai.ambil(session, "ISV-001", BULUNGAN, 2025, JenisNilai.REALISASI)
     assert tahunan.nilai == 7.5

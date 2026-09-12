@@ -14,6 +14,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from sqlalchemy import (
+    JSON,
     Boolean,
     CheckConstraint,
     DateTime,
@@ -29,7 +30,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..db.base import Base
-from .enums import JENIS_NILAI, STATUS_VERIFIKASI, JenisNilai, StatusVerifikasi
+from .enums import JENIS_NILAI, PERIODISITAS, STATUS_VERIFIKASI, JenisNilai, StatusVerifikasi
 
 
 class Indikator(Base):
@@ -70,6 +71,14 @@ class Indikator(Base):
     periode_data: Mapped[str | None] = mapped_column(String(60))
     tahun_terakhir: Mapped[int | None] = mapped_column(Integer)
 
+    # NULL = belum ditetapkan dan diperlakukan sebagai tahunan
+    # (services/periode.periodisitas_dari). Sengaja nullable: `cli
+    # perbarui-periode-satuan` harus bisa membedakan "belum diisi" dari pilihan
+    # admin, sesuatu yang tidak mungkin bila kolomnya ber-default TAHUNAN.
+    periodisitas: Mapped[str | None] = mapped_column(String(12))
+    # Nama bulan rilis per periode, opsional — mis. [3, 9] untuk Maret/September.
+    bulan_rilis: Mapped[list[int] | None] = mapped_column(JSON)
+
     is_proxy: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     nama_proxy: Mapped[str | None] = mapped_column(Text)
 
@@ -91,6 +100,10 @@ class Indikator(Base):
 
     __table_args__ = (
         CheckConstraint("arah_baik IS NULL OR arah_baik IN ('NAIK','TURUN')", name="ck_indikator_arah_baik"),
+        CheckConstraint(
+            "periodisitas IS NULL OR periodisitas IN (" + ",".join(f"'{item}'" for item in PERIODISITAS) + ")",
+            name="ck_indikator_periodisitas",
+        ),
         Index("ix_indikator_kategori", "kategori"),
         Index("ix_indikator_kelompok_makro", "kelompok_makro"),
         Index("ix_indikator_status_verifikasi", "status_verifikasi"),
@@ -129,8 +142,9 @@ class NilaiIndikator(Base):
 
     - `wilayah_kode` selalu terisi; nilai provinsi memakai `'65'`, bukan NULL,
       agar indeks unik tidak perlu memperlakukan NULL secara khusus.
-    - `periode` NULL berarti nilai tahunan; 1/2 berarti semester. Nilai periode
-      terbaru yang disetujui menggantikan nilai tahunan saat ditampilkan.
+    - `periode` NULL berarti nilai tahunan; 1..N adalah urutan periode di dalam
+      periodisitas indikator (semester 1–2, triwulan 1–4, bulan 1–12). Rilis
+      periode terbaru yang disetujui menggantikan nilai tahunan saat ditampilkan.
     - `usulan_id` terisi bila nilai berasal dari alur verifikasi operator, dan
       NULL bila berasal dari basis data master/ETL.
     """
@@ -149,7 +163,6 @@ class NilaiIndikator(Base):
     # sudah dipakai frontend menjadi string.
     nilai: Mapped[float | None] = mapped_column(Numeric(20, 6, asdecimal=False))
     nilai_teks: Mapped[str | None] = mapped_column(Text)
-    label_periode: Mapped[str | None] = mapped_column(String(40))
     satuan_catatan: Mapped[str | None] = mapped_column(Text)
 
     sumber: Mapped[str | None] = mapped_column(Text)
@@ -191,7 +204,7 @@ class NilaiIndikator(Base):
             "status_verifikasi IN (" + ",".join(f"'{item}'" for item in STATUS_VERIFIKASI) + ")",
             name="ck_nilai_indikator_status",
         ),
-        CheckConstraint("periode IS NULL OR periode BETWEEN 1 AND 4", name="ck_nilai_indikator_periode"),
+        CheckConstraint("periode IS NULL OR periode BETWEEN 1 AND 12", name="ck_nilai_indikator_periode"),
         # Jalur baca terpanas: seri satu indikator untuk satu wilayah.
         Index("ix_nilai_indikator_seri", "id_indikator", "wilayah_kode", "jenis", "tahun"),
         Index("ix_nilai_indikator_tahun", "tahun", "jenis", "status_verifikasi"),
@@ -201,6 +214,15 @@ class NilaiIndikator(Base):
     @property
     def is_periode(self) -> bool:
         return self.periode is not None
+
+    @property
+    def tahun_asal(self) -> int:
+        """Tahun asal data. Berbeda dari `tahun` hanya pada baris pengisi celah `seri()`."""
+        return int(self.__dict__.get("_tahun_asal", self.tahun))
+
+    def jadikan_pengisi(self, tahun_asal: int) -> None:
+        """Tandai baris sintetis. Disimpan di luar atribut ORM, jadi tidak pernah ikut ditulis."""
+        self.__dict__["_tahun_asal"] = tahun_asal
 
     def __repr__(self) -> str:  # pragma: no cover - bantuan debug
         return (

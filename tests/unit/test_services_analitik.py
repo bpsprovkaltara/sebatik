@@ -201,8 +201,6 @@ def test_penolakan_wajib_beralasan():
     assert _keputusan(keputusan="DITOLAK", alasan="Bukti tidak memadai") is None
 
 
-def test_label_periode():
-    assert svc_verifikasi.label_periode(2) == "Semester 2"
-    assert svc_verifikasi.label_periode(3, "Triwulanan") == "Triwulan 3"
-    assert svc_verifikasi.label_periode(None) is None
+def test_periode_sah():
     assert svc_verifikasi.periode_sah(4) is True
+    assert svc_verifikasi.periode_sah(None) is True

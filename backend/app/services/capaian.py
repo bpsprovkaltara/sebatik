@@ -224,6 +224,7 @@ from ..models import KODE_PROVINSI, Indikator, JenisNilai, Wilayah  # noqa: E402
 from ..repositories import indikator as repo_indikator  # noqa: E402
 from ..repositories import nilai as repo_nilai  # noqa: E402
 from . import nilai as svc_nilai  # noqa: E402
+from . import periode as svc_periode  # noqa: E402
 from .analitik import TAHUN_TARGET_AKHIR, TAHUN_TARGET_ANTARA  # noqa: E402
 from .beranda import STATUS_HANYA_TERVERIFIKASI  # noqa: E402
 
@@ -326,9 +327,7 @@ def detail(session: Session, indikator: Indikator, wilayah: Wilayah, *, tahun: i
                 "nilai_teks": baris.nilai_teks,
                 "growth": svc_nilai.pertumbuhan(angka, sebelumnya),
                 "target": angka_target(baris.tahun),
-                "label_periode": svc_nilai.label_periode_tampil(
-                    indikator.nama_indikator, baris.label_periode, baris.tahun
-                ),
+                "label_periode": svc_periode.label_baris(indikator, baris),
             }
         )
         sebelumnya = angka

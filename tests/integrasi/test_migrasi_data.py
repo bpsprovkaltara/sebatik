@@ -340,7 +340,6 @@ def test_nilai_periodik_menjadi_baris_dengan_periode(hasil):
     periodik = hasil.scalars(select(NilaiIndikator).where(NilaiIndikator.periode.is_not(None))).all()
     assert len(periodik) == 1
     assert (periodik[0].tahun, periodik[0].periode) == (2025, 2)
-    assert periodik[0].label_periode == "Semester 2"
 
 
 def test_nilai_jalur_etl_tidak_ikut(hasil):

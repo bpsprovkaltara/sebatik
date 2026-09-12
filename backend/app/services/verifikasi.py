@@ -16,7 +16,6 @@ from datetime import UTC, datetime
 from sqlalchemy.orm import Session
 
 from ..models import KODE_PROVINSI, JenisNilai, Peran, StatusVerifikasi, UsulanNilai
-from ..repositories import indikator as repo_indikator
 from ..repositories import nilai as repo_nilai
 from ..repositories import tata_kelola as repo_tata_kelola
 from . import Penolakan
@@ -69,13 +68,6 @@ def periksa_keputusan(
     return None
 
 
-def label_periode(periode: int | None, periode_data: str | None = None) -> str | None:
-    if not periode:
-        return None
-    jenis = "Triwulan" if periode_data and "triwulan" in periode_data.lower() else "Semester"
-    return f"{jenis} {periode}"
-
-
 def putuskan(
     session: Session,
     usulan: UsulanNilai,
@@ -92,7 +84,6 @@ def putuskan(
     waktu = datetime.now(UTC)
 
     if keputusan == StatusVerifikasi.DISETUJUI:
-        indikator = repo_indikator.ambil(session, usulan.id_indikator)
         # Satu tabel, satu baris. Nilai semester dan nilai tahunan menempati
         # baris berbeda karena `periode` ikut dalam kunci alaminya.
         _, nilai_lama = repo_nilai.upsert(
@@ -103,7 +94,6 @@ def putuskan(
             jenis=usulan.jenis,
             periode=usulan.periode,
             nilai=float(usulan.nilai),
-            label_periode=label_periode(usulan.periode, indikator.periode_data if indikator else None),
             sumber=usulan.sumber,
             usulan_id=usulan.id,
             status_verifikasi=StatusVerifikasi.DISETUJUI,

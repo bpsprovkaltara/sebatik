@@ -174,8 +174,8 @@ def test_nilai_provinsi_dan_wilayah_satu_tabel(session, indikator_uji):
 
 def test_nilai_periode_terbaru_menggantikan_tahunan(session, indikator_uji):
     _sisip_nilai(session, tahun=2025, nilai=1.0)
-    _sisip_nilai(session, tahun=2025, nilai=2.0, periode=1, label_periode="Semester 1")
-    _sisip_nilai(session, tahun=2025, nilai=3.0, periode=2, label_periode="Semester 2")
+    _sisip_nilai(session, tahun=2025, nilai=2.0, periode=1)
+    _sisip_nilai(session, tahun=2025, nilai=3.0, periode=2)
 
     terbaru = repo_nilai.nilai_periode_terbaru(session, "ISV-001", PROVINSI, 2025)
     assert terbaru.periode == 2
@@ -198,17 +198,26 @@ def test_seri_tampilan_mengisi_tahun_kosong_dengan_nilai_terdekat(session, indik
     ]
 
 
+def test_seri_menandai_tahun_asal_baris_pengisi(session, indikator_uji):
+    _sisip_nilai(session, tahun=2023, nilai=8.5)
+
+    seri = {baris.tahun: baris for baris in repo_nilai.seri(session, "ISV-001", PROVINSI, JenisNilai.REALISASI)}
+
+    assert seri[2023].tahun_asal == 2023
+    assert seri[2025].tahun_asal == 2023
+
+
 def test_nilai_tampil_memilih_semester(session, indikator_uji):
     """Rilis semester menang atas nilai tahunan pada tahun yang sama."""
     _sisip_nilai(session, tahun=2025, nilai=1.0)
-    _sisip_nilai(session, tahun=2025, nilai=3.0, periode=2, label_periode="Semester 2")
+    _sisip_nilai(session, tahun=2025, nilai=3.0, periode=2)
 
     assert repo_nilai.nilai_tampil(session, "ISV-001", PROVINSI, 2025).nilai == 3.0
 
 
 def test_nilai_tampil_tanpa_nilai_tahunan(session, indikator_uji):
     """Wilayah yang hanya punya rilis semester tetap punya angka tampil."""
-    _sisip_nilai(session, tahun=2025, nilai=3.0, periode=2, label_periode="Semester 2")
+    _sisip_nilai(session, tahun=2025, nilai=3.0, periode=2)
 
     assert repo_nilai.nilai_tampil(session, "ISV-001", PROVINSI, 2025).nilai == 3.0
     # Pembacaan tahunan tetap kosong; yang berubah hanya angka yang ditampilkan.
@@ -217,7 +226,7 @@ def test_nilai_tampil_tanpa_nilai_tahunan(session, indikator_uji):
 
 def test_terakhir_terisi_termasuk_periode_membaca_rilis_semester(session, indikator_uji):
     """`terakhir_terisi` tahunan melewatkan tahun yang hanya punya semester."""
-    _sisip_nilai(session, tahun=2025, nilai=3.0, periode=1, label_periode="Semester 1")
+    _sisip_nilai(session, tahun=2025, nilai=3.0, periode=1)
 
     assert repo_nilai.terakhir_terisi(session, "ISV-001", PROVINSI, 2025) is None
     terakhir = repo_nilai.terakhir_terisi_termasuk_periode(session, "ISV-001", PROVINSI, 2025)
@@ -328,7 +337,6 @@ def test_nilai_upsert_periode_terpisah_dari_tahunan(session, indikator_uji):
         jenis=JenisNilai.REALISASI,
         periode=2,
         nilai=3.0,
-        label_periode="Semester 2",
     )
     session.flush()
     assert len(repo_nilai.seri_lengkap(session, "ISV-001", PROVINSI)) == 2
@@ -419,6 +427,7 @@ def test_usulan_baru_berstatus_menunggu(session, usulan_uji):
 
 
 def test_usulan_menolak_periode_di_luar_rentang(session, indikator_uji, pengguna_uji):
+    """13 melebihi rentang bulanan (1–12), bukan lagi rentang semester lama (1–4)."""
     _, operator = pengguna_uji
     session.add(
         UsulanNilai(
@@ -426,7 +435,7 @@ def test_usulan_menolak_periode_di_luar_rentang(session, indikator_uji, pengguna
             wilayah_kode=BULUNGAN,
             tahun=2025,
             jenis=JenisNilai.REALISASI,
-            periode=9,
+            periode=13,
             nilai=1.0,
             sumber="x",
             pengusul_id=operator.id,

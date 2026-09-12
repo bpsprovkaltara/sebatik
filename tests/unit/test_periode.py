@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from backend.app.models import JenisNilai, Periodisitas
+from backend.app.models import Indikator, JenisNilai, NilaiIndikator, Periodisitas
 from backend.app.services import Penolakan
 from backend.app.services import periode as svc
 
@@ -117,3 +117,30 @@ def test_baca_bulan_rilis_dari_isian_form():
     assert svc.baca_bulan_rilis("") is None
     assert svc.baca_bulan_rilis(None) is None
     assert isinstance(svc.baca_bulan_rilis("Maret"), Penolakan)
+
+
+def _tpt() -> Indikator:
+    return Indikator(
+        id_indikator="IUP-028", kategori="IUP", nama_indikator="TPT", periodisitas="SEMESTERAN", bulan_rilis=[2, 8]
+    )
+
+
+def test_label_baris_memakai_bulan_rilis_indikator():
+    baris = NilaiIndikator(id_indikator="IUP-028", wilayah_kode="65", tahun=2025, jenis="realisasi", periode=2)
+    assert svc.label_baris(_tpt(), baris) == "Agustus 2025"
+
+
+def test_label_baris_pengisi_celah_memakai_tahun_asal():
+    """Nilai 2023 yang dipinjam untuk mengisi 2025 tidak boleh berlabel 2025."""
+    baris = NilaiIndikator(id_indikator="IUP-028", wilayah_kode="65", tahun=2025, jenis="realisasi", periode=2)
+    baris.jadikan_pengisi(2023)
+    assert baris.tahun == 2025
+    assert svc.label_baris(_tpt(), baris) == "Agustus 2023"
+
+
+def test_label_baris_target_selalu_tahunan():
+    """Target semesteran tetap berlabel tahun polos: target dilaporkan tahunan
+    walau indikatornya periodik, jadi tidak boleh diberi label "rilis tidak
+    tercatat" seperti realisasi periodik tanpa periode."""
+    baris = NilaiIndikator(id_indikator="IUP-028", wilayah_kode="65", tahun=2025, jenis=JenisNilai.TARGET, periode=None)
+    assert svc.label_baris(_tpt(), baris) == "2025"

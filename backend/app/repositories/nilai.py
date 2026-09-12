@@ -4,7 +4,7 @@ Menggantikan seluruh SQL mentah yang dulu tersebar untuk enam tabel nilai.
 Aturan yang dipakai berulang:
 
 - Hanya baris `DISETUJUI` yang boleh terbaca endpoint publik.
-- `periode IS NULL` = nilai tahunan; `periode` terisi = rilis semester.
+- `periode IS NULL` = nilai tahunan; `periode` terisi = urutan periode di dalam periodisitas indikator.
 - Nilai periode terbaru menggantikan nilai tahunan saat ditampilkan.
 """
 
@@ -209,7 +209,7 @@ def seri(
             if (tahun, JenisNilai.REALISASI) in terpilih:
                 continue
             sumber = min(realisasi.values(), key=lambda baris: (abs(baris.tahun - tahun), baris.tahun))
-            terpilih[(tahun, JenisNilai.REALISASI)] = NilaiIndikator(
+            pengisi = NilaiIndikator(
                 id_indikator=sumber.id_indikator,
                 wilayah_kode=sumber.wilayah_kode,
                 tahun=tahun,
@@ -217,11 +217,13 @@ def seri(
                 periode=sumber.periode,
                 nilai=sumber.nilai,
                 nilai_teks=sumber.nilai_teks,
-                label_periode=sumber.label_periode,
                 satuan_catatan=f"Menggunakan nilai terdekat tahun {sumber.tahun}",
                 sumber=sumber.sumber,
                 status_verifikasi=StatusVerifikasi.DISETUJUI,
             )
+            # Label periode dihitung dari tahun ASAL datanya, bukan tahun tampil.
+            pengisi.jadikan_pengisi(sumber.tahun_asal)
+            terpilih[(tahun, JenisNilai.REALISASI)] = pengisi
     return [terpilih[kunci] for kunci in sorted(terpilih)]
 
 
@@ -303,7 +305,6 @@ def upsert(
     periode: int | None = None,
     nilai: float | None = None,
     nilai_teks: str | None = None,
-    label_periode: str | None = None,
     satuan_catatan: str | None = None,
     sumber: str | None = None,
     usulan_id: int | None = None,
@@ -340,7 +341,6 @@ def upsert(
 
     baris.nilai = nilai
     baris.nilai_teks = nilai_teks
-    baris.label_periode = label_periode
     baris.satuan_catatan = satuan_catatan
     baris.sumber = sumber
     baris.usulan_id = usulan_id

@@ -15,6 +15,7 @@ from ..repositories import indikator as repo_indikator
 from ..repositories import nilai as repo_nilai
 from ..repositories import wilayah as repo_wilayah
 from . import nilai as svc_nilai
+from . import periode as svc_periode
 from .beranda import STATUS_HANYA_TERVERIFIKASI
 
 TANPA_KELOMPOK = "Tanpa Kelompok"
@@ -92,11 +93,7 @@ def detail(session: Session, indikator: Indikator, *, tahun: int | None) -> dict
                 "tahun": satu_tahun,
                 "realisasi": baris_realisasi.nilai if baris_realisasi else None,
                 "realisasi_teks": baris_realisasi.nilai_teks if baris_realisasi else None,
-                "label_periode": svc_nilai.label_periode_tampil(
-                    indikator.nama_indikator, baris_realisasi.label_periode, satu_tahun
-                )
-                if baris_realisasi
-                else None,
+                "label_periode": svc_periode.label_baris(indikator, baris_realisasi) if baris_realisasi else None,
                 "target": baris_target.nilai if baris_target else None,
                 "target_teks": baris_target.nilai_teks if baris_target else None,
                 "growth": svc_nilai.pertumbuhan(angka, sebelumnya),

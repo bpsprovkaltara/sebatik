@@ -17,6 +17,7 @@ from ..repositories import indikator as repo_indikator
 from ..repositories import nilai as repo_nilai
 from ..repositories import wilayah as repo_wilayah
 from . import nilai as svc_nilai
+from . import periode as svc_periode
 from .beranda import STATUS_HANYA_TERVERIFIKASI, urutkan_makro
 
 CATATAN_WILAYAH = (
@@ -44,11 +45,8 @@ def _kartu(session: Session, indikator: Any, wilayah_kode: str, tahun_sistem: in
     angka_sebelumnya = svc_nilai.angka_terakhir(sebelumnya.nilai, sebelumnya.nilai_teks) if sebelumnya else None
     # Label dirangkai lengkap dengan tahunnya: "Semester 2" saja tidak
     # memberi tahu semester tahun berapa.
-    label = (
-        svc_nilai.label_periode_tampil(indikator.nama_indikator, periode.label_periode, tahun_terakhir)
-        if periode and periode.label_periode and tahun_terakhir is not None
-        else (str(tahun_terakhir) if tahun_terakhir is not None else None)
-    )
+    baris_tampil = periode or terakhir
+    label = svc_periode.label_baris(indikator, baris_tampil) if baris_tampil is not None else None
     kartu = {
         "id_indikator": iid,
         "kode_indikator": indikator.kode_indikator,

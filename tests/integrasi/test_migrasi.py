@@ -103,13 +103,52 @@ def test_nilai_indikator_menggantikan_enam_tabel_lama(engine_uji):
         "periode",
         "nilai",
         "nilai_teks",
-        "label_periode",
         "satuan_catatan",
         "sumber",
         "usulan_id",
         "status_verifikasi",
         "diverifikasi_pada",
     } <= kolom
+
+
+def test_indikator_punya_kolom_periodisitas(engine_uji):
+    kolom = {c["name"] for c in inspect(engine_uji).get_columns("indikator")}
+    assert {"periodisitas", "bulan_rilis"} <= kolom
+    assert "label_periode" not in {c["name"] for c in inspect(engine_uji).get_columns("nilai_indikator")}
+
+
+def test_periode_bulanan_diterima_dan_downgrade_menolaknya(db_kosong: str):
+    """Rentang 1–12 menampung data bulanan; downgrade tidak boleh memotongnya diam-diam."""
+    from sqlalchemy import text
+
+    config = _config(db_kosong)
+    lama = os.environ.get("SEBATIK_DATABASE_URL")
+    os.environ["SEBATIK_DATABASE_URL"] = db_kosong
+    try:
+        command.upgrade(config, "head")
+        mesin = create_engine(db_kosong)
+        with mesin.begin() as koneksi:
+            koneksi.execute(
+                text(
+                    "INSERT INTO indikator (id_indikator, kategori, nama_indikator, is_proxy,"
+                    " arah_baik_terverifikasi, status_verifikasi, periodisitas)"
+                    " VALUES ('IUP-050', 'IUP', 'Inflasi', 0, 0, 'DISETUJUI', 'BULANAN')"
+                )
+            )
+            koneksi.execute(
+                text(
+                    "INSERT INTO nilai_indikator (id_indikator, wilayah_kode, tahun, jenis, periode, nilai,"
+                    " status_verifikasi) VALUES ('IUP-050', '65', 2025, 'realisasi', 12, 2.5, 'DISETUJUI')"
+                )
+            )
+        mesin.dispose()
+        with pytest.raises(RuntimeError, match="periode > 4"):
+            command.downgrade(config, "0004_usulan_massal")
+    finally:
+        if lama is None:
+            os.environ.pop("SEBATIK_DATABASE_URL", None)
+        else:
+            os.environ["SEBATIK_DATABASE_URL"] = lama
 
 
 def test_indikator_memakai_nama_kolom_baku(engine_uji):

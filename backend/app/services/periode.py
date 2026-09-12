@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from ..models import JUMLAH_PERIODE, PERIODISITAS, JenisNilai, Periodisitas
+from ..models import JUMLAH_PERIODE, PERIODISITAS, Indikator, JenisNilai, NilaiIndikator, Periodisitas
 from . import Penolakan
 
 NAMA_BULAN = (
@@ -128,3 +128,24 @@ def baca_bulan_rilis(teks: str | None) -> list[int] | None | Penolakan:
         return [int(bagian) for bagian in teks.split(",") if bagian.strip()]
     except ValueError:
         return Penolakan(422, "Bulan rilis harus berupa angka bulan, mis. 3,9")
+
+
+def label_baris(indikator: Indikator, baris: NilaiIndikator) -> str:
+    """Label satu baris nilai; tahunnya tahun ASAL data, bukan tahun tampil.
+
+    Baris pengisi celah dari `repositories.nilai.seri()` meminjam angka tahun
+    lain — labelnya harus jujur soal tahun yang dipinjam itu.
+
+    Target selalu dilaporkan tahunan by design (`periksa_periode` menolak
+    periode pada nilai target), walau indikatornya sendiri periodik — jadi
+    barisnya dipaksa memakai bentuk tahunan polos di sini, supaya tidak
+    berlabel "rilis tidak tercatat" seperti realisasi periodik tanpa periode.
+    """
+    if baris.jenis == JenisNilai.TARGET:
+        return str(baris.tahun_asal)
+    return label(
+        periodisitas=indikator.periodisitas,
+        bulan_rilis=indikator.bulan_rilis,
+        periode=baris.periode,
+        tahun=baris.tahun_asal,
+    )

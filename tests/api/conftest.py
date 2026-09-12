@@ -95,7 +95,14 @@ def _isi_benih(sesi: Session) -> None:
     sesi.add_all(
         [
             indikator("ISV-001", "PDRB per Kapita", kelompok_makro="Makro Ekonomi"),
-            indikator("ISV-002", "Tingkat kemiskinan", arah_baik="TURUN", kelompok_makro="Makro Sosial"),
+            indikator(
+                "ISV-002",
+                "Tingkat kemiskinan",
+                arah_baik="TURUN",
+                kelompok_makro="Makro Sosial",
+                periodisitas="SEMESTERAN",
+                bulan_rilis=[3, 9],
+            ),
             indikator("ISV-005", "Rasio gini", arah_baik="TURUN", is_proxy=True),
             indikator("IUP-001", "Usia Harapan Hidup", kelompok="Transformasi Sosial"),
             # Disetujui tetapi tanpa satu pun baris nilai: menjaga agar tes
@@ -147,8 +154,8 @@ def _isi_benih(sesi: Session) -> None:
     for id_indikator, akhir in (("ISV-001", 200.0), ("ISV-002", 3.0), ("ISV-005", 0.2), ("IUP-001", 80.0)):
         baris.append(nilai(id_indikator, 2029, JenisNilai.TARGET, akhir * 0.6))
         baris.append(nilai(id_indikator, 2045, JenisNilai.TARGET, akhir))
-    # Rilis semester: harus menggantikan angka tahunan saat ditampilkan.
-    baris.append(nilai("ISV-001", 2025, JenisNilai.REALISASI, 106.5, periode=2, label_periode="Semester 2"))
+    # Rilis September: harus menggantikan angka tahunan saat ditampilkan.
+    baris.append(nilai("ISV-002", 2025, JenisNilai.REALISASI, 6.5, periode=2))
     # Nilai berupa teks asli dari master.
     baris.append(
         nilai("IUP-001", 2020, JenisNilai.REALISASI, None, nilai_teks="70,5", satuan_catatan="angka sementara")

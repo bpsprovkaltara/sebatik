@@ -16,6 +16,7 @@ from ..repositories import indikator as repo_indikator
 from ..repositories import nilai as repo_nilai
 from . import ketersediaan as svc_ketersediaan
 from . import nilai as svc_nilai
+from . import periode as svc_periode
 
 STATUS_HANYA_TERVERIFIKASI = "HANYA_TERVERIFIKASI"
 
@@ -64,9 +65,7 @@ def _kartu_makro(session: Session, indikator: Indikator, wilayah_kode: str, tahu
         "target_teks": target.nilai_teks if target else None,
         "perubahan": svc_nilai.selisih(angka_sekarang, angka_sebelumnya),
         "arah_perubahan": svc_nilai.arah_perubahan(angka_sekarang, angka_sebelumnya),
-        "label_periode": svc_nilai.label_periode_tampil(indikator.nama_indikator, sekarang.label_periode, tahun)
-        if sekarang
-        else None,
+        "label_periode": svc_periode.label_baris(indikator, sekarang) if sekarang else None,
         "keterangan": PESAN_TANPA_DATA if not sekarang else sekarang.satuan_catatan,
     }
 
@@ -87,9 +86,7 @@ def _kartu_visi(session: Session, indikator: Indikator, wilayah_kode: str, tahun
         "nilai_teks": realisasi.nilai_teks if realisasi else None,
         "target": target.nilai if target else None,
         "target_teks": target.nilai_teks if target else None,
-        "label_periode": svc_nilai.label_periode_tampil(indikator.nama_indikator, realisasi.label_periode, tahun)
-        if realisasi
-        else None,
+        "label_periode": svc_periode.label_baris(indikator, realisasi) if realisasi else None,
         "keterangan": PESAN_TANPA_DATA if not realisasi else realisasi.satuan_catatan,
     }
 

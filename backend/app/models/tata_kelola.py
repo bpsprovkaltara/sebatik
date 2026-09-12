@@ -55,7 +55,7 @@ class UsulanNilai(Base):
             "status IN (" + ",".join(f"'{item}'" for item in STATUS_VERIFIKASI) + ")",
             name="ck_usulan_status",
         ),
-        CheckConstraint("periode IS NULL OR periode BETWEEN 1 AND 4", name="ck_usulan_periode"),
+        CheckConstraint("periode IS NULL OR periode BETWEEN 1 AND 12", name="ck_usulan_periode"),
         Index("ix_usulan_status", "status"),
         Index("ix_usulan_wilayah", "wilayah_kode"),
         Index("ix_usulan_pengusul", "pengusul_id"),
