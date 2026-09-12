@@ -245,6 +245,132 @@ def test_nilai_hasil_verifikasi_dilindungi_dari_unggahan(client, auth, db_uji):
     mesin.dispose()
 
 
+def test_pratinjau_menampilkan_rilis_periode_dan_penghapusan_teks_tahunan(client, auth, db_uji):
+    """Rilis periode baru DAN penghapusan sel teks tahunan yang digantikannya harus terlihat di pratinjau.
+
+    IUP-028 (nomor 38 pada `_id_uji`) berperiodisitas SEMESTERAN di
+    `src/etl/config/atribut_indikator.yaml` (`bulan_rilis: [2, 8]`); sel
+    "3.9;3.85" karena itu terpecah jadi dua baris periode saat diunggah.
+    """
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+
+    from backend.app.models import NilaiIndikator
+
+    mesin = create_engine(db_uji)
+    pabrik = sessionmaker(bind=mesin)
+    with pabrik() as sesi:
+        # Baris tahunan master berteks yang belum sempat dipecah (mis. dari
+        # unggahan sebelum periodisitas dikenali) — kandidat yang harus
+        # dihapus dan terlihat sebagai `baru: None` di pratinjau.
+        sesi.add(
+            NilaiIndikator(
+                id_indikator="IUP-028",
+                wilayah_kode="65",
+                tahun=2025,
+                jenis="realisasi",
+                periode=None,
+                nilai=None,
+                nilai_teks="3.9;3.85",
+                satuan_catatan="Nilai tidak tunggal",
+                sumber="benih-uji",
+                status_verifikasi="DISETUJUI",
+            )
+        )
+        sesi.commit()
+    mesin.dispose()
+
+    isi = _workbook(nilai=[["IUP-028", "IUP", "Kelompok", "38", "TPT", "Realisasi", 2025, None, "3.9;3.85", None]])
+    pratinjau = _unggah(client, auth, isi)
+    assert pratinjau.status_code == 200, pratinjau.text
+    berubah = pratinjau.json()["diff"]["nilai_berubah"]
+
+    tpt = {b["periode"]: b for b in berubah if b["id"] == "IUP-028" and b["tahun"] == 2025}
+    assert tpt[1]["baru"] == 3.9
+    assert tpt[2]["baru"] == 3.85
+    assert tpt[None]["lama"] == "3.9;3.85"
+    assert tpt[None]["baru"] is None
+
+
+def test_rilis_periode_dilindungi_usulan_dan_audit_penerapan(client, auth, db_uji):
+    """Baris ber-`usulan_id` pada rilis periode dilindungi; penerapan mencatat audit periode dan penghapusan."""
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+
+    from backend.app.models import LogPerubahan, NilaiIndikator, UsulanNilai
+
+    mesin = create_engine(db_uji)
+    pabrik = sessionmaker(bind=mesin)
+    with pabrik() as sesi:
+        usulan_id = sesi.query(UsulanNilai).first().id
+        sesi.add(
+            NilaiIndikator(
+                id_indikator="IUP-028",
+                wilayah_kode="65",
+                tahun=2025,
+                jenis="realisasi",
+                periode=1,
+                nilai=999.0,
+                sumber="hasil-verifikasi-uji",
+                status_verifikasi="DISETUJUI",
+                usulan_id=usulan_id,
+            )
+        )
+        sesi.commit()
+    mesin.dispose()
+
+    isi = _workbook(nilai=[["IUP-028", "IUP", "Kelompok", "38", "TPT", "Realisasi", 2025, None, "3.9;3.85", None]])
+    pratinjau = _unggah(client, auth, isi)
+    assert pratinjau.status_code == 200, pratinjau.text
+    diff = pratinjau.json()["diff"]
+
+    konflik_periode = next(
+        b for b in diff["nilai_konflik"] if b["id"] == "IUP-028" and b["tahun"] == 2025 and b["periode"] == 1
+    )
+    assert konflik_periode["lama"] == 999.0
+    assert konflik_periode["baru"] == 3.9
+    assert konflik_periode["usulan_id"] == usulan_id
+    # Periode 2 tidak dilindungi usulan apa pun, jadi tetap ikut dimuat.
+    assert any(
+        b["id"] == "IUP-028" and b["tahun"] == 2025 and b["periode"] == 2 and b["baru"] == 3.85
+        for b in diff["nilai_berubah"]
+    )
+    assert not any(b["id"] == "IUP-028" and b["tahun"] == 2025 and b["periode"] == 1 for b in diff["nilai_berubah"])
+
+    setuju = client.post(f"/api/v1/admin/unggah/{pratinjau.json()['id']}/setujui", headers=auth)
+    assert setuju.status_code == 200, setuju.text
+
+    mesin = create_engine(db_uji)
+    pabrik = sessionmaker(bind=mesin)
+    with pabrik() as sesi:
+        tetap = (
+            sesi.query(NilaiIndikator)
+            .filter_by(id_indikator="IUP-028", wilayah_kode="65", tahun=2025, jenis="realisasi", periode=1)
+            .one()
+        )
+        assert tetap.nilai == 999.0, "rilis periode hasil verifikasi tidak boleh ditimpa unggahan"
+
+        log_periode = (
+            sesi.query(LogPerubahan)
+            .filter_by(id_indikator="IUP-028", field="nilai:2025:realisasi:2")
+            .order_by(LogPerubahan.id.desc())
+            .first()
+        )
+        assert log_periode is not None, "audit harus mencatat perubahan rilis periode"
+        assert log_periode.nilai_baru == "3.85"
+
+        log_hapus = (
+            sesi.query(LogPerubahan)
+            .filter_by(id_indikator="IUP-028", field="nilai:2025:realisasi")
+            .order_by(LogPerubahan.id.desc())
+            .first()
+        )
+        assert log_hapus is not None, "audit harus mencatat penghapusan sel teks tahunan yang digantikan"
+        assert log_hapus.nilai_baru is None
+        assert log_hapus.nilai_lama == "3.9;3.85"
+    mesin.dispose()
+
+
 def test_riwayat_unggahan_belum_disetujui_tanpa_waktu_penerapan(client, auth):
     """Baris yang baru dipratinjau tercatat waktunya, tapi belum punya hasil."""
     unggahan_id = _unggah(client, auth, _workbook(), "belum-disetujui.xlsx").json()["id"]

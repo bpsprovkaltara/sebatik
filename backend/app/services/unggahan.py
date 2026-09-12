@@ -28,8 +28,15 @@ from ..models import KODE_PROVINSI, StatusUnggahan
 from ..repositories import nilai as repo_nilai
 from ..repositories import tata_kelola as repo_tata_kelola
 
-# Kunci nilai tahunan provinsi sebagaimana dipakai diff: (id, tahun, jenis).
-KunciNilai = tuple[str, int, str]
+# Kunci nilai provinsi sebagaimana dipakai diff: (id, tahun, jenis, periode).
+# `periode` None berarti baris tahunan; terisi berarti rilis semester/triwulan.
+KunciNilai = tuple[str, int, str, int | None]
+
+# Nilai yang dibandingkan dan ditampilkan: angka bila ada, kalau tidak teks
+# aslinya. Baik dataset unggahan maupun baris DB memakai bentuk ini supaya
+# baris berteks (dan penghapusannya saat digantikan rilis periode) ikut
+# terlihat di diff, bukan hanya diam-diam berubah jadi None.
+NilaiTampil = float | str | None
 
 
 class BerkasTidakValid(Exception):
@@ -84,50 +91,83 @@ def _dataset_dari_arsip(path: Path, nama_asli: str | None = None) -> dict[str, A
         raise BerkasTidakValid(f"Arsip unggahan tidak dapat dibaca: {exc}") from exc
 
 
-def _ringkas_dataset(dataset: dict[str, Any]) -> tuple[dict[str, str], dict[KunciNilai, float | None]]:
+def _tampil(nilai: float | None, nilai_teks: str | None) -> NilaiTampil:
+    return nilai if nilai is not None else nilai_teks
+
+
+def _kunci_urut(kunci: KunciNilai) -> tuple[str, int, str, int]:
+    """Urutan tampil: periode None (tahunan) mendahului periode terisi."""
+    return (kunci[0], kunci[1], kunci[2], -1 if kunci[3] is None else kunci[3])
+
+
+def _ringkas_dataset(dataset: dict[str, Any]) -> tuple[dict[str, str], dict[KunciNilai, NilaiTampil]]:
     data = dataset["data"]
     indikator = {baris["id_indikator"]: baris["nama_indikator"] for baris in data["indikator"]}
     nilai = {
-        (baris["id_indikator"], baris["tahun"], baris["jenis"]): baris["nilai"]
+        (baris["id_indikator"], baris["tahun"], baris["jenis"], baris.get("periode")): _tampil(
+            baris["nilai"], baris.get("nilai_teks")
+        )
         for baris in data["nilai_indikator"]
-        if baris.get("wilayah_kode") == KODE_PROVINSI and baris.get("periode") is None
+        if baris.get("wilayah_kode") == KODE_PROVINSI
     }
     return indikator, nilai
 
 
 def _konflik(
-    session: Session, nilai_baru: dict[KunciNilai, float | None]
-) -> dict[KunciNilai, tuple[float | None, int | None]]:
+    session: Session, nilai_baru: dict[KunciNilai, NilaiTampil]
+) -> dict[KunciNilai, tuple[NilaiTampil, int | None]]:
     """Baris hasil verifikasi yang nilainya akan berubah bila unggahan dimuat.
 
     `semua_nilai_provinsi()` sudah mengembalikan objek `NilaiIndikator` utuh,
     jadi `usulan_id` terbaca tanpa query tambahan.
     """
-    hasil: dict[KunciNilai, tuple[float | None, int | None]] = {}
+    hasil: dict[KunciNilai, tuple[NilaiTampil, int | None]] = {}
     for baris in repo_nilai.semua_nilai_provinsi(session):
         if baris.usulan_id is None:
             continue
-        kunci = (baris.id_indikator, baris.tahun, baris.jenis)
-        if kunci not in nilai_baru or nilai_baru[kunci] == baris.nilai:
+        kunci = (baris.id_indikator, baris.tahun, baris.jenis, baris.periode)
+        lama = _tampil(baris.nilai, baris.nilai_teks)
+        if kunci not in nilai_baru or nilai_baru[kunci] == lama:
             continue
-        hasil[kunci] = (baris.nilai, baris.usulan_id)
+        hasil[kunci] = (lama, baris.usulan_id)
     return hasil
 
 
-def _lewati_dari_konflik(konflik: dict[KunciNilai, tuple[float | None, int | None]]) -> set[tuple[Any, ...]]:
+def _lewati_dari_konflik(konflik: dict[KunciNilai, tuple[NilaiTampil, int | None]]) -> set[tuple[Any, ...]]:
     """Kunci lima unsur sesuai kontrak `muat_dataset(lewati_nilai=...)`."""
-    return {(id_indikator, KODE_PROVINSI, tahun, jenis, None) for id_indikator, tahun, jenis in konflik}
+    return {(id_indikator, KODE_PROVINSI, tahun, jenis, periode) for id_indikator, tahun, jenis, periode in konflik}
+
+
+def _teks_tahunan_dari_baris(baris_provinsi: list[Any]) -> dict[tuple[str, int, str], str]:
+    """`(id, tahun, jenis)` -> teks baris tahunan master yang bisa dihapus unggahan.
+
+    Predikat ini sama dengan `repo_nilai._teks_tahunan_master`: hanya baris
+    yang `muat_dataset` benar-benar boleh hapus saat rilis periode
+    menggantikannya (lihat modul itu untuk alasan pagar `usulan_id`).
+    """
+    return {
+        (baris.id_indikator, baris.tahun, baris.jenis): baris.nilai_teks
+        for baris in baris_provinsi
+        if baris.periode is None and baris.nilai is None and baris.nilai_teks is not None and baris.usulan_id is None
+    }
 
 
 def susun_diff(
     session: Session, path_staging: Path, nama_asli: str | None = None
-) -> tuple[dict[str, Any], dict[KunciNilai, tuple[float | None, int | None]]]:
-    """Bandingkan dataset unggahan dengan nilai provinsi yang berlaku."""
+) -> tuple[dict[str, Any], dict[KunciNilai, tuple[NilaiTampil, int | None]]]:
+    """Bandingkan dataset unggahan dengan nilai provinsi yang berlaku.
+
+    `nilai_lama`/`nilai_baru` memakai kunci berperiode: baris tahunan berteks
+    yang digantikan rilis periode (lihat `src/etl/transform/periode.py`)
+    otomatis muncul di `nilai_berubah` dengan `baru: None` — kuncinya ada di
+    `nilai_lama` tapi tidak lagi di `nilai_baru`, sehingga selisihnya kelihatan
+    tanpa penanganan khusus.
+    """
     dataset = _dataset_dari_arsip(path_staging, nama_asli)
     indikator_baru, nilai_baru = _ringkas_dataset(dataset)
     indikator_lama = {item.id_indikator: item.nama_indikator for item in repo_nilai.semua_indikator_ringkas(session)}
     nilai_lama = {
-        (baris.id_indikator, baris.tahun, baris.jenis): baris.nilai
+        (baris.id_indikator, baris.tahun, baris.jenis, baris.periode): _tampil(baris.nilai, baris.nilai_teks)
         for baris in repo_nilai.semua_nilai_provinsi(session)
     }
     konflik = _konflik(session, nilai_baru)
@@ -137,10 +177,11 @@ def susun_diff(
             "id": kunci[0],
             "tahun": kunci[1],
             "jenis": kunci[2],
+            "periode": kunci[3],
             "lama": nilai_lama.get(kunci),
             "baru": nilai_baru.get(kunci),
         }
-        for kunci in sorted(set(nilai_lama) | set(nilai_baru))
+        for kunci in sorted(set(nilai_lama) | set(nilai_baru), key=_kunci_urut)
         if nilai_lama.get(kunci) != nilai_baru.get(kunci) and kunci not in konflik
     ]
     dilindungi = [
@@ -148,11 +189,12 @@ def susun_diff(
             "id": kunci[0],
             "tahun": kunci[1],
             "jenis": kunci[2],
+            "periode": kunci[3],
             "lama": konflik[kunci][0],
             "baru": nilai_baru.get(kunci),
             "usulan_id": konflik[kunci][1],
         }
-        for kunci in sorted(konflik)
+        for kunci in sorted(konflik, key=_kunci_urut)
     ]
     diff = {
         "indikator_baru": sorted(set(indikator_baru) - set(indikator_lama)),
@@ -178,30 +220,59 @@ def terapkan(session: Session, unggahan: Any, pengguna_id: int | None) -> int:
 
     dataset = _dataset_dari_arsip(path_staging, unggahan.nama_file_asli)
     _, nilai_baru = _ringkas_dataset(dataset)
+    # Diambil sekali sebagai objek utuh: dipakai untuk nilai tampil ("sebelum")
+    # DAN untuk mendeteksi baris tahunan berteks yang akan dihapus muat_dataset
+    # — keduanya harus dibaca sebelum baris itu benar-benar terhapus di bawah.
+    baris_provinsi = repo_nilai.semua_nilai_provinsi(session)
     nilai_lama = {
-        (baris.id_indikator, baris.tahun, baris.jenis): baris.nilai
-        for baris in repo_nilai.semua_nilai_provinsi(session)
+        (baris.id_indikator, baris.tahun, baris.jenis, baris.periode): _tampil(baris.nilai, baris.nilai_teks)
+        for baris in baris_provinsi
     }
+    teks_tahunan_lama = _teks_tahunan_dari_baris(baris_provinsi)
     # Dihitung ulang, bukan dibaca dari ringkasan_diff yang tersimpan: basis
     # data bisa berubah antara pratinjau dan persetujuan.
     konflik = _konflik(session, nilai_baru)
 
     hasil = muat_dataset(session, dataset, lewati_nilai=_lewati_dari_konflik(konflik))
 
+    kunci_periodik_per_induk: dict[tuple[str, int, str], list[KunciNilai]] = {}
     for kunci, nilai in nilai_baru.items():
         if kunci in konflik:
             continue
         lama = nilai_lama.get(kunci)
-        if lama == nilai:
+        if lama != nilai:
+            id_indikator, tahun, jenis, periode = kunci
+            field = f"nilai:{tahun}:{jenis}" if periode is None else f"nilai:{tahun}:{jenis}:{periode}"
+            repo_tata_kelola.catat_perubahan(
+                session,
+                pengguna_id=pengguna_id,
+                id_indikator=id_indikator,
+                field=field,
+                nilai_lama=None if lama is None else str(lama),
+                nilai_baru=str(nilai),
+                sumber_perubahan="unggah",
+                referensi_id=str(unggahan.id),
+            )
+        if kunci[3] is not None:
+            induk = (kunci[0], kunci[1], kunci[2])
+            kunci_periodik_per_induk.setdefault(induk, []).append(kunci)
+
+    # `muat_dataset` menghapus sel teks tahunan master begitu SALAH SATU rilis
+    # periodenya berhasil dimuat (lihat `hapus_teks_tahunan_master` di
+    # `src/etl/database.py`); log audit mengikuti syarat yang persis sama
+    # supaya tidak melaporkan penghapusan yang sebenarnya tidak terjadi
+    # (mis. seluruh rilis periode kebetulan terlindungi `usulan_id`).
+    for induk, daftar_kunci in kunci_periodik_per_induk.items():
+        if induk not in teks_tahunan_lama or all(kunci in konflik for kunci in daftar_kunci):
             continue
-        id_indikator, tahun, jenis = kunci
+        id_indikator, tahun, jenis = induk
         repo_tata_kelola.catat_perubahan(
             session,
             pengguna_id=pengguna_id,
             id_indikator=id_indikator,
             field=f"nilai:{tahun}:{jenis}",
-            nilai_lama=None if lama is None else str(lama),
-            nilai_baru=str(nilai),
+            nilai_lama=str(teks_tahunan_lama[induk]),
+            nilai_baru=None,
             sumber_perubahan="unggah",
             referensi_id=str(unggahan.id),
         )

@@ -11,8 +11,12 @@ class NilaiBerubah(BaseModel):
     id: str
     tahun: int
     jenis: str
-    lama: float | None = None
-    baru: float | None = None
+    periode: int | None = None
+    # `str` menampung nilai teks (mis. sel multi-rilis yang belum/tidak
+    # terpecah) dan penghapusan sel teks tahunan yang digantikan rilis
+    # periode — bukan hanya angka.
+    lama: float | str | None = None
+    baru: float | str | None = None
 
 
 class NilaiKonflik(NilaiBerubah):

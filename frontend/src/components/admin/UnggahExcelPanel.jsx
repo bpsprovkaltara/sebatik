@@ -44,6 +44,7 @@ function TabelNilai({baris, konflik = false, uji}) {
             <th>Indikator</th>
             <th>Tahun</th>
             <th>Jenis</th>
+            <th>Periode</th>
             <th>Lama</th>
             <th>Baru</th>
             {konflik && <th>Sumber</th>}
@@ -51,12 +52,13 @@ function TabelNilai({baris, konflik = false, uji}) {
         </thead>
         <tbody>
           {tampil.map(item => (
-            <tr key={`${item.id}-${item.tahun}-${item.jenis}`}>
+            <tr key={`${item.id}-${item.tahun}-${item.jenis}-${item.periode ?? 'tahunan'}`}>
               <td>
                 <b>{item.id}</b>
               </td>
               <td>{item.tahun}</td>
               <td>{item.jenis}</td>
+              <td>{item.periode ?? '—'}</td>
               <td>{angka(item.lama)}</td>
               <td>{angka(item.baru)}</td>
               {konflik && (

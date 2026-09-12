@@ -410,11 +410,15 @@ def hapus_teks_tahunan_master(session: Session, *, id_indikator: str, wilayah_ko
 
 
 def semua_nilai_provinsi(session: Session) -> list[NilaiIndikator]:
-    """Seluruh nilai tahunan provinsi — dipakai penyusunan diff unggahan massal."""
-    stmt = select(NilaiIndikator).where(
-        NilaiIndikator.wilayah_kode == KODE_PROVINSI,
-        NilaiIndikator.periode.is_(None),
-    )
+    """Seluruh nilai provinsi, tahunan maupun periodik — dipakai penyusunan diff unggahan massal.
+
+    Tanpa filter `periode IS NULL`: rilis semester/triwulan yang dibawa
+    unggahan workbook (lihat `src/etl/transform/periode.py`) wajib ikut
+    kunci diff, bukan hanya baris tahunan — kalau tidak, baris periode baru
+    dan penghapusan sel teks tahunan yang digantikannya tidak pernah
+    terlihat di pratinjau maupun log audit.
+    """
+    stmt = select(NilaiIndikator).where(NilaiIndikator.wilayah_kode == KODE_PROVINSI)
     return list(session.scalars(stmt))
 
 

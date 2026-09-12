@@ -109,6 +109,41 @@ describe('UnggahExcelPanel', () => {
     expect(wadah.textContent).toContain('NILAI DILINDUNGI')
   })
 
+  it('menampilkan kolom Periode dan nilai teks apa adanya (rilis semester/triwulan)', async () => {
+    vi.spyOn(endpoints, 'riwayatUnggahan').mockResolvedValue({data: []})
+    vi.spyOn(endpoints, 'pratinjauUnggahan').mockResolvedValue({
+      id: 8,
+      diff: {
+        ...DIFF,
+        nilai_berubah: [
+          {id: 'IUP-028', tahun: 2025, jenis: 'realisasi', periode: 1, lama: null, baru: 3.9},
+          {id: 'IUP-028', tahun: 2025, jenis: 'realisasi', periode: 2, lama: null, baru: 3.85},
+          // Baris tahunan berteks yang digantikan rilis periode: `baru` None,
+          // `lama` teks asli — keduanya harus tampil apa adanya, bukan NaN.
+          {id: 'IUP-028', tahun: 2025, jenis: 'realisasi', periode: null, lama: '3.9;3.85', baru: null},
+        ],
+        nilai_konflik: [],
+        ringkasan: {...DIFF.ringkasan, nilai_dilindungi: 0},
+      },
+    })
+    render(<UnggahExcelPanel onNotify={() => {}} />)
+    await act(async () => {})
+
+    pasangBerkas(wadah.querySelector('[data-uji="input-berkas"]'))
+    await act(async () => kirimForm(wadah.querySelector('[data-uji="form-unggah"]')))
+
+    const tabel = wadah.querySelector('[data-uji="tabel-berubah"]')
+    expect(tabel.textContent).toContain('Periode')
+    const baris = [...tabel.querySelectorAll('tbody tr')]
+    expect(baris).toHaveLength(3)
+    expect(baris[0].textContent).toContain('1')
+    expect(baris[1].textContent).toContain('2')
+    // Baris tahunan: kolom Periode kosong ('—'), `lama` teks asli tampil apa
+    // adanya, `baru` None tampil sebagai '—' — bukan NaN atau kosong diam-diam.
+    expect(baris[2].textContent).toContain('3.9;3.85')
+    expect(tabel.textContent).not.toContain('NaN')
+  })
+
   it('menyembunyikan tabel konflik saat tidak ada konflik', async () => {
     vi.spyOn(endpoints, 'riwayatUnggahan').mockResolvedValue({data: []})
     vi.spyOn(endpoints, 'pratinjauUnggahan').mockResolvedValue({
