@@ -17,6 +17,7 @@ class KartuInsight(BaseModel):
     opd_pengampu: str | None = None
     tahun: int | None = None
     label_periode: str | None = None
+    pembanding_label: str | None = None
     nilai: float | None = None
     nilai_teks: str | None = None
     perubahan: float | None = None

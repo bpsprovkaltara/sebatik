@@ -54,6 +54,7 @@ class IndikatorMakro(BaseModel):
     arah_perubahan: str | None = None
     keterangan: str | None = None
     label_periode: str | None = None
+    pembanding_label: str | None = None
 
 
 class SasaranVisi(BaseModel):

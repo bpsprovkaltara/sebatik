@@ -41,17 +41,18 @@ def _kartu_makro(session: Session, indikator: Indikator, wilayah_kode: str, tahu
     iid = indikator.id_indikator
     seri = repo_nilai.seri(session, iid, wilayah_kode)
     sekarang = next((x for x in seri if x.tahun == tahun and x.jenis == JenisNilai.REALISASI), None)
-    sebelumnya = next((x for x in reversed(seri) if x.tahun < tahun and x.jenis == JenisNilai.REALISASI), None)
     target = next((x for x in seri if x.tahun == tahun and x.jenis == JenisNilai.TARGET), None)
 
-    angka_sekarang = svc_nilai.angka_terakhir(
-        sekarang.nilai if sekarang else None,
-        sekarang.nilai_teks if sekarang else None,
+    # Pembanding hanya untuk angka yang benar-benar teramati tahun itu: baris
+    # pengisi celah meminjam angka tahun lain, jadi selisihnya tidak bermakna.
+    teramati = sekarang is not None and sekarang.tahun_asal == sekarang.tahun
+    pembanding = (
+        svc_periode.cari_pembanding(repo_nilai.seri_lengkap(session, iid, wilayah_kode), sekarang)
+        if sekarang is not None and teramati
+        else None
     )
-    angka_sebelumnya = svc_nilai.angka_terakhir(
-        sebelumnya.nilai if sebelumnya else None,
-        sebelumnya.nilai_teks if sebelumnya else None,
-    )
+    angka_sekarang = svc_nilai.angka_terakhir(sekarang.nilai, sekarang.nilai_teks) if sekarang else None
+    angka_pembanding = svc_nilai.angka_terakhir(pembanding.nilai, pembanding.nilai_teks) if pembanding else None
     return {
         "id_indikator": iid,
         "nama_indikator": indikator.nama_indikator,
@@ -63,9 +64,12 @@ def _kartu_makro(session: Session, indikator: Indikator, wilayah_kode: str, tahu
         "nilai_teks": sekarang.nilai_teks if sekarang else None,
         "target": target.nilai if target else None,
         "target_teks": target.nilai_teks if target else None,
-        "perubahan": svc_nilai.selisih(angka_sekarang, angka_sebelumnya),
-        "arah_perubahan": svc_nilai.arah_perubahan(angka_sekarang, angka_sebelumnya),
+        "perubahan": svc_nilai.selisih(angka_sekarang, angka_pembanding),
+        "arah_perubahan": svc_nilai.arah_perubahan(angka_sekarang, angka_pembanding),
         "label_periode": svc_periode.label_baris(indikator, sekarang) if sekarang else None,
+        "pembanding_label": svc_periode.label_pembanding(indikator, sekarang)
+        if sekarang is not None and teramati
+        else None,
         "keterangan": PESAN_TANPA_DATA if not sekarang else sekarang.satuan_catatan,
     }
 

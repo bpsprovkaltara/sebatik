@@ -27,26 +27,19 @@ CATATAN_WILAYAH = (
 
 def _kartu(session: Session, indikator: Any, wilayah_kode: str, tahun_sistem: int) -> tuple[dict[str, Any], int | None]:
     iid = indikator.id_indikator
-    terakhir = repo_nilai.terakhir_terisi_termasuk_periode(session, iid, wilayah_kode, tahun_sistem)
-    tahun_terakhir = terakhir.tahun if terakhir else None
-    sebelumnya = (
-        repo_nilai.sebelum_tahun(session, iid, wilayah_kode, tahun_terakhir) if tahun_terakhir is not None else None
-    )
-    periode = (
-        repo_nilai.nilai_periode_terbaru(session, iid, wilayah_kode, tahun_terakhir)
-        if tahun_terakhir is not None
-        else None
-    )
-    angka_sekarang = (
-        periode.nilai
-        if periode
-        else (svc_nilai.angka_terakhir(terakhir.nilai, terakhir.nilai_teks) if terakhir else None)
-    )
-    angka_sebelumnya = svc_nilai.angka_terakhir(sebelumnya.nilai, sebelumnya.nilai_teks) if sebelumnya else None
-    # Label dirangkai lengkap dengan tahunnya: "Semester 2" saja tidak
-    # memberi tahu semester tahun berapa.
-    baris_tampil = periode or terakhir
-    label = svc_periode.label_baris(indikator, baris_tampil) if baris_tampil is not None else None
+    realisasi = [
+        baris
+        for baris in repo_nilai.seri_lengkap(session, iid, wilayah_kode)
+        if baris.jenis == JenisNilai.REALISASI
+        and baris.tahun <= tahun_sistem
+        and (baris.nilai is not None or baris.nilai_teks is not None)
+    ]
+    # Rilis paling akhir: tahun terbesar, lalu periode terbesar — rilis periodik
+    # menang atas angka tahunan pada tahun yang sama, seperti di beranda.
+    terakhir = max(realisasi, key=lambda baris: (baris.tahun, baris.periode or 0), default=None)
+    pembanding = svc_periode.cari_pembanding(realisasi, terakhir) if terakhir else None
+    angka_sekarang = svc_nilai.angka_terakhir(terakhir.nilai, terakhir.nilai_teks) if terakhir else None
+    angka_pembanding = svc_nilai.angka_terakhir(pembanding.nilai, pembanding.nilai_teks) if pembanding else None
     kartu = {
         "id_indikator": iid,
         "kode_indikator": indikator.kode_indikator,
@@ -55,14 +48,15 @@ def _kartu(session: Session, indikator: Any, wilayah_kode: str, tahun_sistem: in
         "satuan": indikator.satuan,
         "sumber_data": indikator.sumber_data,
         "opd_pengampu": indikator.opd_pengampu,
-        "tahun": tahun_terakhir,
-        "label_periode": label,
-        "nilai": periode.nilai if periode else (terakhir.nilai if terakhir else None),
-        "nilai_teks": None if periode else (terakhir.nilai_teks if terakhir else None),
-        "perubahan": svc_nilai.selisih(angka_sekarang, angka_sebelumnya),
+        "tahun": terakhir.tahun if terakhir else None,
+        "label_periode": svc_periode.label_baris(indikator, terakhir) if terakhir else None,
+        "pembanding_label": svc_periode.label_pembanding(indikator, terakhir) if terakhir else None,
+        "nilai": terakhir.nilai if terakhir else None,
+        "nilai_teks": terakhir.nilai_teks if terakhir else None,
+        "perubahan": svc_nilai.selisih(angka_sekarang, angka_pembanding),
         "status": "TERSEDIA" if terakhir else "BELUM_ADA_DATA",
     }
-    return kartu, tahun_terakhir
+    return kartu, (terakhir.tahun if terakhir else None)
 
 
 def _seri(session: Session, id_indikator: str, wilayah_kode: str) -> list[dict[str, Any]]:

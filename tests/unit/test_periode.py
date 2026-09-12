@@ -167,3 +167,27 @@ def test_atribut_periode_indikator_tahunan():
         "bulan_rilis": None,
         "pilihan_periode": [],
     }
+
+
+def _nilai(tahun, periode, angka=1.0, jenis="realisasi"):
+    return NilaiIndikator(
+        id_indikator="IUP-028", wilayah_kode="65", tahun=tahun, jenis=jenis, periode=periode, nilai=angka
+    )
+
+
+def test_pembanding_adalah_periode_sama_tahun_lalu():
+    semua = [_nilai(2024, 1, 4.01), _nilai(2024, 2, 3.9), _nilai(2025, 1, 3.9), _nilai(2025, 2, 3.85)]
+    assert svc.cari_pembanding(semua, semua[3]) is semua[1]
+    assert svc.cari_pembanding(semua, semua[2]) is semua[0]
+
+
+def test_pembanding_tidak_lintas_bentuk():
+    """Rilis Agustus tidak dibandingkan dengan angka tahunan tahun lalu."""
+    semua = [_nilai(2024, None, 4.0), _nilai(2025, 2, 3.85)]
+    assert svc.cari_pembanding(semua, semua[1]) is None
+    tahunan = [_nilai(2024, None, 4.0), _nilai(2025, None, 3.9)]
+    assert svc.cari_pembanding(tahunan, tahunan[1]) is tahunan[0]
+
+
+def test_label_pembanding_menyebut_periode_yang_diharapkan():
+    assert svc.label_pembanding(_tpt(), _nilai(2025, 2)) == "Agustus 2024"

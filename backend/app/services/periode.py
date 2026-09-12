@@ -158,6 +158,36 @@ def baca_bulan_rilis(teks: str | None) -> list[int] | None | Penolakan:
         return Penolakan(422, "Bulan rilis harus berupa angka bulan, mis. 3,9")
 
 
+def cari_pembanding(semua: Sequence[NilaiIndikator], sekarang: NilaiIndikator) -> NilaiIndikator | None:
+    """Baris periode yang sama pada tahun sebelumnya (Agustus 2025 -> Agustus 2024).
+
+    Tidak pernah membandingkan lintas bentuk — rilis Agustus tidak dibandingkan
+    dengan angka tahunan — karena selisih semacam itu bercampur efek musiman.
+    """
+    return next(
+        (
+            baris
+            for baris in semua
+            if baris.jenis == sekarang.jenis and baris.tahun == sekarang.tahun - 1 and baris.periode == sekarang.periode
+        ),
+        None,
+    )
+
+
+def label_pembanding(indikator: Indikator, sekarang: NilaiIndikator) -> str:
+    """Label periode pembanding yang DIHARAPKAN, ada datanya ataupun tidak.
+
+    Frontend memakainya untuk "vs Agustus 2024" maupun "Pembanding Agustus 2024
+    belum tersedia"; ketiadaan datanya ditandai `perubahan` yang null.
+    """
+    return label(
+        periodisitas=indikator.periodisitas,
+        bulan_rilis=indikator.bulan_rilis,
+        periode=sekarang.periode,
+        tahun=sekarang.tahun - 1,
+    )
+
+
 def label_baris(indikator: Indikator, baris: NilaiIndikator) -> str:
     """Label satu baris nilai; tahunnya tahun ASAL data, bukan tahun tampil.
 

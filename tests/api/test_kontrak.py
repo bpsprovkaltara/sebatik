@@ -80,6 +80,8 @@ def test_beranda_provinsi(_json, client):
         "perubahan",
         "arah_perubahan",
         "keterangan",
+        "label_periode",
+        "pembanding_label",
     } <= makro.keys()
     kelompok = body["ketersediaan_kelompok"][0]
     assert {
