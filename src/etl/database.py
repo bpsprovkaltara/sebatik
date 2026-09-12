@@ -17,7 +17,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from .config.atribut import atribut_indikator
 from .transform.klasifikasi import klasifikasi_kerangka
+from .transform.periode import baris_nilai_berkala
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
@@ -28,6 +30,11 @@ JUMLAH_INDIKATOR = 86
 KODE_PROVINSI = "65"
 JENIS_NILAI = ("realisasi", "target")
 STATUS_DISETUJUI = "DISETUJUI"
+
+# Kolom dari config/atribut_indikator.yaml, bukan dari workbook. Hanya mengisi
+# yang masih kosong: koreksi admin lewat CRUD tidak boleh tertimpa setiap kali
+# workbook diunggah ulang.
+KOLOM_ISI_BILA_KOSONG = ("satuan", "periodisitas", "bulan_rilis")
 
 
 class DatasetTidakValid(ValueError):
@@ -125,7 +132,6 @@ def transformasi_sumber_database(isi: dict[str, Any]) -> dict[str, Any]:
             "nama_indikator": _teks(baris.get("Nama Indikator (RPJPD Provinsi / dipakai Kaltara)")),
             "kelompok": _teks(baris.get("Kelompok / Pilar")),
             "kelompok_makro": _teks(baris.get("Kelompok Makro")),
-            "satuan": None,
             "opd_pengampu": _teks(baris.get("Perangkat Daerah Pengampu (Kaltara)")),
             "sumber_data": _teks(baris.get("Sumber Data (RPJPD Provinsi)")),
             "frekuensi": _teks(baris.get("Frekuensi (RPJPD Provinsi)")),
@@ -139,6 +145,11 @@ def transformasi_sumber_database(isi: dict[str, Any]) -> dict[str, Any]:
             "sumber_master": _teks(isi.get("source")) or "dataset-database",
             "status_verifikasi": STATUS_DISETUJUI,
         }
+        atribut = atribut_indikator().get(iid)
+        if atribut is not None:
+            kolom_indikator["satuan"] = atribut.satuan
+            kolom_indikator["periodisitas"] = atribut.periodisitas
+            kolom_indikator["bulan_rilis"] = list(atribut.bulan_rilis) if atribut.bulan_rilis else None
         # Kunci makro hanya ikut bila terisi: unggahan workbook lama yang tak
         # punya kolomnya tidak boleh mengosongkan klasifikasi yang sudah diisi
         # lewat admin CRUD (muat_dataset menetapkan tiap kunci yang ada).
@@ -197,20 +208,25 @@ def transformasi_sumber_database(isi: dict[str, Any]) -> dict[str, Any]:
         nilai_teks = _teks(baris.get("Nilai (Teks Asli)"))
         if nilai_angka is None and nilai_teks is None:
             continue
-        nilai.append(
-            {
-                "id_indikator": iid,
-                "wilayah_kode": KODE_PROVINSI,
-                "tahun": tahun,
-                "jenis": jenis,
-                "periode": None,
-                "nilai": nilai_angka,
-                "nilai_teks": nilai_teks,
-                "satuan_catatan": _teks(baris.get("Satuan/Catatan")),
-                "sumber": _teks(isi.get("source")) or "dataset-database",
-                "status_verifikasi": STATUS_DISETUJUI,
-            }
+        dasar = {
+            "id_indikator": iid,
+            "wilayah_kode": KODE_PROVINSI,
+            "tahun": tahun,
+            "jenis": jenis,
+            "periode": None,
+            "nilai": nilai_angka,
+            "nilai_teks": nilai_teks,
+            "satuan_catatan": _teks(baris.get("Satuan/Catatan")),
+            "sumber": _teks(isi.get("source")) or "dataset-database",
+            "status_verifikasi": STATUS_DISETUJUI,
+        }
+        atribut = atribut_indikator().get(iid)
+        pecahan = (
+            baris_nilai_berkala(dasar, atribut.jumlah_periode)
+            if atribut is not None and nilai_angka is None and jenis == "realisasi"
+            else None
         )
+        nilai.extend(pecahan or [dasar])
 
     if tak_dikenal:
         raise DatasetTidakValid(
@@ -301,6 +317,8 @@ def muat_dataset(
             )
             session.add(baris_indikator)
         for nama, nilai in kolom.items():
+            if nama in KOLOM_ISI_BILA_KOSONG and (nilai is None or getattr(baris_indikator, nama) is not None):
+                continue
             setattr(baris_indikator, nama, nilai)
         berubah["indikator"] += 1
     session.flush()
@@ -323,6 +341,26 @@ def muat_dataset(
         if lewati_nilai is not None and kunci in lewati_nilai:
             berubah["nilai_dilewati"] += 1
             continue
+        if kolom.get("periode") is not None:
+            ada = repo_nilai.ambil_baris(
+                session,
+                id_indikator=kolom["id_indikator"],
+                wilayah_kode=kolom["wilayah_kode"],
+                tahun=kolom["tahun"],
+                jenis=kolom["jenis"],
+                periode=kolom["periode"],
+            )
+            # Rilis periode hasil verifikasi operator tidak pernah ditimpa unggahan.
+            if ada is not None and ada.usulan_id is not None:
+                berubah["nilai_dilewati"] += 1
+                continue
+            repo_nilai.hapus_teks_tahunan_master(
+                session,
+                id_indikator=kolom["id_indikator"],
+                wilayah_kode=kolom["wilayah_kode"],
+                tahun=kolom["tahun"],
+                jenis=kolom["jenis"],
+            )
         repo_nilai.upsert(session, **kolom)
         berubah["nilai_indikator"] += 1
     return berubah

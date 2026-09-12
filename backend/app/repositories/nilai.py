@@ -349,6 +349,66 @@ def upsert(
     return baris, nilai_lama
 
 
+def ambil_baris(
+    session: Session,
+    *,
+    id_indikator: str,
+    wilayah_kode: str,
+    tahun: int,
+    jenis: str,
+    periode: int | None,
+) -> NilaiIndikator | None:
+    """Satu baris pada kunci alaminya, status apa pun (untuk memeriksa asal usulnya)."""
+    stmt = select(NilaiIndikator).where(
+        NilaiIndikator.id_indikator == id_indikator,
+        NilaiIndikator.wilayah_kode == wilayah_kode,
+        NilaiIndikator.tahun == tahun,
+        NilaiIndikator.jenis == jenis,
+        NilaiIndikator.periode.is_(None) if periode is None else NilaiIndikator.periode == periode,
+    )
+    return session.scalars(stmt).first()
+
+
+def _teks_tahunan_master() -> Select:
+    """Baris tahunan master yang hanya berisi teks — kandidat pemecahan per periode.
+
+    `usulan_id IS NULL` adalah pagarnya: nilai hasil verifikasi operator tidak
+    pernah disentuh jalur massal.
+    """
+    return select(NilaiIndikator).where(
+        NilaiIndikator.periode.is_(None),
+        NilaiIndikator.usulan_id.is_(None),
+        NilaiIndikator.nilai.is_(None),
+        NilaiIndikator.nilai_teks.is_not(None),
+    )
+
+
+def teks_tahunan_master(session: Session, id_indikator: str) -> list[NilaiIndikator]:
+    stmt = _teks_tahunan_master().where(
+        NilaiIndikator.id_indikator == id_indikator,
+        NilaiIndikator.jenis == JenisNilai.REALISASI,
+    )
+    return list(session.scalars(stmt.order_by(NilaiIndikator.wilayah_kode, NilaiIndikator.tahun)))
+
+
+def hapus(session: Session, baris: NilaiIndikator) -> None:
+    session.delete(baris)
+
+
+def hapus_teks_tahunan_master(session: Session, *, id_indikator: str, wilayah_kode: str, tahun: int, jenis: str) -> int:
+    """Hapus sel teks multi-rilis yang barusan digantikan baris per periode."""
+    stmt = _teks_tahunan_master().where(
+        NilaiIndikator.id_indikator == id_indikator,
+        NilaiIndikator.wilayah_kode == wilayah_kode,
+        NilaiIndikator.tahun == tahun,
+        NilaiIndikator.jenis == jenis,
+    )
+    baris = list(session.scalars(stmt))
+    for satu in baris:
+        hapus(session, satu)
+    return len(baris)
+
+
 def semua_nilai_provinsi(session: Session) -> list[NilaiIndikator]:
     """Seluruh nilai tahunan provinsi — dipakai penyusunan diff unggahan massal."""
     stmt = select(NilaiIndikator).where(

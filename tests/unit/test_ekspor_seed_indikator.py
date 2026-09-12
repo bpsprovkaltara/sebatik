@@ -470,3 +470,23 @@ def test_kelompok_makro_sebelumnya_dibaca_dari_fixture(tmp_path):
         "IUP-001": None,
     }
     assert _kelompok_makro_sebelumnya(tmp_path / "tak-ada.json") == {}
+
+
+def test_baca_nilai_memecah_teks_multi_rilis_indikator_semesteran():
+    wb = _wb_nilai([["IUP-028", "IUP", "Kelompok", "28", "TPT", "Realisasi", 2025, None, "3.9;3.85", "x"]])
+    nilai = baca_nilai(wb, {("IUP", "28"): "IUP-028"})
+    assert [(b["periode"], b["nilai"], b["nilai_teks"]) for b in nilai] == [(1, 3.9, None), (2, 3.85, None)]
+
+
+def test_baca_nilai_tidak_memecah_teks_indikator_tahunan():
+    wb = _wb_nilai([["IUP-012", "IUP", "Kelompok", "12", "Proporsi", "Target", 2045, None, "11,92 - 12,67", None]])
+    nilai = baca_nilai(wb, {("IUP", "12"): "IUP-012"})
+    assert [(b["periode"], b["nilai_teks"]) for b in nilai] == [(None, "11,92 - 12,67")]
+
+
+def test_baca_indikator_membawa_atribut_periodisitas():
+    baris = ["IUP-028", "IUP", "Kelompok", "Arah", "28", "TPT"] + [None] * 15
+    indikator, _ = baca_indikator_dan_metadata(_wb_indikator([baris]))
+    assert indikator[0]["satuan"] == "Persen (%)"
+    assert indikator[0]["periodisitas"] == "SEMESTERAN"
+    assert indikator[0]["bulan_rilis"] == [2, 8]

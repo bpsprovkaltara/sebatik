@@ -218,3 +218,53 @@ def test_muat_dataset_mengisi_kelompok_makro(session):
         baris.append("Makro - Ekonomi")
     muat_dataset(session, transformasi_sumber_database(sumber))
     assert session.get(Indikator, "ISV-001").kelompok_makro == "Makro - Ekonomi"
+
+
+def _dengan_teks_tpt(sumber: dict) -> dict:
+    """IUP-028 di master uji memakai kode "28"; atributnya SEMESTERAN [2, 8]."""
+    sumber["sheets"]["Data Target-Realisasi"].append(
+        ["IUP-028", "IUP", "Kelompok", "28", "Indikator 28", "Realisasi", 2025, None, "3.9;3.85", "Nilai tidak tunggal"]
+    )
+    return sumber
+
+
+def test_transformasi_membawa_atribut_satuan_dan_periodisitas():
+    indikator = {x["id_indikator"]: x for x in transformasi_sumber_database(sumber_database())["data"]["indikator"]}
+    assert indikator["ISV-004"]["periodisitas"] == "SEMESTERAN"
+    assert indikator["ISV-004"]["bulan_rilis"] == [3, 9]
+    assert indikator["ISV-001"]["satuan"] == "Juta Rupiah"
+    # ID yang tidak ada di atribut tidak membawa kunci, supaya muat_dataset
+    # tidak mengosongkan isian admin.
+    assert "periodisitas" not in indikator["IUP-086"]
+
+
+def test_transformasi_memecah_teks_multi_rilis_menjadi_baris_periode():
+    nilai = transformasi_sumber_database(_dengan_teks_tpt(sumber_database()))["data"]["nilai_indikator"]
+    tpt = sorted((b["periode"], b["nilai"]) for b in nilai if b["id_indikator"] == "IUP-028")
+    assert tpt == [(1, 3.9), (2, 3.85)]
+
+
+def test_muat_dataset_tidak_menimpa_atribut_isian_admin(session):
+    session.add(Indikator(id_indikator="ISV-001", kategori="ISV", nomor=1, nama_indikator="Lama", satuan="Rp Admin"))
+    session.flush()
+    muat_dataset(session, transformasi_sumber_database(sumber_database()))
+    session.flush()
+    assert session.get(Indikator, "ISV-001").satuan == "Rp Admin"
+    assert session.get(Indikator, "ISV-004").periodisitas == "SEMESTERAN"
+
+
+def test_muat_dataset_mengganti_teks_tahunan_dengan_baris_periode(session):
+    from backend.app.repositories import nilai as repo_nilai
+
+    muat_dataset(session, transformasi_sumber_database(sumber_database()))
+    session.flush()
+    repo_nilai.upsert(
+        session, id_indikator="IUP-028", wilayah_kode="65", tahun=2025, jenis="realisasi", nilai_teks="3.9;3.85"
+    )
+    session.flush()
+
+    muat_dataset(session, transformasi_sumber_database(_dengan_teks_tpt(sumber_database())))
+    session.flush()
+
+    tpt = session.query(NilaiIndikator).filter_by(id_indikator="IUP-028").order_by(NilaiIndikator.periode).all()
+    assert [(b.periode, b.nilai) for b in tpt] == [(1, 3.9), (2, 3.85)]

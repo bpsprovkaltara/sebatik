@@ -52,7 +52,9 @@ from openpyxl import load_workbook
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.etl.common import clean_text, parse_angka  # noqa: E402
+from src.etl.config.atribut import atribut_indikator  # noqa: E402
 from src.etl.transform import klasifikasi_kerangka  # noqa: E402
+from src.etl.transform.periode import baris_nilai_berkala  # noqa: E402
 from src.etl.transform.proxy import ekstrak_proxy  # noqa: E402
 
 SHEET_INDIKATOR = "Basis Data Indikator"
@@ -125,6 +127,7 @@ def baca_indikator_dan_metadata(wb: Any) -> tuple[list[dict[str, Any]], list[dic
         frekuensi = clean_text(sel(baris, "Frekuensi (RPJPD Provinsi)"))
         status_metadata = clean_text(sel(baris, "Status Metadata"))
         tahun_terakhir = parse_angka(sel(baris, "Tahun Data Terakhir"))
+        atribut = atribut_indikator().get(id_indikator)
 
         indikator.append(
             {
@@ -136,6 +139,9 @@ def baca_indikator_dan_metadata(wb: Any) -> tuple[list[dict[str, Any]], list[dic
                 "kelompok": clean_text(sel(baris, "Kelompok / Pilar")),
                 # Kolom 36 di workbook klasifikasi; absen di versi lama.
                 "kelompok_makro": clean_text(sel(baris, "Kelompok Makro")),
+                "satuan": atribut.satuan if atribut else None,
+                "periodisitas": atribut.periodisitas if atribut else None,
+                "bulan_rilis": list(atribut.bulan_rilis) if atribut and atribut.bulan_rilis else None,
                 "opd_pengampu": clean_text(sel(baris, "Perangkat Daerah Pengampu (Kaltara)")),
                 "sumber_data": sumber_data,
                 "frekuensi": frekuensi,
@@ -221,19 +227,24 @@ def baca_nilai(wb: Any, indeks: dict[tuple[str, str], str]) -> list[dict[str, An
         if tahun is None:
             continue
 
-        hasil.append(
-            {
-                "id_indikator": id_indikator,
-                "wilayah_kode": "65",
-                "tahun": int(tahun),
-                "jenis": jenis,
-                "periode": None,
-                "nilai": parse_angka(sel(baris, "Nilai (Angka)")),
-                "nilai_teks": clean_text(sel(baris, "Nilai (Teks Asli)")),
-                "satuan_catatan": clean_text(sel(baris, "Satuan/Catatan")),
-                "sumber": "seed_awal:BASIS_DATA_INDIKATOR_ISV-IUP_KALTARA.xlsx",
-            }
+        dasar = {
+            "id_indikator": id_indikator,
+            "wilayah_kode": "65",
+            "tahun": int(tahun),
+            "jenis": jenis,
+            "periode": None,
+            "nilai": parse_angka(sel(baris, "Nilai (Angka)")),
+            "nilai_teks": clean_text(sel(baris, "Nilai (Teks Asli)")),
+            "satuan_catatan": clean_text(sel(baris, "Satuan/Catatan")),
+            "sumber": "seed_awal:BASIS_DATA_INDIKATOR_ISV-IUP_KALTARA.xlsx",
+        }
+        atribut = atribut_indikator().get(id_indikator)
+        pecahan = (
+            baris_nilai_berkala(dasar, atribut.jumlah_periode)
+            if atribut is not None and dasar["nilai"] is None and jenis == "realisasi"
+            else None
         )
+        hasil.extend(pecahan or [dasar])
 
     if tak_dikenal:
         raise ValueError(

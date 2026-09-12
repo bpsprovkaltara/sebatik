@@ -59,8 +59,27 @@ def test_nilai_id_indikator_semuanya_dikenal():
 
 
 def test_tidak_ada_duplikat_kunci_nilai():
-    kunci = [(b["id_indikator"], b["tahun"], b["jenis"]) for b in _muatan()["nilai_indikator"]]
+    # `periode` ikut kunci alami: rilis semester satu tahun menempati dua baris.
+    kunci = [(b["id_indikator"], b["tahun"], b["jenis"], b.get("periode")) for b in _muatan()["nilai_indikator"]]
     assert len(kunci) == len(set(kunci))
+
+
+def test_seluruh_indikator_punya_satuan_dan_periodisitas():
+    for baris in _muatan()["indikator"]:
+        assert baris.get("satuan"), baris["id_indikator"]
+        assert baris.get("periodisitas"), baris["id_indikator"]
+
+
+def test_teks_multi_rilis_sudah_dipecah():
+    muatan = _muatan()
+    berkala = {b["id_indikator"] for b in muatan["indikator"] if b["periodisitas"] != "TAHUNAN"}
+    assert not [b for b in muatan["nilai_indikator"] if b["id_indikator"] in berkala and ";" in (b["nilai_teks"] or "")]
+    tpt_2025 = sorted(
+        (b["periode"], b["nilai"])
+        for b in muatan["nilai_indikator"]
+        if (b["id_indikator"], b["tahun"], b["jenis"]) == ("IUP-028", 2025, "realisasi")
+    )
+    assert tpt_2025 == [(1, 3.9), (2, 3.85)]
 
 
 def test_kelompok_makro_terisi_dan_sesuai_klasifikasi():
