@@ -30,6 +30,10 @@ python -m backend.app.cli periksa
 # indikator_induk) yang masih kosong pada instalasi lama — dari fixture seed
 python -m backend.app.cli perbarui-klasifikasi
 
+# Isi satuan/periodisitas indikator yang masih kosong dan pecah nilai teks
+# multi-rilis ("3.9;3.85") menjadi baris per periode — dari fixture seed
+python -m backend.app.cli perbarui-periode-satuan
+
 # Pindahkan data dari pemasangan SQLite lama
 python scripts/migrasi_ke_skema_target.py --periksa
 python scripts/migrasi_ke_skema_target.py --jalankan
@@ -123,7 +127,8 @@ OPERATOR (wilayah) -> MENUNGGU_VERIFIKASI -> VERIFIKATOR/ADMIN -> DISETUJUI / DI
 
 ## Yang perlu diketahui sebelum mengubah
 
-- **Satu tabel fakta.** `nilai_indikator` menampung nilai provinsi maupun wilayah, tahunan maupun periodik. `wilayah_kode` selalu terisi (`65` untuk provinsi, bukan NULL); `periode` NULL berarti nilai tahunan. Kunci alaminya dijaga **dua indeks unik parsial**, bukan satu UNIQUE — sebab NULL tidak pernah sama dengan NULL di SQL.
+- **Satu tabel fakta.** `nilai_indikator` menampung nilai provinsi maupun wilayah, tahunan maupun periodik. `wilayah_kode` selalu terisi (`65` untuk provinsi, bukan NULL); `periode` NULL berarti nilai tahunan, 1..N berarti urutan periode di dalam `indikator.periodisitas` (semester 1–2, triwulan 1–4, bulan 1–12). Label periode tidak disimpan — dihitung `services/periode.py` dari periodisitas + `bulan_rilis` (nama bulan bila ditentukan, urutan bila tidak; tidak pernah gabungan). Kunci alaminya dijaga **dua indeks unik parsial**, bukan satu UNIQUE — sebab NULL tidak pernah sama dengan NULL di SQL.
+- **Satuan dan periodisitas.** Isi awalnya di `src/etl/config/atribut_indikator.yaml`; seed, unggahan workbook, dan CLI hanya mengisi kolom yang masih kosong, jadi koreksi admin tidak tertimpa.
 - **Satu daftar indikator.** Jalur ETL lama (`ISV-01`) sudah dibuang; yang berlaku adalah daftar master (`ISV-001`). Latar keputusannya di `docs/refactoring/CATATAN-PELAKSANAAN.md`.
 - **`arah_baik` belum lengkap.** 63 dari 86 indikator belum punya arah baik terverifikasi, sehingga capaiannya berstatus `BELUM_ADA_DATA`. Diisi lewat `PUT /api/v1/arah-baik/{id}`. Ini kondisi data, bukan bug.
 - **Skema hanya lewat Alembic.** Tidak ada migrasi atau seed yang berjalan saat modul diimpor. Jangan menambahkannya kembali.
