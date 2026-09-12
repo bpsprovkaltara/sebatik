@@ -11,7 +11,7 @@ import {Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tool
 import {CardRail} from '../components/home/CardRail'
 import {Shell} from '../components/layout/Shell'
 import {KaltaraMap} from '../components/maps/KaltaraMap'
-import {growthTone, stripUnit, valueLabel, valueParts, valueTone} from '../lib/format'
+import {growthTone, keteranganSatuan, stripUnit, teksPerbandingan, valueLabel, valueParts, valueTone} from '../lib/format'
 
 export default function InsightPage(){
   const [data,setData]=useState(null),[indicator,setIndicator]=useState(''),[region,setRegion]=useState('65'),
@@ -83,10 +83,11 @@ export default function InsightPage(){
               {nilai.unit&&<small className={`selector-unit${nilai.unit==='%'?' is-symbol':''}`}>{nilai.unit}</small>}
             </strong>
             <b>{stripUnit(x.nama_indikator)}</b>
+            <small>{keteranganSatuan(x.satuan)}</small>
             <small className={growthTone(x.perubahan)}>
-              {x.perubahan===null
-                ?'Perbandingan belum tersedia'
-                :`${x.perubahan>0?'↑':x.perubahan<0?'↓':'—'} ${valueLabel(Math.abs(x.perubahan),null,x.satuan)} dari tahun sebelumnya`}
+              {x.perubahan===null||x.perubahan===undefined
+                ?teksPerbandingan(x)
+                :`${x.perubahan>0?'↑':x.perubahan<0?'↓':'—'} ${teksPerbandingan(x)}`}
             </small>
           </button>
         })}

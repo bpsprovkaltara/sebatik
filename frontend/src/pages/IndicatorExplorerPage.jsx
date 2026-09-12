@@ -167,7 +167,7 @@ export default function IndicatorExplorerPage(){
                 <div className={x.tahun===detail.tahun?'selected':''} key={x.tahun}>
                   <span>{x.tahun}</span>
                   <b>{plainValue(x.realisasi,x.realisasi_teks)}</b>
-                  {x.label_periode&&<small>{x.label_periode}</small>}
+                  {x.label_periode&&x.label_periode!==String(x.tahun)&&<small>{x.label_periode}</small>}
                   <small className={growthTone(x.growth)}>
                     {x.growth===null?'Growth —':`${x.growth>0?'↑':x.growth<0?'↓':'—'} ${Math.abs(x.growth)}%`}
                   </small>

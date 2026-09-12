@@ -12,7 +12,7 @@ import { YearPicker } from "../components/home/YearPicker";
 import { SiteFooter } from "../components/layout/SiteFooter";
 import { Topbar } from "../components/layout/Topbar";
 import { usePageTitle } from "../hooks/usePageTitle";
-import { hasNumber, valueLabel, valueParts } from "../lib/format";
+import { hasNumber, keteranganKartu, valueLabel, valueParts } from "../lib/format";
 
 export default function HomePage() {
   const [year, setYear] = useState(""),
@@ -97,7 +97,7 @@ export default function HomePage() {
                            Capaian, tempat ia berdampingan dengan cincin progres yang
                            memberinya konteks. */
                         const catatan = [];
-                        if (x.label_periode) catatan.push(x.label_periode);
+                        catatan.push(keteranganKartu(x));
                         if (hasNumber(x.target) || x.target_teks)
                           catatan.push(`Target ${x.tahun}: ${valueLabel(x.target, x.target_teks, x.satuan)}`);
                         return (
