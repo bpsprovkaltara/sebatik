@@ -32,3 +32,6 @@ data/processed/cadangan/
 data/processed/arsip-unggahan/
 data/processed/bukti-dukung/
 backup/
+
+# Ruang kerja agen (ledger, brief, laporan) — lokal, tidak ikut repo
+.superpowers/
