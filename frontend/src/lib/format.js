@@ -1,14 +1,56 @@
 export const fmt=new Intl.NumberFormat('id-ID')
 export const changeNumber=new Intl.NumberFormat('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})
-export const displayedUnit=unit=>{
-  if(!unit||/^indeks\b/i.test(unit))return ''
-  if(/persen|\(%\)|% PDRB/i.test(unit))return '%'
-  return unit
+
+/* Satu aturan satuan untuk kartu, tabel, tooltip, dan peta (spec 2026-09-11 §7.1).
+   Indeks skala 0–100 dibaca "poin"; indeks skala lain dibiarkan tanpa akhiran
+   karena "0,38 poin" untuk rasio gini justru menyesatkan — skalanya tertulis di
+   baris keterangan. Kata biasa dikecilkan ("juta rupiah"), singkatan seperti
+   SBM, Rp, dan kWh dibiarkan apa adanya. */
+const INDEKS=/^indeks\b/i
+const SKALA_SERATUS=/0\s*[–-]\s*100/
+const kecilkanKata=satuan=>satuan.split(' ').map(kata=>/^[A-Z][a-z]{2,}$/.test(kata)?kata.toLowerCase():kata).join(' ')
+export const satuanRingkas=satuan=>{
+  if(!satuan)return ''
+  if(/persen|%/i.test(satuan))return '%'
+  if(INDEKS.test(satuan))return SKALA_SERATUS.test(satuan)?'poin':''
+  return kecilkanKata(satuan)
 }
+
+const RINGKAS_KETERANGAN=[
+  [/^Persen RT \(%\)$/,'Persen rumah tangga'],
+  [/\s*\(%\)\s*y-on-y$/,', y-on-y'],
+  [/\s*\(%\)$/,''],
+]
+export const keteranganSatuan=satuan=>{
+  if(!satuan)return 'Satuan belum ditetapkan'
+  return `Satuan: ${RINGKAS_KETERANGAN.reduce((teks,[pola,ganti])=>teks.replace(pola,ganti),satuan.trim())}`
+}
+
 export const valueLabel=(value,text,unit)=>{
   if(value===null||value===undefined)return text||'Belum tersedia'
-  const suffix=displayedUnit(unit)
+  const suffix=satuanRingkas(unit)
   return `${fmt.format(value)}${suffix==='%'?'%':suffix?` ${suffix}`:''}`
+}
+
+/* Selisih dua angka persen adalah "poin persen", bukan persen: TPT turun dari
+   3,90% ke 3,85% berarti turun 0,05 poin persen, bukan 0,05%. */
+export const labelPerubahan=(selisih,satuan)=>{
+  const angka=changeNumber.format(Math.abs(selisih))
+  const ringkas=satuanRingkas(satuan)
+  if(ringkas==='%')return `${angka} poin persen`
+  return ringkas?`${angka} ${ringkas}`:angka
+}
+
+export const keteranganKartu=item=>[keteranganSatuan(item.satuan),item.label_periode].filter(Boolean).join(' · ')
+
+/* Pembanding selalu periode yang sama tahun lalu (dipilih server). Bila datanya
+   belum ada, kartu mengatakannya terang-terangan alih-alih diam atau diam-diam
+   membandingkan dengan angka tahunan. */
+export const teksPerbandingan=item=>{
+  if(item.perubahan!==null&&item.perubahan!==undefined)
+    return `${labelPerubahan(item.perubahan,item.satuan)} vs ${item.pembanding_label||'tahun sebelumnya'}`
+  if(item.pembanding_label)return `Pembanding ${item.pembanding_label} belum tersedia`
+  return item.keterangan||'Perbandingan belum tersedia'
 }
 
 /* Angka tanpa satuan. Dipakai di tempat yang satuannya sudah tertulis sekali
@@ -22,25 +64,27 @@ export const plainValue=(value,text)=>value===null||value===undefined?(text||'Be
    dua kali lebih besar daripada tetangganya padahal angkanya sepadan. */
 export const valueParts=(value,text,unit)=>value===null||value===undefined
   ?{number:text||'Belum tersedia',unit:''}
-  :{number:fmt.format(value),unit:displayedUnit(unit)}
+  :{number:fmt.format(value),unit:satuanRingkas(unit)}
 
-/* Nama indikator kerap sudah membawa satuannya di ekor — "(%)", "(Rp Juta)",
-   "(Ribu Orang)". Yang dipotong hanya kurung penutup yang isinya memang kata
-   satuan; akronim seperti "(IBEI)" atau "(IKM)" tidak mengandung kata itu
-   sehingga tetap utuh. */
+/* Nama indikator kerap membawa ekor satuan — "(%)", "(Rp Juta)" — atau ekor
+   periode — "(Semester 1;Semester 2)". Keduanya kini tampil di baris
+   keterangan kartu, jadi dibuang dari judul. Akronim seperti "(IBEI)" tidak
+   mengandung kata satuan/periode sehingga tetap utuh. Nama di data tidak
+   diubah; unggah ulang workbook tidak mengembalikan masalahnya. */
+const PERIOD_TAIL=/\s*\((?=[^()]*(?:semester|triwulan|bulanan))[^()]*\)\s*$/i
 const UNIT_TAIL=/\s*\((?=[^()]*(?:%|persen|rupiah|juta|miliar|milyar|triliun|ribu|orang|jiwa|tahun|poin|skor|indeks|peringkat|per\s))[^()]*\)\s*$/i
-export const stripUnit=name=>(name||'').trim().replace(UNIT_TAIL,'').trim()
+export const stripUnit=name=>(name||'').trim().replace(PERIOD_TAIL,'').replace(UNIT_TAIL,'').trim()
 
-/* Judul indikator memikul satuannya sendirian. Bila namanya sudah menyebut
-   satuan, rumusan aslinya dipertahankan — "(% PDRB)" menyimpan keterangan
-   yang tidak tertampung oleh "%" saja. Bila belum, satuan dari basis data
-   ditempelkan; satuan indeks sengaja tidak ditempelkan karena `displayedUnit`
-   menganggapnya bukan satuan yang perlu dibaca. */
+/* Judul detail memikul satuan lengkap, termasuk indeks. Bila namanya sudah
+   menyebut satuan, rumusan aslinya dipertahankan — "(% PDRB)" menyimpan
+   keterangan yang tidak tertampung oleh "%" saja. */
 export const indicatorTitle=(name,unit)=>{
   const bare=stripUnit(name)
-  if(bare!==(name||'').trim())return (name||'').trim()
-  const suffix=displayedUnit(unit)
-  return suffix?`${bare} (${suffix})`:bare
+  const asli=(name||'').trim().replace(PERIOD_TAIL,'').trim()
+  if(bare!==asli)return asli
+  if(!unit)return bare
+  const suffix=satuanRingkas(unit)==='%'?'%':unit.replace(/\s*\(([^()]*)\)/,' $1').trim()
+  return `${bare} (${suffix})`
 }
 
 
