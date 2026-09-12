@@ -1,0 +1,275 @@
+# Atribut indikator yang tidak tertulis di workbook master.
+#
+# Satu-satunya sumber satuan, periodisitas, dan bulan rilis untuk ekspor seed,
+# unggahan workbook admin, dan `cli perbarui-periode-satuan`. Isian di sini
+# hanya mengisi kolom yang masih kosong; koreksi admin lewat CRUD tidak ditimpa.
+#
+# periodisitas: TAHUNAN | SEMESTERAN | TRIWULANAN | BULANAN
+# bulan_rilis : opsional; nama bulan per periode (SEMESTERAN 2, TRIWULANAN 4,
+#               TAHUNAN 1). Tanpa bulan, label memakai urutan (Semester 1/2).
+
+ISV-001:
+  satuan: "Juta Rupiah"
+  periodisitas: TAHUNAN
+ISV-002:
+  satuan: "Indeks (0–100)"
+  periodisitas: TAHUNAN
+ISV-003:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+ISV-004:
+  satuan: "Persen (%)"
+  periodisitas: SEMESTERAN
+  bulan_rilis: [3, 9]
+ISV-005:
+  satuan: "Indeks (0–1)"
+  periodisitas: SEMESTERAN
+  bulan_rilis: [3, 9]
+ISV-006:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+ISV-007:
+  satuan: "Indeks (skala 1–5)"
+  periodisitas: TAHUNAN
+ISV-008:
+  satuan: "Indeks (0–1)"
+  periodisitas: TAHUNAN
+ISV-009:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+ISV-010:
+  satuan: "Indeks / Poin (0–100)"
+  periodisitas: TAHUNAN
+IUP-001:
+  satuan: "Tahun"
+  periodisitas: TAHUNAN
+IUP-002:
+  satuan: "Per 100.000 kelahiran hidup"
+  periodisitas: TAHUNAN
+IUP-003:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-004:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-005:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-006:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-007:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-008:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-009:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-010:
+  satuan: "Tahun"
+  periodisitas: TAHUNAN
+IUP-011:
+  satuan: "Tahun"
+  periodisitas: TAHUNAN
+IUP-012:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-013:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+  bulan_rilis: [8]
+IUP-014:
+  satuan: "Persen (%)"
+  periodisitas: SEMESTERAN
+  bulan_rilis: [3, 9]
+IUP-015:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-016:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-017:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-018:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-019:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-020:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-021:
+  satuan: "Ribu Orang"
+  periodisitas: TAHUNAN
+IUP-022:
+  satuan: "Rupiah"
+  periodisitas: TAHUNAN
+IUP-023:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-024:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-025:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+  bulan_rilis: [8]
+IUP-026:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-027:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-028:
+  satuan: "Persen (%)"
+  periodisitas: SEMESTERAN
+  bulan_rilis: [2, 8]
+IUP-029:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-030:
+  satuan: "Persen (%)"
+  periodisitas: SEMESTERAN
+  bulan_rilis: [2, 8]
+IUP-031:
+  satuan: "Indeks (0–100)"
+  periodisitas: TAHUNAN
+IUP-032:
+  satuan: "Indeks (0–100)"
+  periodisitas: TAHUNAN
+IUP-033:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-034:
+  satuan: "Indeks (0–10)"
+  periodisitas: TAHUNAN
+IUP-035:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-036:
+  satuan: "Persen terhadap PDRB (%)"
+  periodisitas: TAHUNAN
+IUP-037:
+  satuan: "Persen terhadap PDRB (%)"
+  periodisitas: TAHUNAN
+IUP-038:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-039:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-040:
+  satuan: "Indeks / Nilai (0–100)"
+  periodisitas: TAHUNAN
+IUP-041:
+  satuan: "Indeks (0–5)"
+  periodisitas: TAHUNAN
+IUP-042:
+  satuan: "Indeks (0–5)"
+  periodisitas: TAHUNAN
+IUP-044:
+  satuan: "Indeks (0–100)"
+  periodisitas: TAHUNAN
+IUP-045:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-046:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-047:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-048:
+  satuan: "Indeks (0–100)"
+  periodisitas: TAHUNAN
+IUP-049:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-050:
+  satuan: "Persen (%) y-on-y"
+  periodisitas: BULANAN
+IUP-052:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-053:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-054:
+  satuan: "Rupiah"
+  periodisitas: TAHUNAN
+IUP-055:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-056:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-057:
+  satuan: "Kerja sama (dokumen)"
+  periodisitas: TAHUNAN
+IUP-059:
+  satuan: "Indeks (1–5)"
+  periodisitas: TAHUNAN
+IUP-060:
+  satuan: "Indeks (0–100)"
+  periodisitas: TAHUNAN
+IUP-061:
+  satuan: "Indeks (0–100)"
+  periodisitas: TAHUNAN
+IUP-062:
+  satuan: "Indeks (0–100)"
+  periodisitas: TAHUNAN
+IUP-063:
+  satuan: "Indeks (0–1)"
+  periodisitas: TAHUNAN
+IUP-064:
+  satuan: "Indeks (0–1)"
+  periodisitas: TAHUNAN
+IUP-065:
+  satuan: "Indeks / Poin (0–100)"
+  periodisitas: TAHUNAN
+IUP-066:
+  satuan: "Indeks / Poin (0–100)"
+  periodisitas: TAHUNAN
+IUP-068:
+  satuan: "Indeks / Poin (0–100)"
+  periodisitas: TAHUNAN
+IUP-069:
+  satuan: "Indeks / Poin (0–100)"
+  periodisitas: TAHUNAN
+IUP-070:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-071:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-072:
+  satuan: "Persen RT (%)"
+  periodisitas: TAHUNAN
+IUP-073:
+  satuan: "kWh/kapita/tahun"
+  periodisitas: TAHUNAN
+IUP-074:
+  satuan: "SBM per Rp Milyar"
+  periodisitas: TAHUNAN
+IUP-075:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-076:
+  satuan: "m³/detik"
+  periodisitas: TAHUNAN
+IUP-077:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-078:
+  satuan: "Indeks / Skor (0–300)"
+  periodisitas: TAHUNAN
+IUP-079:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
+IUP-080:
+  satuan: "Persen (%)"
+  periodisitas: TAHUNAN
