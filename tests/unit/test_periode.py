@@ -144,3 +144,26 @@ def test_label_baris_target_selalu_tahunan():
     tercatat" seperti realisasi periodik tanpa periode."""
     baris = NilaiIndikator(id_indikator="IUP-028", wilayah_kode="65", tahun=2025, jenis=JenisNilai.TARGET, periode=None)
     assert svc.label_baris(_tpt(), baris) == "2025"
+
+
+def test_atribut_periode_indikator_berkala():
+    """Satu bentuk dipakai baik oleh katalog maupun detail — lihat services/explorer.py & capaian.py."""
+    assert svc.atribut_periode(_tpt()) == {
+        "periodisitas": "SEMESTERAN",
+        "bulan_rilis": [2, 8],
+        "pilihan_periode": [
+            {"periode": 1, "label": "Februari"},
+            {"periode": 2, "label": "Agustus"},
+        ],
+    }
+
+
+def test_atribut_periode_indikator_tahunan():
+    tahunan = Indikator(
+        id_indikator="ISV-001", kategori="ISV", nama_indikator="Contoh", periodisitas=None, bulan_rilis=None
+    )
+    assert svc.atribut_periode(tahunan) == {
+        "periodisitas": None,
+        "bulan_rilis": None,
+        "pilihan_periode": [],
+    }

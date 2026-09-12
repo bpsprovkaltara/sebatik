@@ -12,6 +12,7 @@ dibentuk: dua penanda untuk satu hal hanya menambah kata tanpa menambah makna.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Any
 
 from ..models import JUMLAH_PERIODE, PERIODISITAS, Indikator, JenisNilai, NilaiIndikator, Periodisitas
 from . import Penolakan
@@ -69,6 +70,22 @@ def pilihan_periode(*, periodisitas: str | None, bulan_rilis: Sequence[int] | No
     jenis = periodisitas_dari(periodisitas)
     bulan = list(bulan_rilis or [])
     return [(urutan, nama_periode(jenis, bulan, urutan)) for urutan in range(1, JUMLAH_PERIODE[jenis] + 1)]
+
+
+def atribut_periode(indikator: Indikator) -> dict[str, Any]:
+    """Periodisitas, bulan rilis, dan pilihan periode satu indikator — satu bentuk untuk katalog dan detail.
+
+    Label pilihan dirakit di server supaya aturan satu-bentuk ("Maret", bukan
+    "Semester 1 (Maret)") tidak ditulis ulang di setiap pemanggil.
+    """
+    return {
+        "periodisitas": indikator.periodisitas,
+        "bulan_rilis": indikator.bulan_rilis,
+        "pilihan_periode": [
+            {"periode": urutan, "label": nama}
+            for urutan, nama in pilihan_periode(periodisitas=indikator.periodisitas, bulan_rilis=indikator.bulan_rilis)
+        ],
+    }
 
 
 def _sebutkan(nama: Sequence[str]) -> str:

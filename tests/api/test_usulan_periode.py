@@ -44,3 +44,24 @@ def test_katalog_membawa_pilihan_periode(client):
     ]
     assert katalog["ISV-001"]["pilihan_periode"] == []
     assert katalog["ISV-002"]["periodisitas"] == "SEMESTERAN"
+
+
+PILIHAN_ISV002 = [{"periode": 1, "label": "Maret"}, {"periode": 2, "label": "September"}]
+
+
+def test_detail_indikator_explorer_membawa_pilihan_periode(client):
+    berkala = client.get("/api/v1/indikator-explorer/ISV-002").json()
+    assert berkala["periodisitas"] == "SEMESTERAN"
+    assert berkala["pilihan_periode"] == PILIHAN_ISV002
+
+    tahunan = client.get("/api/v1/indikator-explorer/ISV-001").json()
+    assert tahunan["pilihan_periode"] == []
+
+
+def test_detail_capaian_explorer_membawa_pilihan_periode(client):
+    berkala = client.get("/api/v1/capaian-explorer/ISV-002").json()
+    assert berkala["periodisitas"] == "SEMESTERAN"
+    assert berkala["pilihan_periode"] == PILIHAN_ISV002
+
+    tahunan = client.get("/api/v1/capaian-explorer/ISV-001").json()
+    assert tahunan["pilihan_periode"] == []

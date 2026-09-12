@@ -367,6 +367,7 @@ def detail(session: Session, indikator: Indikator, wilayah: Wilayah, *, tahun: i
         "kode_indikator": indikator.kode_indikator,
         "nama_indikator": indikator.nama_indikator,
         "satuan": indikator.satuan,
+        **svc_periode.atribut_periode(indikator),
         "sumber_data": indikator.sumber_data,
         "frekuensi": indikator.frekuensi,
         "opd_pengampu": indikator.opd_pengampu,

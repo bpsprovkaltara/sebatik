@@ -34,16 +34,7 @@ def _ringkas(item: Indikator) -> dict[str, Any]:
         "kode_indikator": item.kode_indikator,
         "nama_indikator": item.nama_indikator,
         "satuan": item.satuan,
-        "periodisitas": item.periodisitas,
-        "bulan_rilis": item.bulan_rilis,
-        # Label pilihan dirakit di server supaya aturan satu-bentuk ("Maret",
-        # bukan "Semester 1 (Maret)") tidak ditulis ulang di frontend.
-        "pilihan_periode": [
-            {"periode": urutan, "label": nama}
-            for urutan, nama in svc_periode.pilihan_periode(
-                periodisitas=item.periodisitas, bulan_rilis=item.bulan_rilis
-            )
-        ],
+        **svc_periode.atribut_periode(item),
     }
 
 
@@ -145,6 +136,7 @@ def detail(session: Session, indikator: Indikator, *, tahun: int | None) -> dict
         "kode_indikator": indikator.kode_indikator,
         "nama_indikator": indikator.nama_indikator,
         "satuan": indikator.satuan,
+        **svc_periode.atribut_periode(indikator),
         "sumber_data": indikator.sumber_data,
         "frekuensi": indikator.frekuensi,
         "opd_pengampu": indikator.opd_pengampu,
