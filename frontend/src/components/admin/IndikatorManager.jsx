@@ -28,6 +28,36 @@ const FIELD_TERSEMBUNYI = [
   ['kl_pengampu', 'kl_pengampu'],
 ]
 
+const PERIODISITAS = [
+  ['TAHUNAN', 'Tahunan'],
+  ['SEMESTERAN', 'Semesteran'],
+  ['TRIWULANAN', 'Triwulanan'],
+  ['BULANAN', 'Bulanan'],
+]
+// Bulanan tidak memakai bulan rilis: urutannya sudah nama bulan.
+const JUMLAH_BULAN_RILIS = {TAHUNAN: 1, SEMESTERAN: 2, TRIWULANAN: 4}
+const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
+
+/* Bulan rilis opsional per periode. Kosong semua berarti label memakai urutan
+   ("Semester 1"); terisi berarti label memakai nama bulan saja ("Maret"). */
+function BulanRilis({periodisitas, awal}) {
+  const jumlah = JUMLAH_BULAN_RILIS[periodisitas] || 0
+  if (!jumlah) return null
+  const cocok = Array.isArray(awal) && awal.length === jumlah ? awal : []
+  return (
+    <Field label={jumlah === 1 ? 'Bulan rilis (opsional)' : 'Bulan rilis per periode (opsional)'} wide>
+      <div className="form-pair">
+        {Array.from({length: jumlah}, (_, i) => (
+          <select key={`${periodisitas}-${i}`} name="bulan_rilis_bagian" defaultValue={cocok[i] || ''} aria-label={`Bulan rilis periode ${i + 1}`}>
+            <option value="">—</option>
+            {NAMA_BULAN.map((nama, b) => <option key={nama} value={b + 1}>{nama}</option>)}
+          </select>
+        ))}
+      </div>
+    </Field>
+  )
+}
+
 function NilaiLamaTersembunyi({editing}) {
   if (!editing) return null
   return (
@@ -66,11 +96,21 @@ export function pesanGalat(error, cadangan) {
 function FormIndikator({editing, options, onCancel, onSaved, onError}) {
   const [saving, setSaving] = useState(false)
   const isEdit = Boolean(editing)
+  const [periodisitas, setPeriodisitas] = useState(editing?.periodisitas || '')
 
   const submit = async event => {
     event.preventDefault()
-    setSaving(true)
     const form = new FormData(event.currentTarget)
+    // Bulan rilis dikirim sebagai satu teks "3,9"; sebagian terisi tidak sah.
+    const bagian = form.getAll('bulan_rilis_bagian').filter(Boolean)
+    form.delete('bulan_rilis_bagian')
+    const jumlah = JUMLAH_BULAN_RILIS[form.get('periodisitas')] || 0
+    if (bagian.length && bagian.length !== jumlah) {
+      onError('Isi semua bulan rilis atau kosongkan semuanya')
+      return
+    }
+    form.set('bulan_rilis', bagian.join(','))
+    setSaving(true)
     try {
       if (isEdit) await perbaruiIndikatorAdmin(editing.id_indikator, form)
       else await buatIndikatorAdmin(form)
@@ -163,6 +203,13 @@ function FormIndikator({editing, options, onCancel, onSaved, onError}) {
         <Field label="Satuan">
           <input name="satuan" placeholder="Contoh: Persen (%)" defaultValue={editing?.satuan || ''} />
         </Field>
+        <Field label="Periodisitas rilis">
+          <select name="periodisitas" value={periodisitas} onChange={event => setPeriodisitas(event.target.value)}>
+            <option value="">Belum ditetapkan (tahunan)</option>
+            {PERIODISITAS.map(([nilai, label]) => <option key={nilai} value={nilai}>{label}</option>)}
+          </select>
+        </Field>
+        <BulanRilis periodisitas={periodisitas} awal={editing?.bulan_rilis} />
         <label className="indicator-toggle indicator-field-wide">
           <input type="checkbox" name="is_proxy" defaultChecked={editing?.is_proxy || false} />
           <span className="indicator-toggle-box" aria-hidden="true" />

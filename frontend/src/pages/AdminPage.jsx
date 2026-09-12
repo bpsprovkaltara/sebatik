@@ -10,12 +10,13 @@ import {OperatorFlow} from '../components/admin/OperatorFlow'
 import {PasswordResetModal} from '../components/admin/PasswordResetModal'
 import {IndikatorManager} from '../components/admin/IndikatorManager'
 import {ImportMassal} from '../components/admin/ImportMassal'
+import {PilihanPeriode} from '../components/admin/PilihanPeriode'
 import {SubmissionTable} from '../components/admin/SubmissionTable'
 import {UnggahExcelPanel} from '../components/admin/UnggahExcelPanel'
 import {LoginShell} from '../components/layout/LoginShell'
 import {Shell} from '../components/layout/Shell'
 import {usePageTitle} from '../hooks/usePageTitle'
-import {dateText} from '../lib/format'
+import {dateText, keteranganSatuan} from '../lib/format'
 
 export default function AdminPage(){
   const location=useLocation()
@@ -178,6 +179,8 @@ export default function AdminPage(){
     </div>
   </LoginShell>
 
+
+  const indikatorTerpilih=catalog.find(x=>x.id_indikator===draft.id_indikator)
 
   const submitValue=async event=>{
     event.preventDefault()
@@ -378,7 +381,7 @@ export default function AdminPage(){
           <SmartSelect
             name="id_indikator"
             value={draft.id_indikator}
-            onChange={value=>setDraft({...draft,id_indikator:value})}
+            onChange={value=>setDraft({...draft,id_indikator:value,periode:''})}
             options={catalog.map(x=>({value:x.id_indikator,label:x.nama_indikator,code:x.kode_indikator}))}
             ariaLabel="Indikator yang dikirim"
             placeholder="Pilih indikator"
@@ -386,23 +389,24 @@ export default function AdminPage(){
           />
           {/* Target kab/kota memang diisi operator (spec 2026-09-02); wilayahnya
               tetap terkunci ke wilayah akun di sisi server. */}
-          <select name="jenis" value={draft.jenis} onChange={e=>setDraft({...draft,jenis:e.target.value})} aria-label="Jenis nilai">
+          <select name="jenis" value={draft.jenis} onChange={e=>setDraft({...draft,jenis:e.target.value,periode:''})} aria-label="Jenis nilai">
             <option value="realisasi">Realisasi</option>
             <option value="target">Target</option>
           </select>
           <div className="form-pair">
             <input name="tahun" type="number" min="2000" max="2045" value={draft.tahun} onChange={e=>setDraft({...draft,tahun:e.target.value})} required/>
-            <select name="periode" value={draft.periode} onChange={e=>setDraft({...draft,periode:e.target.value})}>
-              <option value="">Tahunan / tidak berkala</option>
-              <option value="1">Semester 1</option>
-              <option value="2">Semester 2</option>
-            </select>
+            <PilihanPeriode
+              pilihan={draft.jenis==='target'?[]:(indikatorTerpilih?.pilihan_periode||[])}
+              value={draft.periode}
+              onChange={periode=>setDraft({...draft,periode})}
+            />
           </div>
           <div className="form-pair">
             <input name="nilai" type="number" step="any" value={draft.nilai} onChange={e=>setDraft({...draft,nilai:e.target.value})} placeholder={draft.jenis==="target"?"Nilai target":"Nilai realisasi"} required/>
             <input name="sumber" value={draft.sumber} onChange={e=>setDraft({...draft,sumber:e.target.value})} placeholder="Sumber/instansi pemberi data" required/>
           </div>
-          <small className="form-hint">Untuk indikator semesteran, kirim Semester 1 dan Semester 2 sebagai dua usulan. Dashboard otomatis memakai semester terakhir yang telah disetujui.</small>
+          {indikatorTerpilih&&<small className="form-hint">{keteranganSatuan(indikatorTerpilih.satuan)}</small>}
+          <small className="form-hint">Untuk indikator berkala, kirim tiap rilis sebagai satu usulan. Dasbor otomatis memakai rilis terakhir yang telah disetujui.</small>
           <textarea name="catatan" value={draft.catatan} onChange={e=>setDraft({...draft,catatan:e.target.value})} placeholder="Catatan atau alasan koreksi"/>
           <label className="file-field">
             <span>Bukti dukung wajib</span>
@@ -439,7 +443,7 @@ export default function AdminPage(){
           onEvidence={loadEvidence}
           onCorrect={row=>{
             setDraft({
-              id_indikator:row.id_indikator,jenis:row.jenis||'realisasi',tahun:row.tahun,periode:row.periode||'',nilai:row.nilai,sumber:row.sumber,
+              id_indikator:row.id_indikator,jenis:row.jenis||'realisasi',tahun:row.tahun,periode:row.periode?String(row.periode):'',nilai:row.nilai,sumber:row.sumber,
               catatan:`Koreksi usulan #${row.id}: ${row.alasan_verifikasi||''}`
             })
             scrollTo({top:300,behavior:'smooth'})

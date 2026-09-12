@@ -121,6 +121,50 @@ describe('IndikatorManager', () => {
     // kategori/nomor jadi input hidden saat edit supaya tetap ikut terkirim.
     expect(form.querySelector('[name="kategori"]').type).toBe('hidden')
   })
+
+  it('mengirim bulan rilis sebagai "3,9" saat periodisitas semesteran disimpan', async () => {
+    vi.spyOn(endpoints, 'daftarIndikatorAdmin').mockResolvedValue({data: [baris], total: 1, page: 1, page_size: 25})
+    vi.spyOn(endpoints, 'detailIndikatorAdmin').mockResolvedValue({
+      ...baris,
+      kelompok: 'Transformasi Sosial',
+      kelompok_makro: 'Non-Makro',
+      periodisitas: 'SEMESTERAN',
+      bulan_rilis: [3, 9],
+      metadata: {},
+    })
+    const perbarui = vi.spyOn(endpoints, 'perbaruiIndikatorAdmin').mockResolvedValue({status: 'DIPERBARUI'})
+    render(<IndikatorManager />)
+    await act(async () => {})
+    await act(async () => wadah.querySelector('[data-uji="edit-ISV-999"]').click())
+
+    const form = wadah.querySelector('[data-uji="form-indikator"]')
+    expect(form.querySelector('[name="periodisitas"]').value).toBe('SEMESTERAN')
+    expect([...form.querySelectorAll('[name="bulan_rilis_bagian"]')].map(x => x.value)).toEqual(['3', '9'])
+
+    await act(async () => form.requestSubmit())
+
+    const kiriman = perbarui.mock.calls[0][1]
+    expect(kiriman.get('bulan_rilis')).toBe('3,9')
+    expect(kiriman.getAll('bulan_rilis_bagian')).toEqual([])
+  })
+
+  it('menolak bulan rilis yang terisi sebagian sebelum mengirim', async () => {
+    vi.spyOn(endpoints, 'daftarIndikatorAdmin').mockResolvedValue({data: [baris], total: 1, page: 1, page_size: 25})
+    vi.spyOn(endpoints, 'detailIndikatorAdmin').mockResolvedValue({
+      ...baris, kelompok: 'Transformasi Sosial', kelompok_makro: 'Non-Makro', periodisitas: 'SEMESTERAN', bulan_rilis: null, metadata: {},
+    })
+    const perbarui = vi.spyOn(endpoints, 'perbaruiIndikatorAdmin').mockResolvedValue({status: 'DIPERBARUI'})
+    render(<IndikatorManager />)
+    await act(async () => {})
+    await act(async () => wadah.querySelector('[data-uji="edit-ISV-999"]').click())
+
+    const form = wadah.querySelector('[data-uji="form-indikator"]')
+    form.querySelectorAll('[name="bulan_rilis_bagian"]')[0].value = '3'
+    await act(async () => form.requestSubmit())
+
+    expect(perbarui).not.toHaveBeenCalled()
+    expect(wadah.textContent).toContain('Isi semua bulan rilis atau kosongkan semuanya')
+  })
 })
 
 describe('pesanGalat', () => {
