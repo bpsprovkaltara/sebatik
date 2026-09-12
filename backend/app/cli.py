@@ -15,13 +15,17 @@ import json
 import secrets
 import string
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from sqlalchemy.orm import Session
 
+from src.etl.transform.periode import pecah_nilai_berkala
+
 from .database import SessionLocal
-from .models import KODE_PROVINSI, Indikator, Peran, Wilayah
+from .models import JUMLAH_PERIODE, KODE_PROVINSI, Indikator, Peran, Periodisitas, Wilayah
 from .repositories import indikator as repo_indikator
+from .repositories import nilai as repo_nilai
 from .repositories import pengguna as repo_pengguna
 from .repositories import wilayah as repo_wilayah
 from .security import hash_password
@@ -218,6 +222,88 @@ def perintah_perbarui_klasifikasi() -> int:
         return 0
 
 
+# Kolom atribut periode yang boleh diisi dari fixture seed bila masih kosong.
+KOLOM_ATRIBUT_PERIODE = ("satuan", "periodisitas", "bulan_rilis")
+
+
+@dataclass
+class HasilPerbaruiPeriode:
+    atribut_diisi: int = 0
+    nilai_dipecah: int = 0
+    tidak_cocok: list[str] = field(default_factory=list)
+
+
+def perbarui_periode_satuan(session: Session, berkas: Path = BERKAS_SEED_INDIKATOR) -> HasilPerbaruiPeriode:
+    """Isi satuan/periodisitas yang masih kosong, lalu pecah sel teks multi-rilis.
+
+    Idempoten. Isian admin tidak ditimpa, dan baris hasil verifikasi operator
+    (`usulan_id` terisi) tidak pernah disentuh — pagar yang sama dengan unggahan
+    massal. Tanpa commit, pemanggil yang memutuskan.
+    """
+    muatan = json.loads(berkas.read_text(encoding="utf-8"))
+    hasil = HasilPerbaruiPeriode()
+    for baris in muatan.get("indikator", []):
+        indikator = session.get(Indikator, baris["id_indikator"])
+        if indikator is None:
+            continue
+        for kolom in KOLOM_ATRIBUT_PERIODE:
+            baru = baris.get(kolom)
+            if baru is not None and getattr(indikator, kolom) is None:
+                setattr(indikator, kolom, baru)
+                hasil.atribut_diisi += 1
+    session.flush()
+
+    for indikator in repo_nilai.semua_indikator_ringkas(session):
+        jumlah = JUMLAH_PERIODE[Periodisitas(indikator.periodisitas)] if indikator.periodisitas else 0
+        if jumlah < 2:
+            continue
+        for lama in repo_nilai.teks_tahunan_master(session, indikator.id_indikator):
+            angka = pecah_nilai_berkala(lama.nilai_teks, jumlah)
+            if angka is None:
+                hasil.tidak_cocok.append(f"{lama.id_indikator} {lama.wilayah_kode} {lama.tahun}: '{lama.nilai_teks}'")
+                continue
+            for urutan, nilai in enumerate(angka, start=1):
+                ada = repo_nilai.ambil_baris(
+                    session,
+                    id_indikator=lama.id_indikator,
+                    wilayah_kode=lama.wilayah_kode,
+                    tahun=lama.tahun,
+                    jenis=lama.jenis,
+                    periode=urutan,
+                )
+                if ada is not None and ada.usulan_id is not None:
+                    continue
+                repo_nilai.upsert(
+                    session,
+                    id_indikator=lama.id_indikator,
+                    wilayah_kode=lama.wilayah_kode,
+                    tahun=lama.tahun,
+                    jenis=lama.jenis,
+                    periode=urutan,
+                    nilai=nilai,
+                    sumber=lama.sumber,
+                    status_verifikasi=lama.status_verifikasi,
+                    diverifikasi_pada=lama.diverifikasi_pada,
+                )
+            repo_nilai.hapus(session, lama)
+            hasil.nilai_dipecah += 1
+    session.flush()
+    return hasil
+
+
+def perintah_perbarui_periode_satuan() -> int:
+    with SessionLocal() as session:
+        hasil = perbarui_periode_satuan(session)
+        session.commit()
+        print(f"Atribut diisi       : {hasil.atribut_diisi}")
+        print(f"Nilai teks dipecah  : {hasil.nilai_dipecah}")
+        if hasil.tidak_cocok:
+            print("Tidak dipecah (jumlah angka tidak cocok dengan periode):")
+            for baris in hasil.tidak_cocok:
+                print(f"  {baris}")
+        return 0
+
+
 def perintah_periksa() -> int:
     """Ringkasan cepat kesiapan basis data."""
     with SessionLocal() as session:
@@ -255,6 +341,10 @@ def main(argv: list[str] | None = None) -> int:
         "perbarui-klasifikasi",
         help="isi ulang klasifikasi kerangka (sasaran_visi, misi_agenda, arah_ie, indikator_induk) yang masih kosong",
     )
+    sub.add_parser(
+        "perbarui-periode-satuan",
+        help="isi satuan/periodisitas yang kosong dan pecah nilai teks multi-rilis per periode",
+    )
 
     argumen = parser.parse_args(argv)
     if argumen.perintah == "seed":
@@ -265,6 +355,8 @@ def main(argv: list[str] | None = None) -> int:
         return perintah_perbarui_makro()
     if argumen.perintah == "perbarui-klasifikasi":
         return perintah_perbarui_klasifikasi()
+    if argumen.perintah == "perbarui-periode-satuan":
+        return perintah_perbarui_periode_satuan()
     return perintah_periksa()
 
 
