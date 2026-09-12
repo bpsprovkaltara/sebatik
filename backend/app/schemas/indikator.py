@@ -146,6 +146,9 @@ class IndikatorFormDasar(BaseModel):
     indikator_induk: str | None = None
     kelompok_makro: str | None = None
     satuan: str | None = None
+    periodisitas: str | None = None
+    # Dikirim form sebagai "3,9"; diurai services.periode.baca_bulan_rilis.
+    bulan_rilis: str | None = None
     penghasil: str | None = None
     kl_pengampu: str | None = None
     opd_pengampu: str | None = None
@@ -199,6 +202,8 @@ class IndikatorAdminRingkas(BaseModel):
     indikator_induk: str | None = None
     kelompok_makro: str | None = None
     satuan: str | None = None
+    periodisitas: str | None = None
+    bulan_rilis: list[int] | None = None
     penghasil: str | None = None
     kl_pengampu: str | None = None
     opd_pengampu: str | None = None

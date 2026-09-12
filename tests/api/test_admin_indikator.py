@@ -131,6 +131,71 @@ def test_perbarui_kategori_tidak_konsisten_ditolak_422(client, auth):
     assert response.status_code == 422
 
 
+def test_perbarui_periodisitas_dan_bulan_rilis(client, auth):
+    response = client.put(
+        "/api/v1/admin/indikator/ISV-999",
+        data={
+            "kategori": "ISV",
+            "nomor": 999,
+            "nama_indikator": "Indikator Uji CRUD (Direvisi)",
+            "periodisitas": "SEMESTERAN",
+            "bulan_rilis": "3,9",
+        },
+        headers=auth,
+    )
+    assert response.status_code == 200, response.text
+    body = client.get("/api/v1/admin/indikator/ISV-999", headers=auth).json()
+    assert (body["periodisitas"], body["bulan_rilis"]) == ("SEMESTERAN", [3, 9])
+
+
+def test_bulan_rilis_kosong_berarti_label_urutan(client, auth):
+    response = client.put(
+        "/api/v1/admin/indikator/ISV-999",
+        data={"kategori": "ISV", "nomor": 999, "nama_indikator": "X", "periodisitas": "SEMESTERAN", "bulan_rilis": ""},
+        headers=auth,
+    )
+    assert response.status_code == 200, response.text
+    assert client.get("/api/v1/admin/indikator/ISV-999", headers=auth).json()["bulan_rilis"] is None
+
+
+def test_bulan_rilis_hanya_pemisah_berarti_kosong(client, auth):
+    """ " , " diurai baca_bulan_rilis menjadi [] (bukan None) — harus tetap tersimpan NULL,
+    bukan daftar kosong, supaya "belum ditentukan" hanya punya satu bentuk di database.
+    """
+    response = client.put(
+        "/api/v1/admin/indikator/ISV-999",
+        data={
+            "kategori": "ISV",
+            "nomor": 999,
+            "nama_indikator": "X",
+            "periodisitas": "SEMESTERAN",
+            "bulan_rilis": " , ",
+        },
+        headers=auth,
+    )
+    assert response.status_code == 200, response.text
+    assert client.get("/api/v1/admin/indikator/ISV-999", headers=auth).json()["bulan_rilis"] is None
+
+
+def test_bulan_rilis_tidak_cocok_ditolak_422(client, auth):
+    response = client.put(
+        "/api/v1/admin/indikator/ISV-999",
+        data={"kategori": "ISV", "nomor": 999, "nama_indikator": "X", "periodisitas": "SEMESTERAN", "bulan_rilis": "3"},
+        headers=auth,
+    )
+    assert response.status_code == 422
+    assert "2 bulan rilis" in response.json()["detail"]
+
+
+def test_periodisitas_asing_ditolak_422(client, auth):
+    response = client.put(
+        "/api/v1/admin/indikator/ISV-999",
+        data={"kategori": "ISV", "nomor": 999, "nama_indikator": "X", "periodisitas": "HARIAN"},
+        headers=auth,
+    )
+    assert response.status_code == 422
+
+
 def test_hapus_ikut_membuang_histori_nilainya(client, auth):
     """Indikator berisi nilai TETAP boleh dihapus; konfirmasi yang jadi penjaganya.
 

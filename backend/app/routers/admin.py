@@ -195,6 +195,9 @@ def buat_indikator_admin(
     )
     if penolakan:
         raise HTTPException(penolakan.kode, penolakan.pesan)
+    penolakan = svc_indikator.periksa_periode_form(form)
+    if penolakan:
+        raise HTTPException(penolakan.kode, penolakan.pesan)
     try:
         indikator = svc_indikator.buat_indikator(session, form, pengguna_id=id_terautentikasi(admin))
     except IntegrityError as exc:
@@ -219,6 +222,9 @@ def perbarui_indikator_admin(
     penolakan = svc_indikator.periksa_pilihan_klasifikasi(
         session, kelompok=form.kelompok, kelompok_makro=form.kelompok_makro
     )
+    if penolakan:
+        raise HTTPException(penolakan.kode, penolakan.pesan)
+    penolakan = svc_indikator.periksa_periode_form(form)
     if penolakan:
         raise HTTPException(penolakan.kode, penolakan.pesan)
     metadata = repo_indikator.ambil_metadata(session, id_indikator)

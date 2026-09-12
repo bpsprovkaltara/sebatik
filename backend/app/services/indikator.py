@@ -18,6 +18,7 @@ from ..repositories import tata_kelola as repo_tata_kelola
 from ..schemas.indikator import IndikatorFormBuat, IndikatorFormDasar
 from . import Penolakan
 from . import capaian as svc_capaian
+from . import periode as svc_periode
 
 # Kolom yang boleh keluar lewat daftar publik. Nama PIC perorangan dan status
 # ketersediaan sengaja tidak termasuk.
@@ -221,6 +222,8 @@ FIELD_INDIKATOR_EDITABLE = (
     "indikator_induk",
     "kelompok_makro",
     "satuan",
+    "periodisitas",
+    "bulan_rilis",
     "penghasil",
     "kl_pengampu",
     "opd_pengampu",
@@ -271,6 +274,12 @@ def _pisahkan_field(form: IndikatorFormDasar) -> tuple[dict[str, Any], dict[str,
     muatan = form.model_dump()
     indikator_fields = {f: _kosong_jadi_none(muatan[f]) for f in FIELD_INDIKATOR_EDITABLE}
     metadata_fields = {f: _kosong_jadi_none(muatan[f]) for f in FIELD_METADATA_EDITABLE}
+    # Form membawa bulan rilis sebagai teks "3,9"; kolomnya JSON berisi daftar.
+    # Validasinya sudah dijalankan router lewat periksa_periode_form. Daftar
+    # kosong (mis. hasil urai " , ") disamakan dengan "tidak diisi" — supaya
+    # "belum ditentukan" hanya punya satu bentuk di database, bukan dua.
+    bulan = svc_periode.baca_bulan_rilis(indikator_fields["bulan_rilis"])
+    indikator_fields["bulan_rilis"] = bulan if isinstance(bulan, list) and bulan else None
     return indikator_fields, metadata_fields
 
 
@@ -319,6 +328,14 @@ def periksa_konfirmasi_penghapusan(konfirmasi: bool) -> Penolakan | None:
     if not konfirmasi:
         return Penolakan(400, "Penghapusan indikator harus dikonfirmasi")
     return None
+
+
+def periksa_periode_form(form: IndikatorFormDasar) -> Penolakan | None:
+    """Periodisitas dan bulan rilis dari form admin, dengan aturan yang sama seperti seed."""
+    bulan = svc_periode.baca_bulan_rilis(form.bulan_rilis)
+    if isinstance(bulan, Penolakan):
+        return bulan
+    return svc_periode.periksa_atribut_periode(periodisitas=_kosong_jadi_none(form.periodisitas), bulan_rilis=bulan)
 
 
 def buat_indikator(session: Session, form: IndikatorFormBuat, *, pengguna_id: int | None) -> Indikator:
@@ -403,6 +420,8 @@ def _ringkas_admin(indikator: Indikator, punya_nilai: bool) -> dict[str, Any]:
         "indikator_induk": indikator.indikator_induk,
         "kelompok_makro": indikator.kelompok_makro,
         "satuan": indikator.satuan,
+        "periodisitas": indikator.periodisitas,
+        "bulan_rilis": indikator.bulan_rilis,
         "penghasil": indikator.penghasil,
         "kl_pengampu": indikator.kl_pengampu,
         "opd_pengampu": indikator.opd_pengampu,
