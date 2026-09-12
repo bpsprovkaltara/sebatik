@@ -98,6 +98,17 @@ def periksa_periode(
     return None
 
 
+def periksa_periode_indikator(indikator: Indikator, *, jenis: str, periode: int | None) -> Penolakan | None:
+    """Wrapper `periksa_periode` yang membaca periodisitas/bulan rilis dari indikator."""
+    return periksa_periode(
+        nama_indikator=indikator.nama_indikator,
+        periodisitas=indikator.periodisitas,
+        bulan_rilis=indikator.bulan_rilis,
+        jenis=jenis,
+        periode=periode,
+    )
+
+
 def periksa_atribut_periode(*, periodisitas: str | None, bulan_rilis: Sequence[int] | None) -> Penolakan | None:
     """Bulan rilis opsional, tetapi bila diisi jumlahnya harus pas dengan periodisitas."""
     if periodisitas and periodisitas not in PERIODISITAS:

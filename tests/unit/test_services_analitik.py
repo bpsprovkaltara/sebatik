@@ -202,5 +202,6 @@ def test_penolakan_wajib_beralasan():
 
 
 def test_periode_sah():
-    assert svc_verifikasi.periode_sah(4) is True
     assert svc_verifikasi.periode_sah(None) is True
+    assert svc_verifikasi.periode_sah(12) is True
+    assert svc_verifikasi.periode_sah(13) is False

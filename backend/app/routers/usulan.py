@@ -18,6 +18,7 @@ from ..schemas.umum import StatusResponse
 from ..schemas.usulan import DaftarBuktiResponse, DaftarUsulanResponse, UsulanDibuatResponse
 from ..services import Penolakan
 from ..services import bukti as svc_bukti
+from ..services import periode as svc_periode
 from ..services import verifikasi as svc_verifikasi
 
 router = APIRouter(prefix="/api/v1", tags=["usulan"])
@@ -49,7 +50,8 @@ async def kirim_usulan(
     )
     if penolakan:
         raise HTTPException(penolakan.kode, penolakan.pesan)
-    if not repo_indikator.ada(session, id_indikator):
+    indikator = repo_indikator.ambil(session, id_indikator)
+    if indikator is None:
         raise HTTPException(404, "Indikator tidak ditemukan")
 
     lingkup = svc_verifikasi.lingkup_wilayah(
@@ -62,6 +64,10 @@ async def kirim_usulan(
     periode_siap = svc_verifikasi.baca_periode(periode)
     if isinstance(periode_siap, Penolakan):
         raise HTTPException(periode_siap.kode, periode_siap.pesan)
+
+    penolakan = svc_periode.periksa_periode_indikator(indikator, jenis=jenis, periode=periode_siap)
+    if penolakan:
+        raise HTTPException(penolakan.kode, penolakan.pesan)
 
     lampiran = [
         svc_bukti.Lampiran(nama_file=berkas.filename, isi=await berkas.read(), mime_type=berkas.content_type)

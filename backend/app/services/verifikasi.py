@@ -134,7 +134,9 @@ def putuskan(
     session.commit()
 
 
-PERIODE_SAH = (None, 1, 2, 3, 4)
+# Urutan periode di dalam periodisitas indikator; kecocokannya dengan indikator
+# tertentu diperiksa services.periode.periksa_periode_indikator.
+PERIODE_SAH = (None, *range(1, 13))
 
 
 def periode_sah(periode: int | None) -> bool:
@@ -157,9 +159,9 @@ def baca_periode(mentah: str | int | None) -> int | Penolakan | None:
         try:
             nilai = int(str(mentah).strip())
         except (TypeError, ValueError):
-            return Penolakan(422, "Periode semester harus 1, 2, 3, atau 4")
+            return Penolakan(422, "Periode harus berupa urutan 1–12")
     if not periode_sah(nilai):
-        return Penolakan(422, "Periode semester harus 1, 2, 3, atau 4")
+        return Penolakan(422, "Periode harus berupa urutan 1–12")
     return nilai
 
 

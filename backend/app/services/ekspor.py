@@ -13,6 +13,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 
 from ..models import Indikator
+from . import periode as svc_periode
 
 # Label kolom ekspor. Urutan kunci menentukan urutan kolom.
 HEADER_EKSPOR: dict[str, str] = {
@@ -194,6 +195,7 @@ def paket_lengkap(session: Session) -> bytes:
             "tahun": baris.tahun,
             "jenis": baris.jenis,
             "periode": baris.periode,
+            "label_periode": svc_periode.label_baris(item, baris),
             "nilai": baris.nilai,
             "nilai_teks": baris.nilai_teks,
             "sumber": baris.sumber,

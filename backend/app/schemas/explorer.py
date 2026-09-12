@@ -7,6 +7,11 @@ from pydantic import BaseModel
 from .umum import WilayahSingkat
 
 
+class PilihanPeriode(BaseModel):
+    periode: int
+    label: str
+
+
 class IndikatorRingkas(BaseModel):
     id_indikator: str
     kategori: str | None = None
@@ -15,6 +20,9 @@ class IndikatorRingkas(BaseModel):
     kode_indikator: str | None = None
     nama_indikator: str | None = None
     satuan: str | None = None
+    periodisitas: str | None = None
+    bulan_rilis: list[int] | None = None
+    pilihan_periode: list[PilihanPeriode] = []
 
 
 class KelompokIndikator(BaseModel):

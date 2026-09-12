@@ -34,6 +34,16 @@ def _ringkas(item: Indikator) -> dict[str, Any]:
         "kode_indikator": item.kode_indikator,
         "nama_indikator": item.nama_indikator,
         "satuan": item.satuan,
+        "periodisitas": item.periodisitas,
+        "bulan_rilis": item.bulan_rilis,
+        # Label pilihan dirakit di server supaya aturan satu-bentuk ("Maret",
+        # bukan "Semester 1 (Maret)") tidak ditulis ulang di frontend.
+        "pilihan_periode": [
+            {"periode": urutan, "label": nama}
+            for urutan, nama in svc_periode.pilihan_periode(
+                periodisitas=item.periodisitas, bulan_rilis=item.bulan_rilis
+            )
+        ],
     }
 
 
