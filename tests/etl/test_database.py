@@ -253,6 +253,92 @@ def test_muat_dataset_tidak_menimpa_atribut_isian_admin(session):
     assert session.get(Indikator, "ISV-004").periodisitas == "SEMESTERAN"
 
 
+def test_muat_dataset_tidak_mengisi_ulang_bulan_rilis_yang_dikosongkan_admin(session):
+    """Admin mengosongkan bulan_rilis (periodisitas sudah ada) -> unggahan ulang tidak mengisi ulang."""
+    session.add(
+        Indikator(
+            id_indikator="ISV-004",
+            kategori="ISV",
+            nomor=4,
+            nama_indikator="Lama",
+            periodisitas="SEMESTERAN",
+            bulan_rilis=None,
+        )
+    )
+    session.flush()
+    muat_dataset(session, transformasi_sumber_database(sumber_database()))
+    session.flush()
+    assert session.get(Indikator, "ISV-004").bulan_rilis is None
+
+
+def test_muat_dataset_mengisi_bulan_rilis_saat_periodisitas_masih_kosong(session):
+    """Indikator baru atau periodisitas masih NULL tetap menerima bulan_rilis dari YAML."""
+    session.add(Indikator(id_indikator="ISV-004", kategori="ISV", nomor=4, nama_indikator="Lama"))
+    session.flush()
+    muat_dataset(session, transformasi_sumber_database(sumber_database()))
+    session.flush()
+    indikator = session.get(Indikator, "ISV-004")
+    assert indikator.periodisitas == "SEMESTERAN"
+    assert indikator.bulan_rilis == [3, 9]
+
+
+def test_muat_dataset_melindungi_provenansi_baris_tahunan_yang_nilainya_sama(session):
+    """Baris tahunan hasil verifikasi tidak boleh kehilangan usulan_id/sumber walau nilainya tidak berubah.
+
+    `unggahan._konflik` hanya melaporkan baris yang nilainya berubah, jadi baris
+    yang nilainya sama tidak masuk `lewati_nilai` — pagar di `muat_dataset`
+    sendiri wajib melindunginya, bukan hanya baris periodik.
+    """
+    from backend.app.models import Pengguna, Peran, StatusVerifikasi, UsulanNilai
+    from backend.app.repositories import nilai as repo_nilai
+
+    dataset = transformasi_sumber_database(sumber_database())
+    muat_dataset(session, dataset)
+    session.flush()
+
+    operator = Pengguna(
+        username="op.uji2", nama="Operator Uji 2", password_hash="x", peran=Peran.OPERATOR, wilayah_kode="65"
+    )
+    session.add(operator)
+    session.flush()
+    usulan = UsulanNilai(
+        id_indikator="ISV-001",
+        wilayah_kode="65",
+        tahun=2025,
+        jenis="realisasi",
+        periode=None,
+        nilai=10.5,
+        sumber="BRS",
+        pengusul_id=operator.id,
+        status=StatusVerifikasi.DISETUJUI,
+    )
+    session.add(usulan)
+    session.flush()
+    repo_nilai.upsert(
+        session,
+        id_indikator="ISV-001",
+        wilayah_kode="65",
+        tahun=2025,
+        jenis="realisasi",
+        nilai=10.5,
+        sumber="BRS",
+        usulan_id=usulan.id,
+    )
+    session.flush()
+
+    # Unggahan ulang membawa nilai yang SAMA (10.5): `unggahan._konflik` tidak
+    # akan menandainya sebagai konflik, jadi kunci ini tidak ada di
+    # `lewati_nilai` — pagar di dalam `muat_dataset` sendiri yang diuji di sini.
+    hasil = muat_dataset(session, dataset)
+    session.flush()
+
+    baris = session.query(NilaiIndikator).filter_by(id_indikator="ISV-001", wilayah_kode="65", tahun=2025).one()
+    assert baris.usulan_id == usulan.id
+    assert baris.sumber == "BRS"
+    assert hasil["nilai_dilewati"] == 1
+    assert hasil["nilai_indikator"] == 0
+
+
 def test_muat_dataset_mengganti_teks_tahunan_dengan_baris_periode(session):
     from backend.app.repositories import nilai as repo_nilai
 

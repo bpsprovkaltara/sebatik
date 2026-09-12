@@ -30,8 +30,10 @@ python -m backend.app.cli periksa
 # indikator_induk) yang masih kosong pada instalasi lama — dari fixture seed
 python -m backend.app.cli perbarui-klasifikasi
 
-# Isi satuan/periodisitas indikator yang masih kosong dan pecah nilai teks
-# multi-rilis ("3.9;3.85") menjadi baris per periode — dari fixture seed
+# Isi satuan/periodisitas/bulan_rilis indikator yang masih kosong dan pecah
+# nilai teks multi-rilis ("3.9;3.85") menjadi baris per periode — dari fixture
+# seed. Jalankan SESUDAH `alembic upgrade head`: perintah ini butuh kolom yang
+# ditambahkan migrasi 0005.
 python -m backend.app.cli perbarui-periode-satuan
 
 # Pindahkan data dari pemasangan SQLite lama

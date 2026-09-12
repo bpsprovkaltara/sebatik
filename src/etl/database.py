@@ -316,8 +316,16 @@ def muat_dataset(
                 nama_indikator=kolom["nama_indikator"],
             )
             session.add(baris_indikator)
+        # `bulan_rilis` hanya berarti bersama `periodisitas`: keduanya diisi
+        # sekali saat periodisitas pertama kali ditetapkan. Sesudah itu NULL
+        # berarti admin sengaja mengosongkannya, bukan "belum pernah diisi" —
+        # jadi dicatat SEBELUM loop di bawah mengubah apa pun.
+        periodisitas_lama = baris_indikator.periodisitas
         for nama, nilai in kolom.items():
-            if nama in KOLOM_ISI_BILA_KOSONG and (nilai is None or getattr(baris_indikator, nama) is not None):
+            if nama == "bulan_rilis":
+                if nilai is None or periodisitas_lama is not None or baris_indikator.bulan_rilis is not None:
+                    continue
+            elif nama in KOLOM_ISI_BILA_KOSONG and (nilai is None or getattr(baris_indikator, nama) is not None):
                 continue
             setattr(baris_indikator, nama, nilai)
         berubah["indikator"] += 1
@@ -341,19 +349,22 @@ def muat_dataset(
         if lewati_nilai is not None and kunci in lewati_nilai:
             berubah["nilai_dilewati"] += 1
             continue
+        # Pagar berlaku untuk baris tahunan maupun periodik: `unggahan._konflik`
+        # hanya melaporkan baris yang nilainya berubah, jadi baris terverifikasi
+        # dengan nilai sama tidak pernah masuk `lewati_nilai` — pagar di sini
+        # adalah satu-satunya yang melindungi provenansinya (usulan_id, sumber).
+        ada = repo_nilai.ambil_baris(
+            session,
+            id_indikator=kolom["id_indikator"],
+            wilayah_kode=kolom["wilayah_kode"],
+            tahun=kolom["tahun"],
+            jenis=kolom["jenis"],
+            periode=kolom.get("periode"),
+        )
+        if ada is not None and ada.usulan_id is not None:
+            berubah["nilai_dilewati"] += 1
+            continue
         if kolom.get("periode") is not None:
-            ada = repo_nilai.ambil_baris(
-                session,
-                id_indikator=kolom["id_indikator"],
-                wilayah_kode=kolom["wilayah_kode"],
-                tahun=kolom["tahun"],
-                jenis=kolom["jenis"],
-                periode=kolom["periode"],
-            )
-            # Rilis periode hasil verifikasi operator tidak pernah ditimpa unggahan.
-            if ada is not None and ada.usulan_id is not None:
-                berubah["nilai_dilewati"] += 1
-                continue
             repo_nilai.hapus_teks_tahunan_master(
                 session,
                 id_indikator=kolom["id_indikator"],

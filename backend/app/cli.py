@@ -246,7 +246,13 @@ def perbarui_periode_satuan(session: Session, berkas: Path = BERKAS_SEED_INDIKAT
         indikator = session.get(Indikator, baris["id_indikator"])
         if indikator is None:
             continue
+        # `bulan_rilis` hanya berarti bersama `periodisitas`, diisi sekali saat
+        # periodisitas pertama kali ditetapkan. Sesudah itu NULL berarti admin
+        # sengaja mengosongkannya — dicatat SEBELUM loop mengubah periodisitas.
+        periodisitas_lama = indikator.periodisitas
         for kolom in KOLOM_ATRIBUT_PERIODE:
+            if kolom == "bulan_rilis" and periodisitas_lama is not None:
+                continue
             baru = baris.get(kolom)
             if baru is not None and getattr(indikator, kolom) is None:
                 setattr(indikator, kolom, baru)

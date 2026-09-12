@@ -90,6 +90,21 @@ def test_menjalankan_ulang_tidak_mengubah_apa_pun(session, berkas_seed, data_lam
     assert len(_tpt(session, 2025)) == 2
 
 
+def test_bulan_rilis_yang_dikosongkan_admin_tidak_diisi_ulang(session, berkas_seed, data_lama):
+    """periodisitas sudah ada (admin sudah mengosongkan bulan_rilis) -> tidak diisi ulang, tidak dihitung."""
+    indikator = session.get(Indikator, "IUP-028")
+    indikator.periodisitas = "SEMESTERAN"
+    indikator.bulan_rilis = None
+    session.flush()
+
+    hasil = perbarui_periode_satuan(session, berkas_seed)
+
+    tpt = session.get(Indikator, "IUP-028")
+    assert tpt.periodisitas == "SEMESTERAN"
+    assert tpt.bulan_rilis is None
+    assert hasil.atribut_diisi == 2  # satuan IUP-028 + periodisitas ISV-001; bulan_rilis tidak dihitung
+
+
 def test_rilis_hasil_verifikasi_tidak_ditimpa(session, berkas_seed, data_lama):
     operator = Pengguna(
         username="op.uji", nama="Operator Uji", password_hash="x", peran=Peran.OPERATOR, wilayah_kode="65"
