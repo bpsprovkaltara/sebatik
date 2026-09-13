@@ -1,0 +1,48 @@
+"""Skenario operator mengirim berkas Pemenuhan Data (usulan massal)."""
+
+from __future__ import annotations
+
+import pytest
+from sqlalchemy import select
+
+from backend.app.config import settings
+from backend.app.models import JenisNilai, NilaiIndikator
+
+from .aktor import harus
+from .benih import BULUNGAN
+from .berkas import workbook_pemenuhan
+
+
+@pytest.mark.kasus("KB-41")
+def test_berkas_massal_melebihi_batas_ukuran_413(operator, monkeypatch):
+    monkeypatch.setattr(settings, "max_unggah_bytes", 1024)
+    assert operator.unggah_massal(b"x" * 2048).status_code == 413
+
+
+@pytest.mark.kasus("KB-46")
+def test_batch_menimpa_nilai_usulan_tunggal_dengan_asal_terlihat(dunia, operator, verifikator):
+    usulan_id = harus(operator.kirim_usulan("ISV-001", tahun=2024, nilai="150"), 200).json()["id"]
+    harus(verifikator.putuskan(usulan_id, "DISETUJUI"), 200)
+
+    batch = harus(operator.unggah_massal(workbook_pemenuhan(BULUNGAN, nilai_2024=209.057)), 200).json()
+    berubah = [
+        baris
+        for baris in batch["diff"]["nilai_berubah"]
+        if baris["id"] == "ISV-001" and baris["tahun"] == 2024 and baris["jenis"] == "realisasi"
+    ]
+    assert berubah and berubah[0]["asal"] == f"usulan#{usulan_id}"
+
+    harus(verifikator.putuskan_massal(batch["id"], "DISETUJUI"), 200)
+    with dunia.sesi() as sesi:
+        baris = sesi.scalars(
+            select(NilaiIndikator).where(
+                NilaiIndikator.id_indikator == "ISV-001",
+                NilaiIndikator.wilayah_kode == BULUNGAN,
+                NilaiIndikator.tahun == 2024,
+                NilaiIndikator.jenis == JenisNilai.REALISASI,
+                NilaiIndikator.periode.is_(None),
+            )
+        ).one()
+    assert baris.nilai == 209.057
+    # Dikunci (spec KB-46): batch tidak membawa provenansi usulan tunggal.
+    assert baris.usulan_id is None
