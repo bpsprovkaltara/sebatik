@@ -37,3 +37,8 @@ def test_katalog_memuat_49_kasus():
 def test_setiap_penanda_ada_di_katalog():
     asing = sorted(set(_id_penanda()) - _id_katalog())
     assert not asing, f"penanda tanpa baris katalog: {asing}"
+
+
+def test_setiap_kasus_katalog_punya_tes():
+    tanpa_tes = sorted(_id_katalog() - set(_id_penanda()))
+    assert not tanpa_tes, f"kasus katalog tanpa tes ber-penanda: {tanpa_tes}"
