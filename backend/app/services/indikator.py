@@ -7,6 +7,7 @@ dan kapan sebuah metadata layak disebut "tersedia" (backend.md §1.2).
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -376,6 +377,35 @@ def perbarui_indikator(
         )
     session.commit()
     return {"status": "DIPERBARUI"}
+
+
+def _indikator_dalam_diff(ringkasan_diff: str | None) -> set[str]:
+    try:
+        diff = json.loads(ringkasan_diff or "{}")
+    except ValueError:
+        return set()
+    return {
+        baris["id"]
+        for bagian in ("nilai_baru", "nilai_berubah", "ketersediaan_baru")
+        for baris in diff.get(bagian, [])
+    }
+
+
+def periksa_antrean_penghapusan(session: Session, id_indikator: str) -> Penolakan | None:
+    """Menghapus indikator ikut membuang usulannya; yang masih menunggu harus diputus dulu.
+
+    Tanpa pagar ini usulan operator lenyap dari antrean verifikator tanpa
+    keputusan, dan batch massal yang menyebut indikator itu tak bisa lagi
+    disetujui.
+    """
+    menunggu = repo_tata_kelola.hitung_usulan_menunggu(session, id_indikator)
+    menunggu += sum(id_indikator in _indikator_dalam_diff(diff) for diff in repo_tata_kelola.diff_massal_menunggu(session))
+    if menunggu:
+        return Penolakan(
+            409,
+            f"Masih ada {menunggu} usulan menunggu verifikasi untuk indikator ini; putuskan dulu sebelum menghapus",
+        )
+    return None
 
 
 def hapus_indikator(session: Session, indikator: Indikator, *, pengguna_id: int | None) -> dict[str, str]:

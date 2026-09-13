@@ -238,6 +238,25 @@ def punya_usulan(session: Session, id_indikator: str) -> bool:
     return session.scalars(stmt).first() is not None
 
 
+def hitung_usulan_menunggu(session: Session, id_indikator: str) -> int:
+    stmt = (
+        select(func.count())
+        .select_from(UsulanNilai)
+        .where(UsulanNilai.id_indikator == id_indikator, UsulanNilai.status == StatusVerifikasi.MENUNGGU)
+    )
+    return session.scalar(stmt) or 0
+
+
+def diff_massal_menunggu(session: Session) -> list[str | None]:
+    """`ringkasan_diff` setiap batch massal yang belum diputus.
+
+    Isi berkasnya tidak difan-out ke tabel, jadi indikator yang disebut sebuah
+    batch hanya bisa dibaca dari diff tersimpan ini.
+    """
+    stmt = select(UsulanMassal.ringkasan_diff).where(UsulanMassal.status == StatusVerifikasi.MENUNGGU)
+    return list(session.scalars(stmt))
+
+
 def hapus_usulan_indikator(session: Session, id_indikator: str) -> None:
     """Hapus usulan sebelum indikator agar FK lama tidak menggagalkan transaksi.
 

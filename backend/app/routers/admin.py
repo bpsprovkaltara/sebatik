@@ -244,4 +244,7 @@ def hapus_indikator_admin(
     indikator = repo_indikator.ambil(session, id_indikator)
     if indikator is None:
         raise HTTPException(404, "Indikator tidak ditemukan")
+    penolakan = svc_indikator.periksa_antrean_penghapusan(session, id_indikator)
+    if penolakan:
+        raise HTTPException(penolakan.kode, penolakan.pesan)
     return svc_indikator.hapus_indikator(session, indikator, pengguna_id=id_terautentikasi(admin))

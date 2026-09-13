@@ -204,7 +204,7 @@ def test_periodisitas_asing_ditolak_422(client, auth):
 
 
 @pytest.mark.kasus("KB-19")
-def test_hapus_ikut_membuang_histori_nilainya(client, auth):
+def test_hapus_ikut_membuang_histori_nilainya(client, auth, auth_verifikator):
     """Indikator berisi nilai TETAP boleh dihapus; konfirmasi yang jadi penjaganya.
 
     Sengaja memakai ISV-993 buatan sendiri, bukan ISV-001 dari _isi_benih():
@@ -230,6 +230,13 @@ def test_hapus_ikut_membuang_histori_nilainya(client, auth):
         headers=auth,
     )
     assert usulan.status_code == 200, usulan.text
+    # Sejak KB-17 hapus ditolak selama usulan masih menunggu; putuskan dulu.
+    keputusan = client.post(
+        f"/api/v1/admin/usulan/{usulan.json()['id']}/verifikasi",
+        data={"keputusan": "DISETUJUI"},
+        headers=auth_verifikator,
+    )
+    assert keputusan.status_code == 200, keputusan.text
 
     response = client.delete("/api/v1/admin/indikator/ISV-993", params={"konfirmasi": True}, headers=auth)
     assert response.status_code == 200, response.text
@@ -268,7 +275,7 @@ def test_hapus_404_untuk_id_tidak_ada(client, auth):
     assert response.status_code == 404
 
 
-def test_hapus_ikut_membuang_usulan_terkait(client, auth):
+def test_hapus_ikut_membuang_usulan_terkait(client, auth, auth_verifikator):
     """usulan_nilai.id_indikator FK NOT NULL tanpa ON DELETE.
 
     Usulan harus dibuang lebih dulu oleh service; tanpa itu basis data
@@ -295,6 +302,13 @@ def test_hapus_ikut_membuang_usulan_terkait(client, auth):
         headers=auth,
     )
     assert usulan.status_code == 200, usulan.text
+    # Sejak KB-17 hapus ditolak selama usulan masih menunggu; putuskan dulu.
+    keputusan = client.post(
+        f"/api/v1/admin/usulan/{usulan.json()['id']}/verifikasi",
+        data={"keputusan": "DITOLAK", "alasan": "uji hapus"},
+        headers=auth_verifikator,
+    )
+    assert keputusan.status_code == 200, keputusan.text
 
     response = client.delete("/api/v1/admin/indikator/ISV-997", params={"konfirmasi": True}, headers=auth)
     assert response.status_code == 200, response.text

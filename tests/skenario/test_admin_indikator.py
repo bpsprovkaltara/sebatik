@@ -7,6 +7,8 @@ import pytest
 from backend.app.models import Indikator
 
 from .aktor import harus
+from .benih import BULUNGAN
+from .berkas import workbook_pemenuhan
 
 
 @pytest.mark.kasus("KB-20")
@@ -31,3 +33,27 @@ def test_arah_baik_selain_naik_turun_ditolak(admin, arah):
 @pytest.mark.kasus("KB-20")
 def test_arah_baik_indikator_tak_dikenal_404(admin):
     assert admin.koreksi_arah_baik("ISV-404", "NAIK").status_code == 404
+
+
+@pytest.mark.kasus("KB-17")
+def test_hapus_ditolak_selama_usulan_tunggal_menunggu(admin, operator, verifikator):
+    usulan_id = harus(operator.kirim_usulan("ISV-001"), 200).json()["id"]
+
+    respons = admin.hapus_indikator("ISV-001")
+    assert respons.status_code == 409
+    assert "1 usulan menunggu" in respons.json()["detail"]
+
+    harus(verifikator.putuskan(usulan_id, "DITOLAK", "uji hapus"), 200)
+    harus(admin.hapus_indikator("ISV-001"), 200)
+
+
+@pytest.mark.kasus("KB-18")
+def test_hapus_ditolak_selama_batch_massal_menunggu_memuat_indikator(admin, operator, verifikator):
+    batch_id = harus(operator.unggah_massal(workbook_pemenuhan(BULUNGAN)), 200).json()["id"]
+
+    assert admin.hapus_indikator("ISV-002").status_code == 409
+    # Hanya indikator yang disebut berkas yang tertahan.
+    harus(admin.hapus_indikator("ISV-003"), 200)
+
+    harus(verifikator.putuskan_massal(batch_id, "DITOLAK", "uji hapus"), 200)
+    harus(admin.hapus_indikator("ISV-002"), 200)
