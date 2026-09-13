@@ -12,7 +12,7 @@ export function SubmissionTable({rows,canDecide=false,onEvidence,onDecision,onCo
       </thead>
       <tbody>
         {rows.map(row=>
-          <tr key={row.id}>
+          <tr key={row.id} data-uji={`usulan-${row.id}`}>
             <td><b>{row.id_indikator}</b><small>Usulan #{row.id} · {dateText(row.dibuat_pada)}</small></td>
             <td>{row.wilayah}<small>{row.pengusul}</small></td>
             <td><b>{fmt.format(row.nilai)}</b><small>{row.tahun} · {row.sumber}</small></td>
@@ -22,14 +22,14 @@ export function SubmissionTable({rows,canDecide=false,onEvidence,onDecision,onCo
               </button>
             </td>
             <td>
-              <span className={`submission-status ${row.status.toLowerCase()}`}>{row.status.replaceAll('_',' ')}</span>
+              <span data-uji="status-usulan" className={`submission-status ${row.status.toLowerCase()}`}>{row.status.replaceAll('_',' ')}</span>
               {row.alasan_verifikasi&&<small>Alasan: {row.alasan_verifikasi}</small>}
             </td>
             <td>
               {canDecide&&row.status==='MENUNGGU_VERIFIKASI'
                 ?<div className="row-actions">
-                  <button className="approve" onClick={()=>onDecision(row,'DISETUJUI')}>Setujui</button>
-                  <button className="reject" onClick={()=>onDecision(row,'DITOLAK')}>Tolak</button>
+                  <button className="approve" data-uji="setujui-usulan" onClick={()=>onDecision(row,'DISETUJUI')}>Setujui</button>
+                  <button className="reject" data-uji="tolak-usulan" onClick={()=>onDecision(row,'DITOLAK')}>Tolak</button>
                 </div>
                 :onCorrect&&row.status!=='MENUNGGU_VERIFIKASI'
                   ?<button onClick={()=>onCorrect(row)}>Ajukan koreksi</button>

@@ -206,6 +206,46 @@ describe('UnggahExcelPanel', () => {
     // Pesan juga muncul DI DALAM panel; notice puncak halaman terlalu jauh.
     expect(wadah.querySelector('[data-uji="kabar"]').textContent).toContain('86 ID unik')
   })
+
+  it('Batal menolak unggahan di server lalu memuat ulang riwayat', async () => {
+    const riwayat = vi.spyOn(endpoints, 'riwayatUnggahan').mockResolvedValue({data: []})
+    vi.spyOn(endpoints, 'pratinjauUnggahan').mockResolvedValue({id: 7, diff: DIFF})
+    const tolak = vi.spyOn(endpoints, 'tolakUnggahan').mockResolvedValue({status: 'DITOLAK'})
+    render(<UnggahExcelPanel onNotify={() => {}} />)
+    await act(async () => {})
+
+    pasangBerkas(wadah.querySelector('[data-uji="input-berkas"]'))
+    await act(async () => kirimForm(wadah.querySelector('[data-uji="form-unggah"]')))
+    await act(async () => wadah.querySelector('[data-uji="tombol-batal"]').click())
+
+    expect(tolak).toHaveBeenCalledWith(7, 'Dibatalkan admin saat pratinjau')
+    expect(riwayat).toHaveBeenCalledTimes(2)
+    expect(wadah.querySelector('[data-uji="pratinjau"]')).toBeNull()
+  })
+
+  it('menampilkan unggahan ditolak beserta alasannya', async () => {
+    vi.spyOn(endpoints, 'riwayatUnggahan').mockResolvedValue({
+      data: [
+        {
+          id: 4,
+          nama_file_asli: 'lama.xlsx',
+          status: 'DITOLAK',
+          diunggah_pada: '2026-09-13T02:15:00Z',
+          diterapkan_pada: null,
+          nilai_dimuat: null,
+          nilai_dilindungi: null,
+          oleh: 'admin',
+          alasan_penolakan: 'Digantikan unggahan #9',
+          ditolak_pada: '2026-09-13T03:00:00Z',
+        },
+      ],
+    })
+    render(<UnggahExcelPanel onNotify={() => {}} />)
+    await act(async () => {})
+    const sel = wadah.querySelector('[data-uji="status-unggahan-4"]')
+    expect(sel.textContent).toContain('ditolak — Digantikan unggahan #9')
+    expect(wadah.textContent).not.toContain('belum diterapkan')
+  })
 })
 
 describe('pesanGalatUnggah', () => {

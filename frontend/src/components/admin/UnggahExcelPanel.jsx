@@ -1,12 +1,16 @@
 import {useEffect, useRef, useState} from 'react'
 import {FileSpreadsheet, ShieldCheck, Upload} from 'lucide-react'
 import {EmptyState, Panel} from '../../ui'
-import {pratinjauUnggahan, riwayatUnggahan, setujuiUnggahan} from '../../api/endpoints'
+import {pratinjauUnggahan, riwayatUnggahan, setujuiUnggahan, tolakUnggahan} from '../../api/endpoints'
 import {dateText} from '../../lib/format'
 
 /* Diff penuh bisa ratusan baris; merender semuanya membuat halaman admin
    tersendat tanpa menambah informasi yang berguna. */
 const BATAS_BARIS = 200
+
+/* Pratinjau sudah tercatat di server sebagai unggahan menunggu. Batal tanpa
+   menolaknya di server meninggalkan unggahan yang menggantung selamanya. */
+const ALASAN_BATAL = 'Dibatalkan admin saat pratinjau'
 
 /* Galat 422 FastAPI berupa DAFTAR objek, bukan kalimat. Merendernya apa adanya
    melempar "Objects are not valid as a React child". */
@@ -144,9 +148,17 @@ export function UnggahExcelPanel({onNotify, onSelesai}) {
     }
   }
 
-  const batal = () => {
+  const batal = async () => {
+    const id = pratinjau?.id
     setPratinjau(null)
     if (inputRef.current) inputRef.current.value = ''
+    if (!id) return
+    try {
+      await tolakUnggahan(id, ALASAN_BATAL)
+      muatRiwayat()
+    } catch (error) {
+      lapor(pesanGalatUnggah(error, 'Pembatalan unggahan gagal dicatat'), 'warning')
+    }
   }
 
   const diff = pratinjau?.diff
@@ -225,7 +237,7 @@ export function UnggahExcelPanel({onNotify, onSelesai}) {
           )}
 
           <div className="row-actions">
-            <button type="button" onClick={batal} disabled={sibuk}>
+            <button type="button" data-uji="tombol-batal" onClick={batal} disabled={sibuk}>
               Batal
             </button>
             <button type="button" data-uji="tombol-setujui" onClick={setujui} disabled={sibuk}>
@@ -255,8 +267,10 @@ export function UnggahExcelPanel({onNotify, onSelesai}) {
                     <FileSpreadsheet size={14} /> {item.nama_file_asli}
                   </td>
                   <td>{waktuTeks(item.diunggah_pada)}</td>
-                  <td>
-                    {item.diterapkan_pada ? (
+                  <td data-uji={`status-unggahan-${item.id}`}>
+                    {item.status === 'DITOLAK' ? (
+                      <span className="unggah-belum">ditolak — {item.alasan_penolakan}</span>
+                    ) : item.diterapkan_pada ? (
                       waktuTeks(item.diterapkan_pada)
                     ) : (
                       <span className="unggah-belum">belum diterapkan</span>

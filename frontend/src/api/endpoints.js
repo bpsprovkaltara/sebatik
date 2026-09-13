@@ -73,6 +73,11 @@ export const pratinjauUnggahan = form =>
   request(`${V1}/admin/unggah/pratinjau`, {method: 'POST', body: form, ...wajib})
 export const setujuiUnggahan = id =>
   request(`${V1}/admin/unggah/${id}/setujui`, {method: 'POST', ...wajib})
+export const tolakUnggahan = (id, alasan) => {
+  const form = new FormData()
+  form.set('alasan', alasan)
+  return request(`${V1}/admin/unggah/${id}/tolak`, {method: 'POST', body: form, ...wajib})
+}
 export const riwayatUnggahan = () => request(`${V1}/admin/unggah`, wajib)
 
 /* --- usulan massal operator ------------------------------------------------

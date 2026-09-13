@@ -123,7 +123,7 @@ export default function AdminPage(){
   }
 
   if(!token)return <LoginShell>
-    <form className="panel role-login" onSubmit={login}>
+    <form className="panel role-login" data-uji="form-masuk" onSubmit={login}>
       <div className="login-head">
         <img className="login-logo" src="/logo-sebatik-monitoring.png" alt="Logo SEBATIK"/>
         <h1>Masuk ke SEBATIK</h1>
@@ -131,7 +131,7 @@ export default function AdminPage(){
         <p className="login-org">BPS Provinsi Kalimantan Utara</p>
       </div>
 
-      {message&&<p className="form-error" role="alert">{message}</p>}
+      {message&&<p className="form-error" role="alert" data-uji="pesan">{message}</p>}
 
       <label className="login-field">
         <span>Nama Pengguna</span>
@@ -249,13 +249,13 @@ export default function AdminPage(){
      (UnggahExcelPanel, IndikatorManager) tidak ikut terpasang dan tidak
      menembak rute yang memang menolaknya 403. */
   if(me.harus_ganti_password)return <LoginShell>
-    <form className="panel role-login" onSubmit={changeOwnPassword}>
+    <form className="panel role-login" data-uji="form-ganti-sandi" onSubmit={changeOwnPassword}>
       <SectionHead
         kicker="Keamanan akun"
         title="Ganti kata sandi dulu"
         desc="Akun ini masih memakai kata sandi awal. Gantilah sebelum membuka ruang kerja."
       />
-      {message&&<div className={`notice ${messageTone}`}>
+      {message&&<div className={`notice ${messageTone}`} data-uji="pesan">
         {messageTone==='success'?<CheckCircle2 size={17}/>:<Info size={17}/>}
         {message}
       </div>}
@@ -291,7 +291,7 @@ export default function AdminPage(){
      `title` di sini — kalau diberi, ia akan menimpanya dengan nilai yang sama
      lewat jalur kedua. */
   return <Shell active={RUTE.masuk} bare>
-    {message&&<div className={`notice ${messageTone}`}>
+    {message&&<div className={`notice ${messageTone}`} data-uji="pesan">
       {messageTone==='success'?<CheckCircle2 size={17}/>:<Info size={17}/>}
       {message}
     </div>}
@@ -314,7 +314,7 @@ export default function AdminPage(){
 
     {me?.peran==='ADMIN'&&<>
       <section className="workspace-grid">
-        <Reveal as="form" className="panel role-form" onSubmit={createAccount}>
+        <Reveal as="form" className="panel role-form" data-uji="form-akun" onSubmit={createAccount}>
           <SectionHead
             kicker="Manajemen akses"
             title="Tambahkan pengguna"
@@ -355,7 +355,7 @@ export default function AdminPage(){
             <thead><tr><th>Pengguna</th><th>Role</th><th>Wilayah</th><th>Status</th><th>Aksi</th></tr></thead>
             <tbody>
               {users.map(user=>
-                <tr key={user.id}>
+                <tr key={user.id} data-uji={`akun-${user.username}`}>
                   <td><b>{user.nama}</b><small>{user.username}</small></td>
                   <td>{user.peran}</td>
                   <td>{user.wilayah||'Seluruh wilayah'}</td>
@@ -378,7 +378,7 @@ export default function AdminPage(){
 
     {me?.peran==='OPERATOR'&&
       <section id="input-satuan" className="workspace-grid operator-grid">
-        <Reveal as="form" className="panel role-form" onSubmit={submitValue}>
+        <Reveal as="form" className="panel role-form" data-uji="form-usulan" onSubmit={submitValue}>
           <SectionHead
             kicker="Input realisasi / target"
             title="Kirim data indikator"

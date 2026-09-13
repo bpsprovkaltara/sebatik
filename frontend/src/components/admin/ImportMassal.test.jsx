@@ -143,6 +143,15 @@ describe('ImportMassal — operator', () => {
     await act(async () => {})
     expect(wadah.textContent).toContain('Alasan: angka tidak cocok')
   })
+
+  it('operator provinsi tidak mendapat form unggah dan diberi arahan', async () => {
+    vi.spyOn(endpoints, 'daftarUsulanMassal').mockResolvedValue({data: []})
+    render(<ImportMassal me={{peran: 'OPERATOR', wilayah_kode: '65'}} onNotify={() => {}} />)
+    await act(async () => {})
+    expect(wadah.querySelector('[data-uji="form-massal"]')).toBeNull()
+    expect(wadah.querySelector('[data-uji="tombol-template"]')).toBeNull()
+    expect(wadah.querySelector('[data-uji="massal-khusus-kabkota"]')).toBeTruthy()
+  })
 })
 
 describe('ImportMassal — verifikator', () => {

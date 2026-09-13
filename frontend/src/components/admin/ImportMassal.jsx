@@ -16,6 +16,10 @@ import {dateText} from '../../lib/format'
    seluruh diff membuat panel admin tersendat tanpa menambah informasi. */
 const BATAS_BARIS = 100
 
+/* Pemenuhan Data adalah berkas kab/kota. Operator provinsi mengirim angkanya
+   lewat input satuan supaya tetap tercatat sebagai usulan terverifikasi. */
+const KODE_PROVINSI = '65'
+
 const angka = nilai => (nilai === null || nilai === undefined ? '—' : nilai)
 
 /* Galat 422 FastAPI bisa berupa daftar objek; merendernya apa adanya melempar
@@ -133,7 +137,8 @@ export function ImportMassal({me, onNotify, onSelesai}) {
   const [kabar, setKabar] = useState(null)
 
   const peran = me?.peran
-  const bolehUnggah = peran === 'OPERATOR'
+  const operatorProvinsi = peran === 'OPERATOR' && me?.wilayah_kode === KODE_PROVINSI
+  const bolehUnggah = peran === 'OPERATOR' && !operatorProvinsi
   const bolehMemutus = peran === 'VERIFIKATOR'
 
   const lapor = (teks, nada) => {
@@ -263,6 +268,13 @@ export function ImportMassal({me, onNotify, onSelesai}) {
         </p>
       )}
 
+      {operatorProvinsi && (
+        <p className="form-hint" data-uji="massal-khusus-kabkota">
+          Import massal khusus kabupaten/kota. Angka provinsi dikirim lewat Input satuan agar tetap tercatat
+          sebagai usulan terverifikasi.
+        </p>
+      )}
+
       {bolehUnggah && (
         <>
           <button type="button" className="unggah-tombol" data-uji="tombol-template" onClick={unduhTemplate}>
@@ -364,7 +376,7 @@ export function ImportMassal({me, onNotify, onSelesai}) {
             </thead>
             <tbody>
               {antrean.map(baris => (
-                <tr key={baris.id}>
+                <tr key={baris.id} data-uji={`batch-${baris.id}`}>
                   <td>
                     <FileSpreadsheet size={14} /> {baris.nama_file_asli}
                     <small>
@@ -385,7 +397,7 @@ export function ImportMassal({me, onNotify, onSelesai}) {
                     {baris.alasan_penolakan && <small>Alasan: {baris.alasan_penolakan}</small>}
                   </td>
                   <td>
-                    <button type="button" onClick={() => bukaDetail(baris)}>
+                    <button type="button" data-uji="lihat-batch" onClick={() => bukaDetail(baris)}>
                       Lihat pratinjau
                     </button>
                   </td>
