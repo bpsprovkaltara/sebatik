@@ -15,84 +15,8 @@ berurutan di atas basis data yang sama.
 
 from __future__ import annotations
 
-import io
-
 import pytest
-from openpyxl import Workbook
-
-HEADER_MASTER = [
-    "ID Indikator",
-    "Kategori",
-    "Kelompok / Pilar",
-    "Arah Pembangunan",
-    "Kode Indikator",
-    "Nama Indikator (RPJPD Provinsi / dipakai Kaltara)",
-    "Indikator Proxy?",
-    "Definisi (RPJPD Provinsi)",
-    "Rumus Perhitungan (RPJPD Provinsi)",
-    "Interpretasi (RPJPD Provinsi)",
-    "Sumber Data (RPJPD Provinsi)",
-    "Frekuensi (RPJPD Provinsi)",
-    "Status Metadata",
-    "Perangkat Daerah Pengampu (Kaltara)",
-    "Ketersediaan Data",
-    "Periode Data",
-    "Tahun Data Terakhir",
-]
-HEADER_NILAI = [
-    "ID Indikator",
-    "Kategori",
-    "Kelompok / Pilar",
-    "Kode Indikator",
-    "Nama Indikator (Kaltara)",
-    "Jenis Nilai",
-    "Tahun",
-    "Nilai (Angka)",
-    "Nilai (Teks Asli)",
-    "Satuan/Catatan",
-]
-
-
-def _id_uji(nomor: int) -> str:
-    """10 ISV lalu 76 IUP — mencakup ISV-001/002/005 dan IUP-001/002 dari benih."""
-    return f"ISV-{nomor:03d}" if nomor <= 10 else f"IUP-{nomor - 10:03d}"
-
-
-def _workbook(jumlah: int = 86, nilai: list[list] | None = None) -> bytes:
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "Basis Data Indikator"
-    ws.append(HEADER_MASTER)
-    for nomor in range(1, jumlah + 1):
-        iid = _id_uji(nomor)
-        ws.append(
-            [
-                iid,
-                iid.split("-")[0],
-                "Kelompok",
-                "Arah",
-                str(nomor),
-                f"Indikator {iid}",
-                "Tidak",
-                "Definisi",
-                "Rumus",
-                "Interpretasi",
-                "BPS",
-                "Tahunan",
-                "Lengkap",
-                "BPS",
-                "Tersedia",
-                "Tahunan",
-                2025,
-            ]
-        )
-    ws2 = wb.create_sheet("Data Target-Realisasi")
-    ws2.append(HEADER_NILAI)
-    for baris in nilai or []:
-        ws2.append(baris)
-    buffer = io.BytesIO()
-    wb.save(buffer)
-    return buffer.getvalue()
+from skenario.berkas import workbook_master as _workbook
 
 
 def _unggah(client, auth, isi: bytes, nama: str = "uji.xlsx"):

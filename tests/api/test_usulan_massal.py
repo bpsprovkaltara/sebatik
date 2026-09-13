@@ -14,7 +14,7 @@ from __future__ import annotations
 import io
 
 import pytest
-from openpyxl import Workbook
+from skenario.berkas import workbook_pemenuhan as _workbook
 
 from backend.app.config import settings
 
@@ -31,43 +31,6 @@ def penyimpanan_sementara(tmp_path_factory):
     settings.evidence_dir = akar / "bukti"
     yield akar
     settings.archive_dir, settings.evidence_dir = arsip_lama, bukti_lama
-
-
-def _workbook(wilayah: str = BULUNGAN, nilai_2024: float | str | None = 209.057) -> bytes:
-    """Berkas kotor ala aslinya: desimal koma, spasi buntut, sel kosong."""
-    wb = Workbook()
-    ws = wb.active
-    ws.title = wilayah
-    ws.append(
-        [
-            "ID Indikator",
-            "Nama Indikator",
-            "Ketersediaan Data",
-            "Sumber Data",
-            "Realisasi",
-            None,
-            None,
-            None,
-            None,
-            "Target",
-            None,
-            None,
-            None,
-            None,
-            None,
-        ]
-    )
-    ws.append([None, None, None, None, 2021, 2022, 2023, 2024, 2025, 2025, 2026, 2027, 2028, 2029, "Target 2045"])
-    ws.append(
-        ["ISV-001", "PDRB per Kapita", "Tersedia", "BPS", None, None, None, nilai_2024, "96,5", " 334,38 "]
-        + [None] * 4
-        + [400.0]
-    )
-    ws.append(["ISV-002", "Tingkat kemiskinan", "Tidak Tersedia", None] + [None] * 11)
-    buffer = io.BytesIO()
-    wb.save(buffer)
-    wb.close()
-    return buffer.getvalue()
 
 
 def _unggah(client, auth, isi, bukti=("b.pdf", b"%PDF-faux", "application/pdf")):

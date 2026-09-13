@@ -46,6 +46,10 @@ filterwarnings = ["ignore::DeprecationWarning"]
 # `src` diimpor sebagai paket (src.etl...) dari backend dan tes; tanpa ini
 # pytest hanya menaruh direktori tes di sys.path, bukan akar proyek.
 pythonpath = ["."]
+markers = [
+    "kasus(id): tes ini membuktikan kasus batas di docs/pengujian/katalog-kasus-batas.md",
+    "e2e: uji browser lokal lewat CDP; dilewati bila SEBATIK_E2E_CDP kosong",
+]
 
 [tool.ruff.format]
 # Modul lama masih memakai gaya satu-baris padat. Memformat ulang sekarang akan
