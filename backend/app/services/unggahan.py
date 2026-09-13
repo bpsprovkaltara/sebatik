@@ -27,6 +27,7 @@ from ..config import settings
 from ..models import KODE_PROVINSI, StatusUnggahan
 from ..repositories import nilai as repo_nilai
 from ..repositories import tata_kelola as repo_tata_kelola
+from . import Penolakan
 
 # Kunci nilai provinsi sebagaimana dipakai diff: (id, tahun, jenis, periode).
 # `periode` None berarti baris tahunan; terisi berarti rilis semester/triwulan.
@@ -304,7 +305,26 @@ def terapkan(session: Session, unggahan: Any, pengguna_id: int | None) -> int:
     )
     unggahan.status = StatusUnggahan.DISETUJUI
     unggahan.disetujui_pada = datetime.now(UTC)
+    repo_tata_kelola.gugurkan_unggahan_lebih_lama(session, unggahan.id, unggahan.disetujui_pada)
     return hasil["nilai_indikator"]
+
+
+def tolak(session: Session, unggahan: Any, *, alasan: str | None, pengguna_id: int | None) -> Penolakan | None:
+    """Tutup unggahan yang tidak jadi dimuat; tanpa ini ia menggantung selamanya."""
+    alasan_bersih = (alasan or "").strip()
+    if not alasan_bersih:
+        return Penolakan(422, "Alasan penolakan wajib diisi")
+    repo_tata_kelola.tolak_unggahan(unggahan, alasan=alasan_bersih, waktu=datetime.now(UTC))
+    repo_tata_kelola.catat_aktivitas(
+        session,
+        pengguna_id=pengguna_id,
+        aksi="unggahan_ditolak",
+        objek_tipe="unggahan_excel",
+        objek_id=str(unggahan.id),
+        detail={"alasan": alasan_bersih},
+    )
+    session.commit()
+    return None
 
 
 def _baris_riwayat(baris: Any, username: str | None) -> dict[str, Any]:
@@ -328,6 +348,8 @@ def _baris_riwayat(baris: Any, username: str | None) -> dict[str, Any]:
         "nilai_dilindungi": diterapkan.get("nilai_dilindungi"),
         "indikator_baru": diterapkan.get("indikator"),
         "oleh": username,
+        "alasan_penolakan": baris.alasan_penolakan,
+        "ditolak_pada": baris.ditolak_pada,
     }
 
 

@@ -9,7 +9,7 @@ from __future__ import annotations
 from hashlib import sha256
 from typing import Any
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from ..deps import get_session, wajib_peran
@@ -77,6 +77,22 @@ def setujui_unggahan(
         raise HTTPException(409, str(exc)) from exc
     session.commit()
     return {"status": "DISETUJUI"}
+
+
+@router.post("/admin/unggah/{unggahan_id}/tolak", response_model=StatusResponse)
+def tolak_unggahan(
+    unggahan_id: int,
+    alasan: str | None = Form(None),
+    admin: ProfilPengguna = Depends(hanya_admin),
+    session: Session = Depends(get_session),
+) -> dict[str, str]:
+    unggahan = repo_tata_kelola.ambil_unggahan_menunggu(session, unggahan_id)
+    if unggahan is None:
+        raise HTTPException(404, "Unggahan tidak ditemukan")
+    penolakan = svc.tolak(session, unggahan, alasan=alasan, pengguna_id=admin.id)
+    if penolakan:
+        raise HTTPException(penolakan.kode, penolakan.pesan)
+    return {"status": "DITOLAK"}
 
 
 @router.get("/admin/unggah", response_model=RiwayatUnggahanResponse)

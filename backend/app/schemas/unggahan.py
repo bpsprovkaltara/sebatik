@@ -56,6 +56,8 @@ class RiwayatUnggahan(BaseModel):
     nilai_dilindungi: int | None = None
     indikator_baru: int | None = None
     oleh: str | None = None
+    alasan_penolakan: str | None = None
+    ditolak_pada: datetime | None = None
 
 
 class RiwayatUnggahanResponse(BaseModel):

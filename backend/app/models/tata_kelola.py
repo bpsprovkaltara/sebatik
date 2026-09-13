@@ -128,6 +128,8 @@ class UnggahanExcel(Base):
     pengguna_id: Mapped[int | None] = mapped_column(ForeignKey("pengguna.id"))
     dibuat_pada: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
     disetujui_pada: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    alasan_penolakan: Mapped[str | None] = mapped_column(Text)
+    ditolak_pada: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class SnapshotKetersediaan(Base):

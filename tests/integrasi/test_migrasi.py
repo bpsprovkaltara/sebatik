@@ -117,6 +117,11 @@ def test_indikator_punya_kolom_periodisitas(engine_uji):
     assert "label_periode" not in {c["name"] for c in inspect(engine_uji).get_columns("nilai_indikator")}
 
 
+def test_unggahan_excel_punya_kolom_penolakan(engine_uji):
+    kolom = {item["name"] for item in inspect(engine_uji).get_columns("unggahan_excel")}
+    assert {"alasan_penolakan", "ditolak_pada"} <= kolom
+
+
 def test_periode_bulanan_diterima_dan_downgrade_menolaknya(db_kosong: str):
     """Rentang 1–12 menampung data bulanan; downgrade tidak boleh memotongnya diam-diam."""
     from sqlalchemy import text

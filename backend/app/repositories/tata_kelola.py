@@ -15,6 +15,7 @@ from ..models import (
     LogAktivitas,
     LogPerubahan,
     Pengguna,
+    StatusUnggahan,
     StatusVerifikasi,
     UnggahanExcel,
     UsulanMassal,
@@ -212,6 +213,25 @@ def daftar_log_perubahan(session: Session, batas: int = BATAS_LOG) -> list[dict[
 def ambil_unggahan_menunggu(session: Session, unggahan_id: int) -> UnggahanExcel | None:
     stmt = select(UnggahanExcel).where(UnggahanExcel.id == unggahan_id, UnggahanExcel.status == "MENUNGGU_PERSETUJUAN")
     return session.scalars(stmt).first()
+
+
+def tolak_unggahan(unggahan: UnggahanExcel, *, alasan: str, waktu: Any) -> None:
+    unggahan.status = StatusUnggahan.DITOLAK
+    unggahan.alasan_penolakan = alasan
+    unggahan.ditolak_pada = waktu
+
+
+def gugurkan_unggahan_lebih_lama(session: Session, id_acuan: int, waktu: Any) -> None:
+    """Unggahan menunggu yang lebih lama dari unggahan yang baru disetujui.
+
+    Menyetujuinya belakangan akan menimpa angka yang lebih baru dengan berkas
+    yang lebih tua, jadi statusnya diputus di transaksi persetujuan yang sama.
+    """
+    session.execute(
+        update(UnggahanExcel)
+        .where(UnggahanExcel.status == StatusUnggahan.MENUNGGU_PERSETUJUAN, UnggahanExcel.id < id_acuan)
+        .values(status=StatusUnggahan.DITOLAK, alasan_penolakan=f"Digantikan unggahan #{id_acuan}", ditolak_pada=waktu)
+    )
 
 
 def catat_unggahan(session: Session, **kolom: Any) -> UnggahanExcel:

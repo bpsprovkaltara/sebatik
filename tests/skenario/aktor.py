@@ -164,3 +164,6 @@ class Aktor:
 
     def setujui_unggahan(self, unggahan_id: int) -> Response:
         return self._post(f"/api/v1/admin/unggah/{unggahan_id}/setujui")
+
+    def tolak_unggahan(self, unggahan_id: int, alasan: str) -> Response:
+        return self._post(f"/api/v1/admin/unggah/{unggahan_id}/tolak", data={"alasan": alasan})
