@@ -32,7 +32,7 @@ untuk memastikan refactoring tidak merusak perilaku.
   denominator 0, clamp 0–100), penyusunan kalimat `insight`.
 - `services/analitik.py`: korelasi Pearson (n<4, n cukup), `gap`, `required_run_rate`,
   `peringkat`.
-- `services/verifikasi.py`: semua aturan validasi keputusan (operator hanya realisasi,
+- `services/verifikasi.py`: semua aturan validasi keputusan (operator mengirim realisasi dan target untuk wilayahnya,
   tidak verifikasi sendiri, alasan wajib untuk tolak, verifikator harus provinsi).
 - `transform/normalize.py` (`parse_angka`, `clean_text`, `indicator_id`,
   `enum_rpjmd`) — sudah ada tes, pertahankan.

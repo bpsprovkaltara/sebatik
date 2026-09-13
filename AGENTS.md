@@ -79,7 +79,7 @@ Dokumentasi API: `http://localhost:8000/api/docs`.
 | `frontend/src/` | `App.jsx` (router saja), `api/` (client + endpoints), `pages/`, `components/` (`layout/`, `charts/`, `home/`, `explorer/`, `admin/`, `maps/`), `context/`, `hooks/`, `lib/`, `ui.jsx`, `tokens.js`, `Brand.jsx`, `styles.css`. |
 | `scripts/` | `migrasi_ke_skema_target.py`, `backup_sqlite.py`, `run_local_server.py`, `generate_system_diagrams.py`. |
 | `tools/` | `import_classified_workbook.py` (workbook klasifikasi → JSON master). |
-| `tests/` | `unit/` (service murni, keamanan, aturan arsitektur), `api/` (kontrak), `integrasi/` (repository, migrasi, alur verifikasi), `etl/`. |
+| `tests/` | `unit/` (service murni, keamanan, aturan arsitektur), `api/` (kontrak), `integrasi/` (repository, migrasi, alur verifikasi), `skenario/` (alur operasional Admin/Operator, DB segar per tes), `e2e/` (browser lokal via CDP, tidak di CI), `etl/`. |
 | `data/raw/`, `data/processed/` | **Tidak ter-commit.** Salin dari berbagi pakai kantor. |
 | `docs/` | Dokumentasi 01–10, kamus data, dan `docs/refactoring/`. |
 | `plans/` | Rencana perbaikan dari audit `/improve`, satu folder per pemanggilan: `plans/improve-DD-MM-YYYY/`. Indeks di `plans/README.md`. Boleh dikerjakan developer atau asisten kode apa pun — tidak butuh skill improve. |
@@ -121,7 +121,7 @@ bernama di OpenAPI — bukan objek anonim.
 OPERATOR (wilayah) -> MENUNGGU_VERIFIKASI -> VERIFIKATOR/ADMIN -> DISETUJUI / DITOLAK
 ```
 
-- Operator hanya mengirim nilai **realisasi** untuk wilayahnya dan wajib mengunggah bukti dukung.
+- Operator mengirim nilai **realisasi dan target** untuk wilayahnya (spec 2026-09-02) dan wajib mengunggah bukti dukung. Usulan massal (Pemenuhan Data) khusus kabupaten/kota; operator provinsi mengirim lewat usulan tunggal.
 - Verifikator bertugas di tingkat provinsi (`65`); tidak seorang pun boleh memverifikasi usulannya sendiri.
 - Satu keputusan verifikasi menulis **satu** baris `nilai_indikator` dalam **satu** transaksi.
 - Nilai wilayah baru muncul di dasbor publik setelah **DISETUJUI**; penolakan tidak mengubah angka publik.
@@ -143,9 +143,11 @@ OPERATOR (wilayah) -> MENUNGGU_VERIFIKASI -> VERIFIKATOR/ADMIN -> DISETUJUI / DI
 
 ## Pengujian
 
-- Backend: `python -m pytest` (760 tes, 3 dilewati, cakupan 89%). Tes kontrak berjalan di atas benih uji sendiri sehingga tidak memerlukan `data/`.
+- Backend: `python -m pytest` (760 tes, 3 dilewati, cakupan 88.57%). Tes kontrak berjalan di atas benih uji sendiri sehingga tidak memerlukan `data/`.
 - CI menjalankan `pytest --cov=backend/app --cov=src --cov-fail-under=80`; menurunkan cakupan di bawah 80% membuat CI merah.
 - Tiga tes memerlukan berkas nyata dan melewatkan dirinya bila `data/` kosong: integrasi ETL dan dua regresi isi beranda.
+- Skenario operasional Admin dan Operator ada di `tests/skenario/` (setiap tes memakai salinan basis data sendiri; tulis alur lewat `Aktor`). Kasus batas resmi ada di `docs/pengujian/katalog-kasus-batas.md`; tes pembuktinya ditandai `@pytest.mark.kasus("KB-nn")` dan `tests/unit/test_katalog_kasus.py` memastikan keduanya cocok dua arah — kasus baru wajib masuk katalog sekaligus tesnya.
+- E2E browser (`tests/e2e/`) hanya dijalankan manual di mesin pengembang lewat CDP ke Chrome yang sudah terbuka; lihat `docs/pengujian/e2e-lokal.md`. CI tidak menjalankannya.
 - Frontend: `pnpm test` (Vitest) dan `pnpm lint` di `frontend/`.
 - CI (`.github/workflows/ci.yml`) menjalankan ruff, mypy, migrasi Alembic naik-turun terhadap PostgreSQL sungguhan, pytest, serta lint/test/build frontend.
 
