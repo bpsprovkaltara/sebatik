@@ -211,12 +211,14 @@ def test_tolak_tidak_mengubah_nilai(session, akun, penyimpanan):
     assert detail["alasan_penolakan"]
 
 
+@pytest.mark.kasus("KB-42")
 def test_sheet_wilayah_lain_ditolak_dengan_pesan_wilayah(session, akun, penyimpanan):
     operator, _ = akun
     with pytest.raises(svc.BerkasTidakValid, match=BULUNGAN):
         _unggah(session, operator, _workbook(sheet_nama="6502"))
 
 
+@pytest.mark.kasus("KB-42")
 def test_indikator_tak_dikenal_ditolak(session, akun, penyimpanan):
     operator, _ = akun
     wb = Workbook()

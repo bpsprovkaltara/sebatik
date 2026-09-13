@@ -44,10 +44,12 @@ def test_tanpa_token_ditolak(client):
     assert client.get("/api/v1/usulan-massal").status_code == 403
 
 
+@pytest.mark.kasus("KB-40")
 def test_admin_tidak_bisa_unggah_massal(client, auth):
     assert _unggah(client, auth, _workbook()).status_code == 403
 
 
+@pytest.mark.kasus("KB-40")
 def test_operator_unduh_template(client, auth_operator):
     respons = client.get("/api/v1/usulan-massal/template", headers=auth_operator)
     assert respons.status_code == 200
@@ -60,12 +62,14 @@ def test_operator_unduh_template(client, auth_operator):
         wb.close()
 
 
+@pytest.mark.kasus("KB-41")
 def test_unggah_tanpa_bukti_ditolak_422(client, auth_operator):
     respons = _unggah(client, auth_operator, _workbook(), bukti=None)
     assert respons.status_code == 422
     assert "bukti" in respons.json()["detail"].lower()
 
 
+@pytest.mark.kasus("KB-41")
 def test_berkas_bukan_xlsx_ditolak(client, auth_operator):
     respons = client.post(
         "/api/v1/usulan-massal",
@@ -79,6 +83,7 @@ def test_berkas_bukan_xlsx_ditolak(client, auth_operator):
     assert ".xlsx" in respons.json()["detail"]
 
 
+@pytest.mark.kasus("KB-42")
 def test_sheet_wilayah_lain_tidak_diproses(client, auth_operator):
     respons = _unggah(client, auth_operator, _workbook(wilayah="6502"))
     assert respons.status_code == 422
@@ -117,6 +122,7 @@ def test_operator_tidak_bisa_memutus(client, auth_operator):
     assert respons.status_code == 403
 
 
+@pytest.mark.kasus("KB-44")
 def test_tolak_wajib_beralasan_dan_tidak_mengubah_nilai(client, auth_operator, auth_verifikator):
     massal_id = _unggah(client, auth_operator, _workbook()).json()["id"]
     tanpa_alasan = client.post(
@@ -137,6 +143,7 @@ def test_tolak_wajib_beralasan_dan_tidak_mengubah_nilai(client, auth_operator, a
     assert detail["alasan_penolakan"]
 
 
+@pytest.mark.kasus("KB-47")
 def test_daftar_massal_operator_hanya_miliknya(client, auth, auth_operator):
     milik = client.get("/api/v1/usulan-massal", headers=auth_operator).json()["data"]
     assert milik and all(baris["wilayah_kode"] == BULUNGAN for baris in milik)
@@ -144,6 +151,7 @@ def test_daftar_massal_operator_hanya_miliknya(client, auth, auth_operator):
     assert len(semua) >= len(milik)  # admin melihat seluruh antrean
 
 
+@pytest.mark.kasus("KB-44")
 def test_verifikator_menyetujui_lalu_keputusan_kedua_404(client, auth_operator, auth_verifikator):
     massal_id = _unggah(client, auth_operator, _workbook()).json()["id"]
     respons = client.post(
@@ -166,6 +174,7 @@ def test_verifikator_menyetujui_lalu_keputusan_kedua_404(client, auth_operator, 
     assert ulang.status_code == 404
 
 
+@pytest.mark.kasus("KB-45")
 def test_batch_kedua_mengoreksi_batch_pertama(client, auth_operator, auth_verifikator):
     massal_id = _unggah(client, auth_operator, _workbook(nilai_2024=222.0)).json()["id"]
     detail = client.get(f"/api/v1/usulan-massal/{massal_id}", headers=auth_operator).json()
@@ -184,6 +193,7 @@ def test_batch_kedua_mengoreksi_batch_pertama(client, auth_operator, auth_verifi
     assert [b for b in ulang["diff"]["nilai_berubah"] if b["tahun"] == 2024] == []
 
 
+@pytest.mark.kasus("KB-47")
 def test_batch_milik_operator_lain_tidak_dapat_dibuka(client, auth_operator, auth_verifikator):
     """Operator hanya boleh membuka batch miliknya sendiri."""
     massal_id = _unggah(client, auth_operator, _workbook()).json()["id"]

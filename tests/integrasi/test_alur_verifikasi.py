@@ -78,6 +78,7 @@ def _jumlah_nilai(session) -> int:
     return session.scalar(select(func.count()).select_from(NilaiIndikator)) or 0
 
 
+@pytest.mark.kasus("KB-39")
 def test_persetujuan_menulis_tepat_satu_baris(session, dunia):
     """Klaim inti refactoring: satu keputusan, satu baris fakta."""
     operator, verifikator = dunia
@@ -102,6 +103,7 @@ def test_persetujuan_menulis_tepat_satu_baris(session, dunia):
     assert baris.diverifikasi_pada is not None
 
 
+@pytest.mark.kasus("KB-39")
 def test_penolakan_tidak_menyentuh_angka_publik(session, dunia):
     operator, verifikator = dunia
     usulan = _usulan(session, operator)
@@ -189,6 +191,7 @@ def test_nilai_provinsi_dan_wilayah_tidak_saling_menimpa(session, dunia):
     assert repo_nilai.ambil(session, "ISV-001", PROVINSI, 2025, JenisNilai.REALISASI).nilai == 6.1
 
 
+@pytest.mark.kasus("KB-39")
 def test_usulan_yang_sudah_diputus_tidak_dapat_diputus_ulang(session, dunia):
     operator, verifikator = dunia
     usulan = _usulan(session, operator)

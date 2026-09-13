@@ -442,6 +442,7 @@ def test_operator_kirim_usulan_tahunan_periode_kosong(client, auth_operator):
     assert baru["wilayah_kode"] == "6501"
 
 
+@pytest.mark.kasus("KB-29")
 def test_operator_tidak_boleh_usulan_tanpa_bukti(client, auth_operator):
     """Bukti dukung wajib; tanpa lampiran usulan ditolak sebelum tersimpan."""
     response = client.post(
@@ -459,6 +460,7 @@ def test_operator_tidak_boleh_usulan_tanpa_bukti(client, auth_operator):
     assert response.status_code == 422
 
 
+@pytest.mark.kasus("KB-38")
 def test_admin_tidak_boleh_memutuskan_usulan(client, auth):
     response = client.post(
         "/api/v1/admin/usulan/999/verifikasi",

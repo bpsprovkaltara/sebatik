@@ -35,6 +35,7 @@ def test_riwayat_tanpa_token_ditolak(client):
     assert client.get("/api/v1/admin/unggah").status_code == 403
 
 
+@pytest.mark.kasus("KB-22")
 @pytest.mark.parametrize("nama", ["dataset.json", "tabel.csv"])
 def test_ekstensi_selain_xlsx_ditolak_422(client, auth, nama):
     response = _unggah(client, auth, b"{}", nama)
@@ -42,12 +43,14 @@ def test_ekstensi_selain_xlsx_ditolak_422(client, auth, nama):
     assert "xlsx" in response.json()["detail"].lower()
 
 
+@pytest.mark.kasus("KB-22")
 def test_xls_lama_ditolak_dengan_pesan_khusus(client, auth):
     response = _unggah(client, auth, b"\xd0\xcf\x11\xe0", "lama.xls")
     assert response.status_code == 422
     assert "simpan ulang" in response.json()["detail"].lower()
 
 
+@pytest.mark.kasus("KB-22")
 def test_berkas_teks_berganti_nama_xlsx_ditolak_422_bukan_500(client, auth):
     response = _unggah(client, auth, b"ini teks biasa, bukan zip", "menyamar.xlsx")
     assert response.status_code == 422
@@ -104,6 +107,7 @@ def test_setuju_memuat_nilai_dan_riwayat_tercatat(client, auth):
     assert baris[0]["oleh"] == "admin"
 
 
+@pytest.mark.kasus("KB-24")
 def test_setuju_dua_kali_menghasilkan_404(client, auth):
     isi = _workbook()
     unggahan_id = _unggah(client, auth, isi).json()["id"]
@@ -111,6 +115,7 @@ def test_setuju_dua_kali_menghasilkan_404(client, auth):
     assert client.post(f"/api/v1/admin/unggah/{unggahan_id}/setujui", headers=auth).status_code == 404
 
 
+@pytest.mark.kasus("KB-27")
 def test_nilai_hasil_verifikasi_dilindungi_dari_unggahan(client, auth, db_uji):
     """Baris ber-`usulan_id` muncul di nilai_konflik dan tidak ikut ditimpa."""
     from sqlalchemy import create_engine

@@ -203,12 +203,14 @@ def test_path_di_luar_direktori_bukti_ditolak(tmp_path, monkeypatch):
     assert svc_bukti.path_boleh_dibaca(str(luar)) is None
 
 
+@pytest.mark.kasus("KB-30")
 def test_path_traversal_ditolak(tmp_path, monkeypatch):
     monkeypatch.setattr(svc_bukti.settings, "evidence_dir", tmp_path / "bukti")
     (tmp_path / "bukti").mkdir()
     assert svc_bukti.path_boleh_dibaca(str(tmp_path / "bukti" / ".." / "etc")) is None
 
 
+@pytest.mark.kasus("KB-30")
 def test_nama_berkas_unggahan_tidak_dapat_menembus_direktori(tmp_path, monkeypatch):
     monkeypatch.setattr(svc_bukti.settings, "evidence_dir", tmp_path)
     siap = svc_bukti.simpan(9, "../../../etc/passwd", b"isi", "application/pdf")

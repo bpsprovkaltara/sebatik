@@ -5,6 +5,8 @@ Benih: ISV-001 tahunan; ISV-002 "Tingkat kemiskinan" SEMESTERAN [3, 9].
 
 from __future__ import annotations
 
+import pytest
+
 BUKTI = {"bukti": ("bukti.pdf", b"%PDF-1.1\n%", "application/pdf")}
 
 
@@ -17,21 +19,25 @@ def test_realisasi_semesteran_dengan_periode_diterima(client, auth_operator):
     assert _kirim(client, auth_operator, periode="2").status_code == 200
 
 
+@pytest.mark.kasus("KB-32")
 def test_realisasi_semesteran_tanpa_periode_ditolak(client, auth_operator):
     response = _kirim(client, auth_operator, periode="")
     assert response.status_code == 422
     assert "Maret atau September" in response.json()["detail"]
 
 
+@pytest.mark.kasus("KB-32")
 def test_target_tidak_boleh_berperiode(client, auth_operator):
     assert _kirim(client, auth_operator, jenis="target", periode="1").status_code == 422
 
 
+@pytest.mark.kasus("KB-32")
 def test_periode_di_luar_rentang_ditolak(client, auth_operator):
     assert _kirim(client, auth_operator, periode="13").status_code == 422
     assert _kirim(client, auth_operator, periode="3").status_code == 422
 
 
+@pytest.mark.kasus("KB-32")
 def test_indikator_tahunan_menolak_periode(client, auth_operator):
     assert _kirim(client, auth_operator, id_indikator="ISV-001", periode="1").status_code == 422
 

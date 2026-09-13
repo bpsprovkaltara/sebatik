@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from .conftest import SANDI_ADMIN
 
 # Pembersihan pembatas laju antar-tes ditangani fixture autouse di conftest.py,
@@ -72,6 +74,7 @@ def test_endpoint_admin_menolak_tanpa_token(client):
         assert client.get(path).status_code == 403
 
 
+@pytest.mark.kasus("KB-37")
 def test_bukti_dukung_tidak_dapat_diakses_tanpa_peran(client):
     assert client.get("/api/v1/admin/usulan/1/bukti").status_code == 403
 
@@ -106,6 +109,7 @@ def _akun_berbendera(client, auth) -> dict[str, str]:
     return {"Authorization": f"Bearer {masuk.json()['access_token']}"}
 
 
+@pytest.mark.kasus("KB-10")
 def test_akun_berbendera_diblokir_sampai_sandi_diganti(client, auth):
     """403, bukan 401: tokennya sah, yang belum beres adalah kewajiban ganti sandi."""
     berbendera = _akun_berbendera(client, auth)

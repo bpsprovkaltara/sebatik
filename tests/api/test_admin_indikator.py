@@ -11,6 +11,8 @@ diacak atau disisipi tes lain di tengahnya.
 
 from __future__ import annotations
 
+import pytest
+
 
 def test_daftar_ditolak_tanpa_login(client):
     """403, bukan 401 — konvensi yang sudah berlaku di seluruh endpoint admin.
@@ -40,6 +42,7 @@ def test_buat_indikator_berhasil(client, auth):
     assert body == {"status": "DIBUAT", "id_indikator": "ISV-999"}
 
 
+@pytest.mark.kasus("KB-14")
 def test_buat_indikator_id_tidak_konsisten_ditolak_422(client, auth):
     response = client.post(
         "/api/v1/admin/indikator",
@@ -57,6 +60,7 @@ def test_opsi_form_berasal_dari_master(client, auth):
     assert isinstance(body["kelompok_makro"], list)
 
 
+@pytest.mark.kasus("KB-14")
 def test_pilihan_klasifikasi_di_luar_master_ditolak(client, auth):
     response = client.post(
         "/api/v1/admin/indikator",
@@ -73,6 +77,7 @@ def test_pilihan_klasifikasi_di_luar_master_ditolak(client, auth):
     assert "pilihan master" in response.json()["detail"]
 
 
+@pytest.mark.kasus("KB-14")
 def test_buat_indikator_duplikat_ditolak_409(client, auth):
     response = client.post(
         "/api/v1/admin/indikator",
@@ -177,6 +182,7 @@ def test_bulan_rilis_hanya_pemisah_berarti_kosong(client, auth):
     assert client.get("/api/v1/admin/indikator/ISV-999", headers=auth).json()["bulan_rilis"] is None
 
 
+@pytest.mark.kasus("KB-15")
 def test_bulan_rilis_tidak_cocok_ditolak_422(client, auth):
     response = client.put(
         "/api/v1/admin/indikator/ISV-999",
@@ -187,6 +193,7 @@ def test_bulan_rilis_tidak_cocok_ditolak_422(client, auth):
     assert "2 bulan rilis" in response.json()["detail"]
 
 
+@pytest.mark.kasus("KB-15")
 def test_periodisitas_asing_ditolak_422(client, auth):
     response = client.put(
         "/api/v1/admin/indikator/ISV-999",
@@ -196,6 +203,7 @@ def test_periodisitas_asing_ditolak_422(client, auth):
     assert response.status_code == 422
 
 
+@pytest.mark.kasus("KB-19")
 def test_hapus_ikut_membuang_histori_nilainya(client, auth):
     """Indikator berisi nilai TETAP boleh dihapus; konfirmasi yang jadi penjaganya.
 
@@ -233,6 +241,7 @@ def test_hapus_tidak_menyentuh_indikator_lain(client, auth):
     assert client.get("/api/v1/admin/indikator/ISV-001", headers=auth).status_code == 200
 
 
+@pytest.mark.kasus("KB-16")
 def test_hapus_tanpa_konfirmasi_ditolak(client, auth):
     response = client.delete("/api/v1/admin/indikator/ISV-999", headers=auth)
     assert response.status_code == 400
