@@ -40,6 +40,7 @@ PESAN_PASSWORD_PENDEK = PESAN_PANJANG_PASSWORD
 # membocorkan username mana yang terdaftar.
 PESAN_KREDENSIAL_SALAH = "Username atau kata sandi salah"
 PESAN_SANDI_LAMA_SALAH = "Kata sandi saat ini salah"
+PESAN_SANDI_SAMA = "Kata sandi baru harus berbeda dari yang lama"
 PESAN_TERLALU_SERING = "Terlalu banyak percobaan masuk. Coba lagi beberapa saat lagi."
 NAMA_COOKIE_SEGAR = "sebatik_segar"
 # Cookie hanya dikirim ke jalur yang benar-benar memakainya.
@@ -132,6 +133,11 @@ def ganti_password(
     if not verifikasi_password(password_lama, akun.password_hash):
         catat_peristiwa("ganti_password", pengguna_id=akun.id, hasil="sandi_lama_salah")
         return Ditolak(401, PESAN_SANDI_LAMA_SALAH)
+    # Tanpa pagar ini, sandi reset yang diketahui admin bisa "diganti" menjadi
+    # dirinya sendiri dan kewajiban ganti sandi kehilangan maknanya.
+    if verifikasi_password(password_baru, akun.password_hash):
+        catat_peristiwa("ganti_password", pengguna_id=akun.id, hasil="sandi_sama")
+        return Ditolak(422, PESAN_SANDI_SAMA)
     repo_pengguna.ganti_password(akun, hash_password(password_baru), wajib_ganti=False)
     session.commit()
     catat_peristiwa("ganti_password", pengguna_id=akun.id, hasil="berhasil")

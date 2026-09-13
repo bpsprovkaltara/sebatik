@@ -92,3 +92,17 @@ def test_peran_di_luar_peran_internal_ditolak(admin, peran):
     # PENGUNJUNG adalah peran semu tamu; akun ber-peran itu terkunci selamanya
     # karena rute ganti sandi hanya menerima PERAN_INTERNAL.
     assert admin.buat_akun("akun.aneh", peran, BULUNGAN).status_code == 422
+
+
+@pytest.mark.kasus("KB-11")
+def test_ganti_sandi_ke_sandi_yang_sama_ditolak(admin, operator):
+    assert operator.ganti_sandi(SANDI, SANDI).status_code == 422
+
+    # Jalur yang paling berbahaya: sandi reset yang diketahui admin tidak boleh
+    # "diganti" menjadi dirinya sendiri untuk melewati kewajiban ganti sandi.
+    harus(admin.reset_sandi(admin.id_akun("operator.6501"), SANDI_RESET), 200)
+    harus(operator.masuk(SANDI_RESET), 200)
+    respons = operator.ganti_sandi(SANDI_RESET, SANDI_RESET)
+    assert respons.status_code == 422
+    assert "berbeda" in respons.json()["detail"]
+    assert operator.get("/api/v1/admin/usulan").status_code == 403
