@@ -15,11 +15,12 @@ from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
-from ..models import KODE_PROVINSI, JenisNilai, Peran, StatusVerifikasi, UsulanNilai
+from ..models import KODE_PROVINSI, Indikator, JenisNilai, Peran, StatusVerifikasi, UsulanNilai
 from ..repositories import nilai as repo_nilai
 from ..repositories import tata_kelola as repo_tata_kelola
 from . import Penolakan
 from . import bukti as svc_bukti
+from . import periode as svc_periode
 
 KEPUTUSAN_SAH = (StatusVerifikasi.DISETUJUI, StatusVerifikasi.DITOLAK)
 
@@ -66,6 +67,23 @@ def periksa_keputusan(
     if keputusan == StatusVerifikasi.DITOLAK and not alasan:
         return Penolakan(422, "Alasan wajib untuk penolakan")
     return None
+
+
+def periksa_periode_saat_disetujui(indikator: Indikator, usulan: UsulanNilai) -> Penolakan | None:
+    """Periodisitas bisa diubah admin selama usulan menunggu; yang disetujui harus sah hari ini.
+
+    Penolakan tetap selalu boleh — hanya persetujuan yang akan menulis baris
+    berperiode tidak sah ke tabel fakta.
+    """
+    penolakan = svc_periode.periksa_periode_indikator(indikator, jenis=usulan.jenis, periode=usulan.periode)
+    if penolakan is None:
+        return None
+    return Penolakan(
+        409,
+        "Periodisitas indikator berubah sejak usulan dikirim — tolak usulan ini dan minta operator "
+        f"mengirim ulang ({penolakan.pesan})",
+    )
+
 
 
 def putuskan(

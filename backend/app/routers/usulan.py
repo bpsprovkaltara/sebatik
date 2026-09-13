@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from ..deps import get_session, id_terautentikasi, wajib_peran
-from ..models import Peran
+from ..models import Peran, StatusVerifikasi
 from ..repositories import indikator as repo_indikator
 from ..repositories import tata_kelola as repo_tata_kelola
 from ..repositories import wilayah as repo_wilayah
@@ -182,5 +182,11 @@ def verifikasi_usulan(
     if penolakan:
         raise HTTPException(penolakan.kode, penolakan.pesan)
 
+    if keputusan == StatusVerifikasi.DISETUJUI:
+        indikator = repo_indikator.ambil(session, usulan.id_indikator)
+        if indikator is not None:
+            penolakan = svc_verifikasi.periksa_periode_saat_disetujui(indikator, usulan)
+            if penolakan:
+                raise HTTPException(penolakan.kode, penolakan.pesan)
     svc_verifikasi.putuskan(session, usulan, keputusan=keputusan, alasan=alasan, verifikator_id=verifikator_id)
     return {"status": keputusan}

@@ -57,3 +57,15 @@ def test_hapus_ditolak_selama_batch_massal_menunggu_memuat_indikator(admin, oper
 
     harus(verifikator.putuskan_massal(batch_id, "DITOLAK", "uji hapus"), 200)
     harus(admin.hapus_indikator("ISV-002"), 200)
+
+
+@pytest.mark.kasus("KB-21")
+def test_periodisitas_berubah_sebelum_usulan_diputus(admin, operator, verifikator):
+    usulan_id = harus(operator.kirim_usulan("ISV-002", tahun=2024, nilai="7.1", periode="2"), 200).json()["id"]
+    harus(admin.perbarui_indikator("ISV-002", "Tingkat kemiskinan", periodisitas="TAHUNAN"), 200)
+
+    respons = verifikator.putuskan(usulan_id, "DISETUJUI")
+    assert respons.status_code == 409
+    assert "Periodisitas" in respons.json()["detail"]
+
+    harus(verifikator.putuskan(usulan_id, "DITOLAK", "periodisitas berubah"), 200)
