@@ -143,7 +143,7 @@ OPERATOR (wilayah) -> MENUNGGU_VERIFIKASI -> VERIFIKATOR/ADMIN -> DISETUJUI / DI
 
 ## Pengujian
 
-- Backend: `python -m pytest` (427 tes, cakupan 82%). Tes kontrak berjalan di atas benih uji sendiri sehingga tidak memerlukan `data/`.
+- Backend: `python -m pytest` (760 tes, 3 dilewati, cakupan 89%). Tes kontrak berjalan di atas benih uji sendiri sehingga tidak memerlukan `data/`.
 - CI menjalankan `pytest --cov=backend/app --cov=src --cov-fail-under=80`; menurunkan cakupan di bawah 80% membuat CI merah.
 - Tiga tes memerlukan berkas nyata dan melewatkan dirinya bila `data/` kosong: integrasi ETL dan dua regresi isi beranda.
 - Frontend: `pnpm test` (Vitest) dan `pnpm lint` di `frontend/`.
