@@ -1,0 +1,4 @@
+# Uji E2E lokal (docs/pengujian/e2e-lokal.md). Hanya dipakai lewat CDP ke Chrome
+# yang sudah terbuka: JANGAN jalankan `playwright install`.
+-r requirements-dev.txt
+playwright==1.62.0
