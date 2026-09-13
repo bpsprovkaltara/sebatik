@@ -11,11 +11,11 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from ..models import KODE_PROVINSI, PERAN, Pengguna, Peran
+from ..models import KODE_PROVINSI, Pengguna, Peran
 from ..repositories import pengguna as repo_pengguna
 from ..repositories import tata_kelola as repo_tata_kelola
 from ..repositories import wilayah as repo_wilayah
-from ..security import PESAN_PANJANG_PASSWORD, hash_password, password_memenuhi_syarat
+from ..security import PERAN_INTERNAL, PESAN_PANJANG_PASSWORD, hash_password, password_memenuhi_syarat
 from . import Penolakan
 
 PESAN_PASSWORD_PENDEK = PESAN_PANJANG_PASSWORD
@@ -25,7 +25,9 @@ PERAN_BERWILAYAH = (Peran.OPERATOR, Peran.VERIFIKATOR)
 
 def periksa_pembuatan(*, peran: str, wilayah_aktif: bool, wilayah_kode: str | None, password: str) -> Penolakan | None:
     """Semua aturan yang membatasi akun seperti apa yang boleh dibuat."""
-    if peran not in tuple(PERAN):
+    # PERAN_INTERNAL, bukan PERAN: PENGUNJUNG adalah peran semu tamu, dan akun
+    # ber-peran itu tidak akan pernah bisa memakai rute ganti sandi.
+    if peran not in PERAN_INTERNAL:
         return Penolakan(422, "Peran tidak valid")
     if peran in PERAN_BERWILAYAH and not wilayah_aktif:
         return Penolakan(422, "Wilayah wajib dan harus aktif")

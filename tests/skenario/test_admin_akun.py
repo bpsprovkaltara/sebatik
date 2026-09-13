@@ -84,3 +84,11 @@ def test_ganti_sandi_dengan_sandi_lama_salah(operator):
 def test_akun_yang_tidak_ada(admin):
     assert admin.ubah_status(99999, False).status_code == 404
     assert admin.reset_sandi(99999, SANDI_RESET).status_code == 404
+
+
+@pytest.mark.kasus("KB-04")
+@pytest.mark.parametrize("peran", ["PENGUNJUNG", "SUPERADMIN"])
+def test_peran_di_luar_peran_internal_ditolak(admin, peran):
+    # PENGUNJUNG adalah peran semu tamu; akun ber-peran itu terkunci selamanya
+    # karena rute ganti sandi hanya menerima PERAN_INTERNAL.
+    assert admin.buat_akun("akun.aneh", peran, BULUNGAN).status_code == 422

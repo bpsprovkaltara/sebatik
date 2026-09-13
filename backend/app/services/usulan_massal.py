@@ -25,10 +25,11 @@ from typing import Any
 from openpyxl import Workbook
 from sqlalchemy.orm import Session
 
-from ..models import StatusVerifikasi
+from ..models import KODE_PROVINSI, StatusVerifikasi
 from ..repositories import indikator as repo_indikator
 from ..repositories import nilai as repo_nilai
 from ..repositories import tata_kelola as repo_tata_kelola
+from . import Penolakan
 from . import bukti as svc_bukti
 from . import unggahan as svc_unggahan
 
@@ -77,6 +78,18 @@ def _baris_header(konfig: Any) -> tuple[list[Any], list[Any]]:
         if grup.kolom_akhir_label:
             bawah.append(grup.kolom_akhir_label)
     return atas, bawah
+
+
+def periksa_wilayah_massal(wilayah_kode: str) -> Penolakan | None:
+    """Pemenuhan Data adalah berkas kab/kota (workbook.yaml bagian `pemenuhan`).
+
+    Nilai massal masuk tanpa `usulan_id`, jadi angka provinsi yang lewat jalur
+    ini kehilangan perlindungan dari unggahan Excel admin. Operator provinsi
+    mengirim angkanya lewat usulan tunggal, yang tercatat asal usulannya.
+    """
+    if wilayah_kode == KODE_PROVINSI:
+        return Penolakan(422, "Usulan massal hanya untuk kabupaten/kota; angka provinsi dikirim lewat usulan tunggal")
+    return None
 
 
 def susun_template(session: Session, wilayah_kode: str) -> bytes:

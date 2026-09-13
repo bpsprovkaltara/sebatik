@@ -9,7 +9,7 @@ from backend.app.config import settings
 from backend.app.models import JenisNilai, NilaiIndikator
 
 from .aktor import harus
-from .benih import BULUNGAN
+from .benih import BULUNGAN, PROVINSI
 from .berkas import workbook_pemenuhan
 
 
@@ -46,3 +46,18 @@ def test_batch_menimpa_nilai_usulan_tunggal_dengan_asal_terlihat(dunia, operator
     assert baris.nilai == 209.057
     # Dikunci (spec KB-46): batch tidak membawa provenansi usulan tunggal.
     assert baris.usulan_id is None
+
+
+@pytest.mark.kasus("KB-02")
+def test_operator_provinsi_tidak_memakai_usulan_massal(operator_provinsi):
+    template = operator_provinsi.unduh_template()
+    assert template.status_code == 422
+    assert "kabupaten/kota" in template.json()["detail"]
+    assert operator_provinsi.unggah_massal(workbook_pemenuhan(PROVINSI)).status_code == 422
+
+
+@pytest.mark.kasus("KB-02")
+def test_operator_provinsi_tetap_boleh_usulan_tunggal(operator_provinsi):
+    usulan_id = harus(operator_provinsi.kirim_usulan("ISV-001", nilai="101.5"), 200).json()["id"]
+    baris = next(x for x in operator_provinsi.daftar_usulan() if x["id"] == usulan_id)
+    assert baris["wilayah_kode"] == PROVINSI

@@ -39,9 +39,12 @@ MIME_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 def _wilayah_operator(pengguna: ProfilPengguna) -> str:
-    """Operator tanpa wilayah tidak punya sheet untuk diisi maupun diunggah."""
+    """Operator tanpa wilayah tidak punya sheet; operator provinsi tidak memakai jalur massal."""
     if not pengguna.wilayah_kode:
         raise HTTPException(422, "Akun operator belum terikat ke satu wilayah")
+    penolakan = svc.periksa_wilayah_massal(pengguna.wilayah_kode)
+    if penolakan:
+        raise HTTPException(penolakan.kode, penolakan.pesan)
     return pengguna.wilayah_kode
 
 
