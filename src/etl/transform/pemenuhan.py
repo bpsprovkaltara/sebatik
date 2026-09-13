@@ -13,6 +13,7 @@ daripada menemukan angka hilang setelah verifikator menyetujui.
 from __future__ import annotations
 
 import io
+import math
 import re
 from typing import Any
 
@@ -30,16 +31,24 @@ _PENANDA_TIDAK = "tidak"
 
 
 def _angka(sel: Any, konteks: str) -> float:
-    """Terima angka Excel, teks '2,44', dan ' 334,38 '; tolak selain itu keras."""
+    """Terima angka Excel, teks '2,44', dan ' 334,38 '; tolak selain itu keras.
+
+    `float()` menerima teks 'nan', 'inf', dan '1e309'; tak satu pun angka
+    indikator, jadi ditolak seperti teks sampah lainnya.
+    """
     if isinstance(sel, bool):
         raise DatasetTidakValid(f"Nilai tidak dapat dibaca pada {konteks}: {sel!r}")
     if isinstance(sel, int | float):
-        return float(sel)
-    teks = str(sel).strip().replace(",", ".")
-    try:
-        return float(teks)
-    except ValueError as exc:
-        raise DatasetTidakValid(f"Nilai tidak dapat dibaca pada {konteks}: {sel!r}") from exc
+        hasil = float(sel)
+    else:
+        teks = str(sel).strip().replace(",", ".")
+        try:
+            hasil = float(teks)
+        except ValueError as exc:
+            raise DatasetTidakValid(f"Nilai tidak dapat dibaca pada {konteks}: {sel!r}") from exc
+    if not math.isfinite(hasil):
+        raise DatasetTidakValid(f"Nilai tidak dapat dibaca pada {konteks}: {sel!r}")
+    return hasil
 
 
 def _kosong(sel: Any) -> bool:

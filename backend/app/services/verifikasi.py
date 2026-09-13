@@ -10,6 +10,7 @@ data dan tidak bisa terlewat oleh jalur pemanggilan baru.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from datetime import UTC, datetime
 
@@ -23,6 +24,11 @@ from . import bukti as svc_bukti
 from . import periode as svc_periode
 
 KEPUTUSAN_SAH = (StatusVerifikasi.DISETUJUI, StatusVerifikasi.DITOLAK)
+
+# Pagar kewajaran masukan form, bukan tata letak ETL: rentang tahun data tetap
+# hanya di workbook.yaml. Tujuannya menolak salah ketik seperti 0 atau 20245.
+TAHUN_MINIMUM = 1900
+TAHUN_MAKSIMUM = 2100
 
 
 def periksa_pengusulan(
@@ -38,6 +44,15 @@ def periksa_pengusulan(
     lingkup = wilayah_operator if peran == Peran.OPERATOR else wilayah_diminta
     if not lingkup:
         return Penolakan(422, "Wilayah tidak valid")
+    return None
+
+
+def periksa_angka(*, nilai: float, tahun: int) -> Penolakan | None:
+    """Form float menerima 'nan', 'inf', dan '1e309' (menjadi inf); tak satu pun angka indikator."""
+    if not math.isfinite(nilai):
+        return Penolakan(422, "Nilai harus berupa angka hingga")
+    if not TAHUN_MINIMUM <= tahun <= TAHUN_MAKSIMUM:
+        return Penolakan(422, f"Tahun harus di antara {TAHUN_MINIMUM} dan {TAHUN_MAKSIMUM}")
     return None
 
 

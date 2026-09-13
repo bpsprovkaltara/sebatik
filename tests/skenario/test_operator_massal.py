@@ -61,3 +61,9 @@ def test_operator_provinsi_tetap_boleh_usulan_tunggal(operator_provinsi):
     usulan_id = harus(operator_provinsi.kirim_usulan("ISV-001", nilai="101.5"), 200).json()["id"]
     baris = next(x for x in operator_provinsi.daftar_usulan() if x["id"] == usulan_id)
     assert baris["wilayah_kode"] == PROVINSI
+
+
+@pytest.mark.kasus("KB-43")
+@pytest.mark.parametrize("sel", ["nan", "inf", "#DIV/0!"])
+def test_sel_bukan_angka_hingga_ditolak(operator, sel):
+    assert operator.unggah_massal(workbook_pemenuhan(BULUNGAN, nilai_2024=sel)).status_code == 422

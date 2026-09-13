@@ -50,6 +50,9 @@ async def kirim_usulan(
     )
     if penolakan:
         raise HTTPException(penolakan.kode, penolakan.pesan)
+    penolakan = svc_verifikasi.periksa_angka(nilai=nilai, tahun=tahun)
+    if penolakan:
+        raise HTTPException(penolakan.kode, penolakan.pesan)
     indikator = repo_indikator.ambil(session, id_indikator)
     if indikator is None:
         raise HTTPException(404, "Indikator tidak ditemukan")

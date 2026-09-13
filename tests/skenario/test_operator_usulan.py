@@ -102,3 +102,25 @@ def test_operator_tidak_menjangkau_usulan_operator_lain(operator, operator_lain)
 def test_admin_mengusulkan_wajib_menyebut_wilayah(admin):
     assert admin.kirim_usulan("ISV-001").status_code == 422
     harus(admin.kirim_usulan("ISV-001", wilayah_kode=PROVINSI), 200)
+
+
+@pytest.mark.kasus("KB-33")
+@pytest.mark.parametrize("nilai", ["nan", "inf", "-inf", "1e309"])
+def test_nilai_tak_hingga_ditolak(operator, nilai):
+    respons = operator.kirim_usulan(nilai=nilai)
+    assert respons.status_code == 422
+    assert "hingga" in respons.json()["detail"]
+
+
+@pytest.mark.kasus("KB-34")
+@pytest.mark.parametrize("tahun", ["0", "1899", "2101"])
+def test_tahun_di_luar_pagar_kewajaran_ditolak(operator, tahun):
+    respons = operator.kirim_usulan(tahun=tahun)
+    assert respons.status_code == 422
+    assert "Tahun" in respons.json()["detail"]
+
+
+@pytest.mark.kasus("KB-34")
+@pytest.mark.parametrize("tahun", ["1900", "2100"])
+def test_tahun_di_tepi_pagar_diterima(operator, tahun):
+    harus(operator.kirim_usulan(tahun=tahun), 200)
