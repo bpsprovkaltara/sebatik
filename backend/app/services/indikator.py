@@ -385,9 +385,7 @@ def _indikator_dalam_diff(ringkasan_diff: str | None) -> set[str]:
     except ValueError:
         return set()
     return {
-        baris["id"]
-        for bagian in ("nilai_baru", "nilai_berubah", "ketersediaan_baru")
-        for baris in diff.get(bagian, [])
+        baris["id"] for bagian in ("nilai_baru", "nilai_berubah", "ketersediaan_baru") for baris in diff.get(bagian, [])
     }
 
 
@@ -399,7 +397,9 @@ def periksa_antrean_penghapusan(session: Session, id_indikator: str) -> Penolaka
     disetujui.
     """
     menunggu = repo_tata_kelola.hitung_usulan_menunggu(session, id_indikator)
-    menunggu += sum(id_indikator in _indikator_dalam_diff(diff) for diff in repo_tata_kelola.diff_massal_menunggu(session))
+    menunggu += sum(
+        id_indikator in _indikator_dalam_diff(diff) for diff in repo_tata_kelola.diff_massal_menunggu(session)
+    )
     if menunggu:
         return Penolakan(
             409,

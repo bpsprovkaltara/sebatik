@@ -100,7 +100,6 @@ def periksa_periode_saat_disetujui(indikator: Indikator, usulan: UsulanNilai) ->
     )
 
 
-
 def putuskan(
     session: Session,
     usulan: UsulanNilai,
