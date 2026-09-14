@@ -36,6 +36,12 @@ python -m backend.app.cli perbarui-klasifikasi
 # ditambahkan migrasi 0005.
 python -m backend.app.cli perbarui-periode-satuan
 
+# Pasang bentuk LaTeX rumus perhitungan dari data/processed/rumus_latex_buku1.json
+# (modal metadata menampilkan rumus matematis KaTeX; tanpa ini hanya teks mentah
+# hasil ekstraksi PDF yang tampil). Dijalankan otomatis oleh docker-entrypoint.sh
+# dan pasang-sebatik.ps1; untuk instalasi lama yang sudah terisi cukup sekali:
+python -m scripts.perbarui_rumus_latex
+
 # Pindahkan data dari pemasangan SQLite lama
 python scripts/migrasi_ke_skema_target.py --periksa
 python scripts/migrasi_ke_skema_target.py --jalankan

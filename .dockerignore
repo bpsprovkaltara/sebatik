@@ -4,8 +4,11 @@ frontend/node_modules
 frontend/dist
 __pycache__
 .pytest_cache
-data/processed/arsip-unggahan
 backup
-data/
+# data/ dikecualikan, kecuali master rumus LaTeX yang dibutuhkan entrypoint.
+data/*
+!data/processed/
+data/processed/*
+!data/processed/rumus_latex_buku1.json
 tmp/
 .venv-sebatik/

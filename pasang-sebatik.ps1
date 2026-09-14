@@ -91,5 +91,10 @@ try {
 # Perintah ini aman dijalankan ulang karena melewati seed bila data sudah ada.
 & $Python -m backend.app.cli seed-indikator
 
+# Bentuk LaTeX rumus perhitungan tidak ada di workbook — diambil dari berkas
+# turunan Buku 1 yang di-commit. Idempoten dan hanya mengisi kolom yang masih
+# kosong; tanpa ini modal metadata menampilkan teks mentah ekstraksi PDF.
+& $Python -m scripts.perbarui_rumus_latex
+
 Write-Host ''
 Write-Host 'Pemasangan selesai. Catat sandi di atas, lalu jalankan .\jalankan-sebatik.ps1' -ForegroundColor Green

@@ -19,6 +19,9 @@ COPY --from=frontend /build/dist frontend/dist
 # tinggal di PostgreSQL (volume terpisah), sedangkan arsip unggahan dan bukti
 # dukung dipasang sebagai volume supaya tidak hilang saat image diganti.
 RUN mkdir -p /app/data/processed/arsip-unggahan /app/data/processed/bukti-dukung /app/backup
+# Master rumus LaTeX ikut dibawa ke image (data/ dikecualikan .dockerignore;
+# berkas ini di-allowlist) untuk langkah perbarui-rumus di entrypoint.
+COPY data/processed/rumus_latex_buku1.json data/processed/rumus_latex_buku1.json
 EXPOSE 8000
 # Entrypoint menjalankan migrasi Alembic (idempoten, dengan retry untuk race
 # startup basis data di Coolify) sebelum server nyala — pola yang sama dengan

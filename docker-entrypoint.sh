@@ -60,5 +60,12 @@ python -m backend.app.cli seed-indikator
 echo "[entrypoint] perbarui kelompok makro (idempoten)..."
 python -m backend.app.cli perbarui-kelompok-makro
 
+# Pasang bentuk LaTeX rumus perhitungan dari berkas turunan Buku 1 yang di-copy
+# ke image (lihat Dockerfile). Idempoten dan hanya mengisi kolom yang masih
+# kosong; tanpa langkah ini modal metadata menampilkan teks mentah hasil
+# ekstraksi PDF yang rusak, bukan rumus matematis KaTeX.
+echo "[entrypoint] perbarui rumus LaTeX (idempoten)..."
+python -m scripts.perbarui_rumus_latex
+
 echo "[entrypoint] menjalankan server."
 exec "$@"
