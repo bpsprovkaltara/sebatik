@@ -3375,7 +3375,7 @@ input[type="file"]::file-selector-button {
 }
 .file-field:hover { background: var(--brand-soft); border-color: var(--brand); }
 .file-field > span { display: block; font-size: var(--fs-caption); font-weight: 800; margin-bottom: 9px; }
-.file-field input { padding: 9px; background: var(--surface); }
+.file-field input { border: 0; background: var(--surface); }
 .file-field small { display: block; font-size: var(--fs-caption); color: var(--muted); margin-top: 7px; line-height: var(--lh-snug); }
 
 .role-summary h2 { font-size: var(--fs-xl); margin: 6px 0 var(--sp-5); }
@@ -4290,15 +4290,6 @@ input[type="file"]::file-selector-button {
 }
 .unggah-berkas { display: grid; gap: 7px; min-width: 0; }
 .unggah-berkas > span { color: var(--text-2); font-size: var(--fs-caption); font-weight: 800; }
-.unggah-berkas input[type="file"] {
-  width: 100%; padding: 10px 12px; border: 1px dashed var(--line-strong);
-  border-radius: var(--r-sm); background: var(--surface-2); color: var(--text); font: inherit;
-}
-.unggah-berkas input[type="file"]::file-selector-button {
-  margin-right: 10px; padding: 7px 12px; border: 1px solid var(--line-focus);
-  border-radius: var(--r-xs); background: var(--brand-soft); color: var(--brand-strong);
-  font: inherit; font-weight: 700; cursor: pointer;
-}
 .unggah-tombol {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   padding: 11px 20px; border: 0; border-radius: var(--r-sm);
