@@ -4036,22 +4036,14 @@ input[type="file"]::file-selector-button {
 
 .smart-select { position: relative; display: flex; min-width: 0; }
 .smart-select-control {
-  width: 100%;
   min-width: 0;
-  height: 42px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-2);
   padding: 0 11px 0 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--fs-sm);
   font-weight: 600;
   text-align: left;
-  transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease), background var(--dur-2) var(--ease);
 }
 .smart-select-control > span {
   min-width: 0;
@@ -4061,9 +4053,7 @@ input[type="file"]::file-selector-button {
 }
 .smart-select-control > span.is-placeholder { color: var(--muted-soft); font-weight: 500; }
 .smart-select-control > svg { flex: 0 0 auto; color: var(--muted); transition: transform var(--dur-2) var(--ease); }
-.smart-select-control:hover:not(:disabled) { border-color: var(--line-strong); }
-.smart-select-control:disabled { opacity: .55; cursor: not-allowed; }
-.smart-select.is-open .smart-select-control { border-color: var(--line-focus); box-shadow: 0 0 0 3px var(--brand-soft); }
+.smart-select:not(.is-open) > .smart-select-control:hover:not(:disabled) { border-color: var(--line-strong); }
 .smart-select.is-open .smart-select-control > svg { transform: rotate(180deg); color: var(--brand); }
 
 /* Posisinya dihitung oleh komponennya dan dipasang sebagai gaya sebaris; yang
