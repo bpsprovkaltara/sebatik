@@ -3318,12 +3318,7 @@ input[type="file"]::file-selector-button {
 .indicator-field > span:first-child { color: var(--text-2); font-size: var(--fs-caption); font-weight: 800; }
 .indicator-field-wide { grid-column: 1 / -1; }
 .indicator-form input:not([type="checkbox"]), .indicator-form select, .indicator-form textarea {
-  width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: var(--r-sm);
-  background: var(--surface); color: var(--text); font: inherit;
-}
-.indicator-form textarea { min-height: 88px; resize: vertical; }
-.indicator-form input:focus, .indicator-form select:focus, .indicator-form textarea:focus {
-  outline: 0; border-color: var(--line-focus); box-shadow: 0 0 0 3px var(--brand-soft);
+  background: var(--surface);
 }
 .indicator-toggle { display: flex; align-items: flex-start; gap: 11px; cursor: pointer; }
 .indicator-toggle input { position: absolute; opacity: 0; pointer-events: none; }
