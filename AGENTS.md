@@ -147,7 +147,7 @@ OPERATOR (wilayah) -> MENUNGGU_VERIFIKASI -> VERIFIKATOR/ADMIN -> DISETUJUI / DI
 - CI menjalankan `pytest --cov=backend/app --cov=src --cov-fail-under=80`; menurunkan cakupan di bawah 80% membuat CI merah.
 - Tiga tes memerlukan berkas nyata dan melewatkan dirinya bila `data/` kosong: integrasi ETL dan dua regresi isi beranda.
 - Skenario operasional Admin dan Operator ada di `tests/skenario/` (setiap tes memakai salinan basis data sendiri; tulis alur lewat `Aktor`). Kasus batas resmi ada di `docs/pengujian/katalog-kasus-batas.md`; tes pembuktinya ditandai `@pytest.mark.kasus("KB-nn")` dan `tests/unit/test_katalog_kasus.py` memastikan keduanya cocok dua arah — kasus baru wajib masuk katalog sekaligus tesnya.
-- E2E browser (`tests/e2e/`) hanya dijalankan manual di mesin pengembang lewat CDP ke Chrome yang sudah terbuka; lihat `docs/pengujian/e2e-lokal.md`. CI tidak menjalankannya.
+- E2E browser (`tests/e2e/`) hanya dijalankan manual di mesin pengembang lewat CDP ke Chrome (protokol sakelar `chrome://inspect` belum didukung Playwright 1.62 — pakai instance Chrome ber-profil sementara dengan flag klasik, lihat `docs/pengujian/e2e-lokal.md`). CI tidak menjalankannya.
 - Frontend: `pnpm test` (Vitest) dan `pnpm lint` di `frontend/`.
 - CI (`.github/workflows/ci.yml`) menjalankan ruff, mypy, migrasi Alembic naik-turun terhadap PostgreSQL sungguhan, pytest, serta lint/test/build frontend.
 
