@@ -1837,6 +1837,64 @@ html:has(.home-app) { scroll-snap-type: y proximity; }
    16. Kontrol formulir umum
    -------------------------------------------------------------------------- */
 
+/* Sumber tunggal bentuk kotak isian: kotak teks, angka, tanggal, area teks,
+   `<select>` native, dan pemicu SmartSelect memakai kotak yang sama persis
+   secara baku (tinggi, radius, border, latar `--surface`, jenis huruf, cincin
+   fokus). Konteks yang duduk langsung di atas panel `--surface` (mis.
+   `.role-form`, `.role-login`, modal ganti sandi) membalik latarnya ke
+   `--surface-2` lewat satu baris override di bagiannya masing-masing —
+   itu bukan bug, itu supaya kotak isian tetap kontras dengan kartu di
+   belakangnya. Jangan ulangi properti di bawah ini di kelas lain. */
+input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], [type="range"], [type="color"]),
+select,
+textarea,
+.smart-select-control {
+  width: 100%;
+  height: 42px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease), background var(--dur-2) var(--ease);
+}
+textarea { height: auto; min-height: 92px; padding-block: 12px; resize: vertical; }
+input::placeholder, textarea::placeholder { color: var(--muted-soft); }
+input:disabled, select:disabled, textarea:disabled, .smart-select-control:disabled { opacity: .55; cursor: not-allowed; }
+input:focus, select:focus, textarea:focus, .smart-select.is-open .smart-select-control {
+  outline: 0;
+  border-color: var(--line-focus);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+/* Isian berkas: bingkai putus-putus dan sumur `--surface-2` sebagai bentuk
+   dasarnya; tombol pemilih berkas bawaan sistem digambar ulang lewat
+   `::file-selector-button` supaya senada dengan tombol lain di aplikasi
+   (dukungan browser: Chrome/Firefox/Safari versi terkini — sudah sejalan
+   dengan pemakaian `color-mix()`/`:where()` yang sama modernnya di berkas ini). */
+input[type="file"] {
+  width: 100%;
+  height: auto;
+  padding: 10px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+}
+input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  padding: 7px 12px;
+  border: 1px solid var(--line-focus);
+  border-radius: var(--r-xs);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 /* `.select` dan `.field-input` sudah tidak ada pemakainya: seluruh menu jatuh
    di aplikasi ini kini memakai `SmartSelect` (lihat bagian 26b). Yang tersisa
    di sini hanya pembungkus sepasang menu. */
