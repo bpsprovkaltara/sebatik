@@ -3993,10 +3993,10 @@ input[type="file"]::file-selector-button {
 .password-modal header p { color: var(--muted); font-size: var(--fs-caption); line-height: var(--lh-normal); }
 .password-modal-close { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: var(--r-sm); background: var(--surface-2); color: var(--muted); }
 .password-modal-field { display: grid; gap: 8px; margin-top: var(--sp-6); color: var(--text-2); font-size: var(--fs-caption); font-weight: 750; }
-.password-modal-secret { display: grid; grid-template-columns: 1fr auto; align-items: center; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease); }
+.password-modal-secret { display: grid; grid-template-columns: 1fr auto; align-items: center; height: 42px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease); }
 .password-modal-secret:focus-within { border-color: var(--line-focus); box-shadow: 0 0 0 3px var(--brand-soft); }
-.password-modal-secret input { min-width: 0; padding: 13px 14px; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: var(--fs-sm); }
-.password-modal-secret button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); }
+.password-modal-secret input { min-width: 0; height: 100%; padding: 0 14px; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: var(--fs-sm); }
+.password-modal-secret button { width: 42px; height: 42px; display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); }
 .password-rule { display: flex; align-items: center; gap: 7px; margin-top: 9px; color: var(--muted); font-size: var(--fs-label); }
 .password-rule.is-valid { color: var(--success); }
 .password-modal footer { display: flex; justify-content: flex-end; gap: var(--sp-2); margin-top: var(--sp-6); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
