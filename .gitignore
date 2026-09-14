@@ -35,3 +35,4 @@ backup/
 
 # Ruang kerja agen (ledger, brief, laporan) — lokal, tidak ikut repo
 .superpowers/
+.DS_Store

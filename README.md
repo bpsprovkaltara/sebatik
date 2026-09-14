@@ -19,6 +19,18 @@ tidak dapat dilihat lagi. Semua akun wajib mengganti sandi saat login pertama.
 
 Untuk pengembangan frontend, jalankan `pnpm dev` di folder `frontend`; permintaan `/api` akan diteruskan ke FastAPI pada port 8000.
 
+### macOS (mode pengembangan)
+
+Jalankan sekali untuk memberi izin eksekusi, lalu gunakan peluncur:
+
+```sh
+chmod +x run-dev-mac.sh
+./run-dev-mac.sh
+```
+
+Frontend pengembangan tersedia di `http://localhost:5173`. Tekan `Ctrl-C`
+untuk menghentikan backend dan frontend sekaligus.
+
 ## Basis data
 
 Skema dikelola Alembic. Tidak ada migrasi yang berjalan otomatis saat aplikasi dimulai.
