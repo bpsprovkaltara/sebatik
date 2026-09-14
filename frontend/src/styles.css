@@ -1908,19 +1908,7 @@ input[type="file"]::file-selector-button {
   text-transform: uppercase;
   color: var(--muted);
 }
-.field select, .field input {
-  width: 100%;
-  max-width: none;
-  height: 42px;
-  padding: 0 13px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--fs-sm);
-  transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
-}
-.field select:focus, .field input:focus { outline: 0; border-color: var(--line-focus); box-shadow: 0 0 0 3px var(--brand-soft); }
+.field select, .field input { max-width: none; }
 
 
 /* ----------------------------------------------------------------------------
