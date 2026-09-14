@@ -27,6 +27,9 @@ class Settings(BaseSettings):
         env_file=".env",
         env_prefix="SEBATIK_",
         env_file_encoding="utf-8",
+        # Nilai env kosong diperlakukan seperti tidak ada, sehingga variabel
+        # yang sengaja dikosongkan tidak menimpa bawaan yang lebih masuk akal.
+        env_ignore_empty=True,
         extra="ignore",
     )
 
@@ -54,6 +57,20 @@ class Settings(BaseSettings):
     kode_provinsi: str = "65"
     max_bukti_bytes: int = 10 * 1024 * 1024
     max_unggah_bytes: int = 30 * 1024 * 1024
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _pakai_driver_psycopg(cls, value: object) -> object:
+        """Terjemahkan `postgres://` ke `postgresql+psycopg://`.
+
+        Pengguna tidak perlu mengingat sufiks driver; aplikasi yang menetapkan
+        psycopg, mengikuti konvensi template full-stack FastAPI.
+        """
+        if isinstance(value, str):
+            for skema in ("postgres://", "postgresql://"):
+                if value.startswith(skema):
+                    return value.replace(skema, "postgresql+psycopg://", 1)
+        return value
 
     @field_validator("cors_origins", "secret_keys", mode="before")
     @classmethod
