@@ -3253,21 +3253,9 @@ input[type="file"]::file-selector-button {
 .workspace-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .75fr); gap: var(--sp-5); }
 .role-form { display: grid; gap: var(--sp-3); align-content: start; }
 .role-form .section-head { margin-bottom: var(--sp-1); }
-.role-form .smart-select-control { height: auto; }
 .role-form input, .role-form select, .role-form textarea, .role-form .smart-select-control {
-  width: 100%;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
   background: var(--surface-2);
-  color: var(--text);
-  padding: 12px 14px;
-  font-size: var(--fs-sm);
-  transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
 }
-.role-form input:focus, .role-form select:focus, .role-form textarea:focus, .role-form .is-open .smart-select-control {
-  outline: 0; border-color: var(--line-focus); box-shadow: 0 0 0 3px var(--brand-soft);
-}
-.role-form textarea { min-height: 92px; resize: vertical; }
 .form-hint { color: var(--muted); font-size: var(--fs-caption); line-height: var(--lh-snug); }
 .role-form > button {
   border: 0;
