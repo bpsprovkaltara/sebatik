@@ -11,7 +11,7 @@ import {Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tool
 import {CardRail} from '../components/home/CardRail'
 import {Shell} from '../components/layout/Shell'
 import {KaltaraMap} from '../components/maps/KaltaraMap'
-import {growthTone, keteranganSatuan, stripUnit, teksPerbandingan, valueLabel, valueParts, valueTone} from '../lib/format'
+import {growthTone, keteranganSatuan, stripUnit, tanpaRilisTercatat, teksPerbandingan, valueLabel, valueParts, valueTone} from '../lib/format'
 
 export default function InsightPage(){
   const [data,setData]=useState(null),[indicator,setIndicator]=useState(''),[region,setRegion]=useState('65'),
@@ -77,7 +77,7 @@ export default function InsightPage(){
                 ditampilkan memang diambil dari periode terakhir yang disetujui,
                 bukan dari tahunnya secara utuh. Menulis "2025" saja membuat
                 angka semesteran terbaca seolah angka setahun penuh. */}
-            <span>{x.label_periode||x.tahun||'Belum ada tahun'}</span>
+            <span>{tanpaRilisTercatat(x.label_periode)||x.tahun||'Belum ada tahun'}</span>
             <strong className={valueTone(x.nilai).trim()}>
               <span>{nilai.number}</span>
               {nilai.unit&&<small className={`selector-unit${nilai.unit==='%'?' is-symbol':''}`}>{nilai.unit}</small>}

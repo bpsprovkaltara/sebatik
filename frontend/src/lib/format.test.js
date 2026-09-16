@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest'
 
 import {
   dateText, enumeratedParts, growthTone, hasNumber, indicatorTitle, keteranganKartu, keteranganSatuan,
-  labelPerubahan, satuanRingkas, softNumber, stripUnit, teksPerbandingan, valueLabel, valueTone,
+  labelPerubahan, satuanRingkas, softNumber, stripUnit, tanpaRilisTercatat, teksPerbandingan, valueLabel, valueTone,
 } from './format'
 
 describe('valueLabel', () => {
@@ -81,8 +81,18 @@ describe('keterangan kartu dan perbandingan', () => {
     expect(keteranganKartu({satuan: 'Persen (%)', label_periode: null})).toBe('Satuan: Persen')
   })
 
+  it('membuang akhiran "(rilis tidak tercatat)" pada tampilan makro', () => {
+    expect(tanpaRilisTercatat('Tahun 2025 (rilis tidak tercatat)')).toBe('Tahun 2025')
+    expect(tanpaRilisTercatat('Agustus 2025')).toBe('Agustus 2025')
+    expect(tanpaRilisTercatat(null)).toBe('')
+    expect(keteranganKartu({satuan: 'Persen (%)', label_periode: 'Tahun 2025 (rilis tidak tercatat)'}))
+      .toBe('Satuan: Persen · Tahun 2025')
+  })
+
   it('menulis pembanding periode yang sama', () => {
-    expect(teksPerbandingan({...tpt, perubahan: -0.05})).toBe('0,05 poin persen vs Agustus 2024')
+    expect(teksPerbandingan({...tpt, perubahan: -0.05})).toBe('0,05 poin persen (Agustus 2024)')
+    expect(teksPerbandingan({...tpt, pembanding_label: 'Tahun 2024 (rilis tidak tercatat)', perubahan: -0.05}))
+      .toBe('0,05 poin persen (Tahun 2024)')
   })
 
   it('menyatakan pembanding yang belum ada, bukan diam', () => {

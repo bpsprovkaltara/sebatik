@@ -41,15 +41,24 @@ export const labelPerubahan=(selisih,satuan)=>{
   return ringkas?`${angka} ${ringkas}`:angka
 }
 
-export const keteranganKartu=item=>[keteranganSatuan(item.satuan),item.label_periode].filter(Boolean).join(' · ')
+/* Nilai lama indikator berkala tanpa catatan rilis berlabel "Tahun 2025 (rilis
+   tidak tercatat)" dari server. Di tampilan makro keterangan itu hanya bunyi
+   tanpa makna — tidak ada informasi yang ditambahkan di luar tahunnya — jadi
+   akhiran "(rilis tidak tercatat)" dibuang. Tampilan lain (Capaian, Explorer)
+   tetap memakai label jujur dari backend. */
+export const tanpaRilisTercatat=label=>(label||'').replace(/ \(rilis tidak tercatat\)$/,'')
 
-/* Pembanding selalu periode yang sama tahun lalu (dipilih server). Bila datanya
-   belum ada, kartu mengatakannya terang-terangan alih-alih diam atau diam-diam
+export const keteranganKartu=item=>[keteranganSatuan(item.satuan),item.label_periode&&tanpaRilisTercatat(item.label_periode)].filter(Boolean).join(' · ')
+
+/* Pembanding selalu periode yang sama tahun lalu (dipilih server). Arah selisih
+   (naik/turun) sudah ditandai panah di luar teks, jadi teks cukup menyebut
+   selisih dan periode pembandingnya tanpa kata "vs". Bila datanya belum ada,
+   kartu mengatakannya terang-terangan alih-alih diam atau diam-diam
    membandingkan dengan angka tahunan. */
 export const teksPerbandingan=item=>{
   if(item.perubahan!==null&&item.perubahan!==undefined)
-    return `${labelPerubahan(item.perubahan,item.satuan)} vs ${item.pembanding_label||'tahun sebelumnya'}`
-  if(item.pembanding_label)return `Pembanding ${item.pembanding_label} belum tersedia`
+    return `${labelPerubahan(item.perubahan,item.satuan)} (${tanpaRilisTercatat(item.pembanding_label)||'tahun sebelumnya'})`
+  if(item.pembanding_label)return `Pembanding ${tanpaRilisTercatat(item.pembanding_label)} belum tersedia`
   return item.keterangan||'Perbandingan belum tersedia'
 }
 

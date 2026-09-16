@@ -49,12 +49,23 @@ describe('MacroCards', () => {
     render(<MacroCards items={[tpt]} loading={false} />)
     expect(wadah.textContent).toContain('3,85%')
     expect(wadah.textContent).toContain('Satuan: Persen · Agustus 2025')
-    expect(wadah.textContent).toContain('0,05 poin persen vs Agustus 2024')
+    expect(wadah.textContent).toContain('0,05 poin persen (Agustus 2024)')
     expect(wadah.textContent).not.toContain('Semester 1;Semester 2')
   })
 
   it('menyatakan pembanding yang belum tersedia', () => {
     render(<MacroCards items={[{...tpt, perubahan: null, arah_perubahan: 'TIDAK_ADA_DATA'}]} loading={false} />)
     expect(wadah.textContent).toContain('Pembanding Agustus 2024 belum tersedia')
+  })
+
+  it('tidak menampilkan "(rilis tidak tercatat)" pada label periode maupun pembanding', () => {
+    render(<MacroCards items={[{
+      ...tpt,
+      label_periode: 'Tahun 2025 (rilis tidak tercatat)',
+      pembanding_label: 'Tahun 2024 (rilis tidak tercatat)',
+    }]} loading={false} />)
+    expect(wadah.textContent).toContain('Satuan: Persen · Tahun 2025')
+    expect(wadah.textContent).toContain('0,05 poin persen (Tahun 2024)')
+    expect(wadah.textContent).not.toContain('rilis tidak tercatat')
   })
 })

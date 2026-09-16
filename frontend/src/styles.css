@@ -1970,9 +1970,14 @@ input[type="file"]::file-selector-button {
    tidak ada angka atau pita warna yang tertutup — dan itu yang membedakan
    kendali yang terbaca dari kendali yang mengganggu.
 
+   Lajurnya selebar tombol (42px) ditambah bantalan bayangan kartu (20px).
+   Bantalan rel memanjang ke dalam lajur ini lewat margin negatif; bila lajur
+   lebih sempit dari 42px, tombol yang buram menutupi bagian bayangan yang
+   sedang memudar dan membuatnya tampak terpotong di tepi tombol.
+
    Pembungkus ini sengaja hanya memuat rel; titik penanda berada di luarnya,
    sehingga `top: 50%` jatuh tepat di tengah tinggi kartu. */
-.macro-viewport { position: relative; padding-inline: 52px; }
+.macro-viewport { position: relative; padding-inline: 62px; }
 .macro-nav {
   position: absolute;
   top: 50%;
@@ -2010,10 +2015,18 @@ input[type="file"]::file-selector-button {
      properti itu sebagai penentu akhir dan mengabaikan opsi `behavior` yang
      dikirim dari JS — akibatnya pembaca yang meminta "kurangi gerak" tetap
      mendapat gulir beranimasi. Kelancaran diatur di JS saja. */
-  /* Ruang bagi bayangan kartu yang terangkat saat disentuh kursor; tanpa ini
-     tepi atas-bawahnya terpotong oleh kotak gulir. */
-  padding: 4px 4px 10px;
-  margin: -4px -4px -10px;
+  /* Ruang bagi bayangan kartu agar tidak terpotong kotak gulir. Atas 8px dan
+     bawah 36px mengikuti sebaran bayangan terdalam saat diam (0 12px 38px);
+     bayangan bawah yang paling kuat, jadi ia yang butuh ruang paling banyak.
+     Sisi cukup 14px — sedikit lebih kecil daripada sela antar-kartu
+     (--sp-4 = 16px) supaya kartu berikutnya yang belum masuk halaman jatuh di
+     balik tepi potong, bukan mengintip sebagai sliver di tepi rel. Bila
+     bantalan sisi menyamai atau melebihi sela, kartu itu ikut terlihat.
+     Margin negatif yang sama persis meniadakan pergeseran tata letak, dan
+     `scroll-padding` menjaga bantalan sisi tidak termakan snap. */
+  padding: 8px 14px 36px;
+  margin: -8px -14px -36px;
+  scroll-padding-inline: 14px;
   scrollbar-width: none;
 }
 .macro-track::-webkit-scrollbar { display: none; }
@@ -4191,7 +4204,7 @@ input[type="file"]::file-selector-button {
   .two-col, .detail-columns, .workspace-grid { grid-template-columns: minmax(0, 1fr); }
   .metric-grid, .skeleton-grid, .availability-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .macro-track { grid-auto-columns: calc((100% - var(--sp-4) * 2) / 3); }
-  .macro-viewport { padding-inline: 48px; }
+  .macro-viewport { padding-inline: 62px; }
   .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vision-grid { column-count: 1; }
   .availability-layout { grid-template-columns: 1fr; }
@@ -4232,7 +4245,7 @@ input[type="file"]::file-selector-button {
   .metric-grid, .skeleton-grid, .team-grid, .gap-cards, .availability-grid,
   .regional-charts, .macro-regional, .tracker-stats, .form-pair { grid-template-columns: minmax(0, 1fr); }
   .macro-track { grid-auto-columns: calc((100% - var(--sp-4)) / 2); }
-  .macro-viewport { padding-inline: 44px; }
+  .macro-viewport { padding-inline: 62px; }
   .browser-layout { grid-template-columns: 1fr; }
   .indicator-picker { border-right: 0; border-bottom: 1px solid var(--line); }
   .indicator-picker > div { flex-direction: row; overflow-x: auto; max-height: none; }
