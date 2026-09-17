@@ -342,6 +342,108 @@ def test_nilai_upsert_periode_terpisah_dari_tahunan(session, indikator_uji):
     assert len(repo_nilai.seri_lengkap(session, "ISV-001", PROVINSI)) == 2
 
 
+# --- predikat nilai_tidak_berubah ------------------------------------------
+
+
+def _kolom_nilai(**ubah) -> dict:
+    """Kolom yang dibandingkan predikat `nilai_tidak_berubah`."""
+    kolom = {
+        "nilai": 5.0,
+        "nilai_teks": None,
+        "satuan_catatan": None,
+        "sumber": "master.xlsx",
+        "usulan_id": None,
+        "status_verifikasi": StatusVerifikasi.DISETUJUI,
+    }
+    return {**kolom, **ubah}
+
+
+def test_nilai_tidak_berubah_saat_keenam_kolom_sama(session, indikator_uji):
+    baris, _ = repo_nilai.upsert(
+        session,
+        id_indikator="ISV-001",
+        wilayah_kode=PROVINSI,
+        tahun=2025,
+        jenis=JenisNilai.REALISASI,
+        nilai=5.0,
+        sumber="master.xlsx",
+    )
+    session.flush()
+
+    assert repo_nilai.nilai_tidak_berubah(baris, _kolom_nilai()) is True
+
+
+def test_nilai_tidak_berubah_saat_nilai_berbeda(session, indikator_uji):
+    baris, _ = repo_nilai.upsert(
+        session,
+        id_indikator="ISV-001",
+        wilayah_kode=PROVINSI,
+        tahun=2025,
+        jenis=JenisNilai.REALISASI,
+        nilai=5.0,
+        sumber="master.xlsx",
+    )
+    session.flush()
+
+    assert repo_nilai.nilai_tidak_berubah(baris, _kolom_nilai(nilai=6.0)) is False
+
+
+def test_nilai_tidak_berubah_saat_sumber_berbeda(session, indikator_uji):
+    baris, _ = repo_nilai.upsert(
+        session,
+        id_indikator="ISV-001",
+        wilayah_kode=PROVINSI,
+        tahun=2025,
+        jenis=JenisNilai.REALISASI,
+        nilai=5.0,
+        sumber="master.xlsx",
+    )
+    session.flush()
+
+    assert repo_nilai.nilai_tidak_berubah(baris, _kolom_nilai(sumber="pemenuhan.xlsx")) is False
+
+
+def test_nilai_tidak_berubah_saat_usulan_id_terisi(session, indikator_uji, usulan_uji):
+    baris, _ = repo_nilai.upsert(
+        session,
+        id_indikator="ISV-001",
+        wilayah_kode=PROVINSI,
+        tahun=2025,
+        jenis=JenisNilai.REALISASI,
+        nilai=5.0,
+        sumber="master.xlsx",
+    )
+    session.flush()
+
+    assert repo_nilai.nilai_tidak_berubah(baris, _kolom_nilai(usulan_id=usulan_uji.id)) is False
+
+
+def test_nilai_tidak_berubah_mengabaikan_jejak_waktu(indikator_uji):
+    """Jejak waktu justru yang tidak boleh bergeser saat isinya sama."""
+    kolom = _kolom_nilai()
+    lama = NilaiIndikator(
+        id_indikator="ISV-001",
+        wilayah_kode=PROVINSI,
+        tahun=2025,
+        jenis=JenisNilai.REALISASI,
+        diverifikasi_pada=datetime(2024, 1, 1, tzinfo=UTC),
+        diperbarui_pada=datetime(2024, 1, 1, tzinfo=UTC),
+        **kolom,
+    )
+    baru = NilaiIndikator(
+        id_indikator="ISV-001",
+        wilayah_kode=PROVINSI,
+        tahun=2025,
+        jenis=JenisNilai.REALISASI,
+        diverifikasi_pada=datetime(2026, 6, 1, tzinfo=UTC),
+        diperbarui_pada=datetime(2026, 6, 1, tzinfo=UTC),
+        **kolom,
+    )
+
+    assert repo_nilai.nilai_tidak_berubah(lama, kolom) is True
+    assert repo_nilai.nilai_tidak_berubah(baru, kolom) is True
+
+
 # --- pengguna --------------------------------------------------------------
 
 

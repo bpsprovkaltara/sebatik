@@ -115,15 +115,16 @@ def _ringkas_dataset(dataset: dict[str, Any]) -> tuple[dict[str, str], dict[Kunc
 
 
 def _konflik(
-    session: Session, nilai_baru: dict[KunciNilai, NilaiTampil]
+    baris_provinsi: list[Any], nilai_baru: dict[KunciNilai, NilaiTampil]
 ) -> dict[KunciNilai, tuple[NilaiTampil, int | None]]:
     """Baris hasil verifikasi yang nilainya akan berubah bila unggahan dimuat.
 
-    `semua_nilai_provinsi()` sudah mengembalikan objek `NilaiIndikator` utuh,
-    jadi `usulan_id` terbaca tanpa query tambahan.
+    Baris provinsi dibaca sekali oleh pemanggil lalu diteruskan ke sini supaya
+    `susun_diff`/`terapkan` tidak menembak query yang sama dua kali; objek
+    `NilaiIndikator` utuh membawa `usulan_id` tanpa query tambahan.
     """
     hasil: dict[KunciNilai, tuple[NilaiTampil, int | None]] = {}
-    for baris in repo_nilai.semua_nilai_provinsi(session):
+    for baris in baris_provinsi:
         if baris.usulan_id is None:
             continue
         kunci = (baris.id_indikator, baris.tahun, baris.jenis, baris.periode)
@@ -153,25 +154,77 @@ def _teks_tahunan_dari_baris(baris_provinsi: list[Any]) -> dict[tuple[str, int, 
     }
 
 
+def pilih_perubahan(
+    nilai_lama: dict[KunciNilai, NilaiTampil],
+    nilai_baru: dict[KunciNilai, NilaiTampil],
+    konflik: dict[KunciNilai, tuple[NilaiTampil, int | None]],
+    dihapus: set[KunciNilai],
+) -> list[KunciNilai]:
+    """Kunci yang benar-benar berubah, terurut seperti tampilan pratinjau.
+
+    Kunci yang hanya ada di basis data TIDAK dilaporkan kecuali ia benar-benar
+    dihapus penerapan (`dihapus`): `muat_dataset` hanya meng-upsert kunci yang
+    ada di berkas, jadi melaporkannya sebagai "berubah menjadi kosong" membuat
+    admin memutuskan atas gambaran yang salah. Aturan yang sama sudah dipakai
+    jalur operator (`services.usulan_massal.susun_diff_memori`).
+    """
+    hasil: list[KunciNilai] = []
+    for kunci in sorted(set(nilai_lama) | set(nilai_baru), key=_kunci_urut):
+        if kunci in konflik:
+            continue
+        if kunci in nilai_baru:
+            if nilai_lama.get(kunci) != nilai_baru[kunci]:
+                hasil.append(kunci)
+        elif kunci in dihapus:
+            hasil.append(kunci)
+    return hasil
+
+
+def kunci_yang_dihapus(
+    nilai_baru: dict[KunciNilai, NilaiTampil],
+    teks_tahunan_lama: dict[tuple[str, int, str], str],
+    konflik: dict[KunciNilai, tuple[NilaiTampil, int | None]],
+) -> set[KunciNilai]:
+    """Sel teks tahunan yang benar-benar akan dihapus `muat_dataset`.
+
+    `muat_dataset` menghapus sel teks tahunan begitu SALAH SATU rilis
+    periodenya dimuat, dan rilis yang dilindungi `usulan_id` tidak dimuat —
+    syarat yang sama dipakai `terapkan()` saat mencatat audit penghapusan.
+    """
+    induk_periodik: dict[tuple[str, int, str], list[KunciNilai]] = {}
+    for kunci in nilai_baru:
+        if kunci[3] is not None:
+            induk_periodik.setdefault((kunci[0], kunci[1], kunci[2]), []).append(kunci)
+    hasil: set[KunciNilai] = set()
+    for induk, daftar in induk_periodik.items():
+        if induk not in teks_tahunan_lama or all(kunci in konflik for kunci in daftar):
+            continue
+        hasil.add((*induk, None))
+    return hasil
+
+
 def susun_diff(
     session: Session, path_staging: Path, nama_asli: str | None = None
 ) -> tuple[dict[str, Any], dict[KunciNilai, tuple[NilaiTampil, int | None]]]:
     """Bandingkan dataset unggahan dengan nilai provinsi yang berlaku.
 
-    `nilai_lama`/`nilai_baru` memakai kunci berperiode: baris tahunan berteks
-    yang digantikan rilis periode (lihat `src/etl/transform/periode.py`)
-    otomatis muncul di `nilai_berubah` dengan `baru: None` — kuncinya ada di
-    `nilai_lama` tapi tidak lagi di `nilai_baru`, sehingga selisihnya kelihatan
-    tanpa penanganan khusus.
+    Kunci yang hanya ada di basis data TIDAK dilaporkan: `muat_dataset` hanya
+    meng-upsert kunci yang ada di berkas, jadi tidak ada yang terhapus. Satu-
+    satunya penghapusan nyata adalah sel teks tahunan yang digantikan rilis
+    periode (lihat `src/etl/transform/periode.py`) — dihitung `kunci_yang_dihapus`
+    dan tetap muncul di `nilai_berubah` dengan `baru: None`.
     """
     dataset = _dataset_dari_arsip(path_staging, nama_asli)
     indikator_baru, nilai_baru = _ringkas_dataset(dataset)
     indikator_lama = {item.id_indikator: item.nama_indikator for item in repo_nilai.semua_indikator_ringkas(session)}
+    baris_provinsi = repo_nilai.semua_nilai_provinsi(session)
     nilai_lama = {
         (baris.id_indikator, baris.tahun, baris.jenis, baris.periode): _tampil(baris.nilai, baris.nilai_teks)
-        for baris in repo_nilai.semua_nilai_provinsi(session)
+        for baris in baris_provinsi
     }
-    konflik = _konflik(session, nilai_baru)
+    teks_tahunan_lama = _teks_tahunan_dari_baris(baris_provinsi)
+    konflik = _konflik(baris_provinsi, nilai_baru)
+    dihapus = kunci_yang_dihapus(nilai_baru, teks_tahunan_lama, konflik)
 
     berubah = [
         {
@@ -182,8 +235,7 @@ def susun_diff(
             "lama": nilai_lama.get(kunci),
             "baru": nilai_baru.get(kunci),
         }
-        for kunci in sorted(set(nilai_lama) | set(nilai_baru), key=_kunci_urut)
-        if nilai_lama.get(kunci) != nilai_baru.get(kunci) and kunci not in konflik
+        for kunci in pilih_perubahan(nilai_lama, nilai_baru, konflik, dihapus)
     ]
     dilindungi = [
         {
@@ -232,7 +284,7 @@ def terapkan(session: Session, unggahan: Any, pengguna_id: int | None) -> int:
     teks_tahunan_lama = _teks_tahunan_dari_baris(baris_provinsi)
     # Dihitung ulang, bukan dibaca dari ringkasan_diff yang tersimpan: basis
     # data bisa berubah antara pratinjau dan persetujuan.
-    konflik = _konflik(session, nilai_baru)
+    konflik = _konflik(baris_provinsi, nilai_baru)
 
     hasil = muat_dataset(session, dataset, lewati_nilai=_lewati_dari_konflik(konflik))
 

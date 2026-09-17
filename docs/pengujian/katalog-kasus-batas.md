@@ -48,6 +48,8 @@ Tanda: **A** tes sudah ada sebelum katalog · **B** tes baru · **P** perbaikan 
 | KB-25 | Tolak unggahan | Alasan wajib; status `DITOLAK`; angka tak berubah; setujui sesudahnya 404 | P |
 | KB-26 | Dua pratinjau menunggu, yang lebih baru disetujui | Yang lama `DITOLAK` "Digantikan unggahan #N" dan tak bisa disetujui | P |
 | KB-27 | Nilai hasil verifikasi saat unggahan | Tidak ditimpa | A |
+| KB-50 | Baris basis data tidak disebut berkas unggahan | Tidak muncul di `nilai_berubah`; penerapan tidak menghapusnya | A |
+| KB-51 | Menyetujui ulang berkas dengan nilai identik | `nilai_dimuat` = 0; `diperbarui_pada`/`diverifikasi_pada` tidak bergeser; tak ada log baru | A |
 
 ## Usulan tunggal (Operator, Admin)
 

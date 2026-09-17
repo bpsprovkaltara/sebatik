@@ -279,6 +279,11 @@ def _terapkan(session: Session, massal: Any, verifikator_id: int, waktu: datetim
             status_verifikasi=StatusVerifikasi.DISETUJUI,
             diverifikasi_pada=waktu,
         )
+        if nilai_lama == baris["nilai"]:
+            # Nilai sama dan baris tidak ditulis ulang: log perubahan hanya akan
+            # mencatat "berubah" dari X ke X — persis yang tidak boleh
+            # ditampilkan sebagai jejak audit.
+            continue
         repo_tata_kelola.catat_perubahan(
             session,
             pengguna_id=verifikator_id,

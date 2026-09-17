@@ -300,6 +300,9 @@ def muat_dataset(
     periode)` yang tidak boleh ditimpa — dipakai gerbang unggah untuk
     melindungi nilai hasil verifikasi operator. `None` (bawaan) berarti tidak
     ada yang dilindungi, sama seperti perilaku CLI sebelumnya.
+
+    `berubah["nilai_indikator"]` menghitung baris yang benar-benar ditulis,
+    bukan baris yang dibaca dari dataset: baris yang isinya sama dilewati.
     """
     from backend.app.models import Indikator, MetadataIndikator
     from backend.app.repositories import nilai as repo_nilai
@@ -372,6 +375,9 @@ def muat_dataset(
                 tahun=kolom["tahun"],
                 jenis=kolom["jenis"],
             )
+        if ada is not None and repo_nilai.nilai_tidak_berubah(ada, kolom):
+            # Tidak ada yang ditulis: jangan dihitung "dimuat".
+            continue
         repo_nilai.upsert(session, **kolom)
         berubah["nilai_indikator"] += 1
     return berubah

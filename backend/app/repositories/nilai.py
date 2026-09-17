@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
@@ -299,6 +300,26 @@ def diverifikasi_terakhir(session: Session, id_indikator: str, wilayah_kode: str
     return session.scalars(stmt).first()
 
 
+# Kolom yang menentukan apakah sebuah baris fakta benar-benar berubah.
+# Jejak waktu (`diverifikasi_pada`, `diperbarui_pada`) sengaja TIDAK ikut: ia
+# yang justru tidak boleh bergeser saat isinya sama. Kolom baru pada
+# `nilai_indikator` yang ingin ikut dimuat lewat dataset WAJIB ditambahkan ke
+# sini; kalau lupa, kolom itu dianggap "tidak berubah" dan tidak akan pernah
+# diperbarui oleh unggahan.
+KOLOM_PERUBAHAN_NILAI = ("nilai", "nilai_teks", "satuan_catatan", "sumber", "usulan_id", "status_verifikasi")
+
+
+def nilai_tidak_berubah(baris: NilaiIndikator, kolom: dict[str, Any]) -> bool:
+    """True bila seluruh kolom yang dimuat sudah sama dengan yang tersimpan.
+
+    Dipakai `upsert` dan `muat_dataset`: baris yang isinya sama tidak ditulis
+    ulang, supaya `diperbarui_pada`/`diverifikasi_pada` tidak menampilkan
+    pembaruan palsu di halaman Validitas dan angka "nilai dimuat" hanya
+    menghitung baris yang benar-benar ditulis.
+    """
+    return all(getattr(baris, nama) == kolom.get(nama) for nama in KOLOM_PERUBAHAN_NILAI)
+
+
 def upsert(
     session: Session,
     *,
@@ -318,7 +339,9 @@ def upsert(
     """Sisipkan atau perbarui satu baris fakta.
 
     Mengembalikan barisnya beserta nilai lamanya (None bila baru), sehingga
-    pemanggil dapat mencatat log perubahan tanpa query tambahan.
+    pemanggil dapat mencatat log perubahan tanpa query tambahan. Baris yang
+    isinya sama persis dikembalikan apa adanya tanpa ditulis — jejak waktunya
+    tidak ikut bergeser tanpa alasan.
 
     Tidak memakai `ON CONFLICT` dialek tertentu supaya jalur tulis yang sama
     berlaku di SQLite maupun PostgreSQL.
@@ -332,6 +355,20 @@ def upsert(
     )
     baris = session.scalars(stmt).first()
     nilai_lama = baris.nilai if baris else None
+
+    kolom_baru = {
+        "nilai": nilai,
+        "nilai_teks": nilai_teks,
+        "satuan_catatan": satuan_catatan,
+        "sumber": sumber,
+        "usulan_id": usulan_id,
+        "status_verifikasi": status_verifikasi,
+    }
+    # Baris yang isinya sama persis tidak ditulis ulang: kalau tidak, setiap
+    # unggahan menaikkan `diperbarui_pada` 665 baris sekaligus tanpa satu nilai
+    # pun berubah (dan tanpa satu baris pun di `log_perubahan`).
+    if baris is not None and nilai_tidak_berubah(baris, kolom_baru):
+        return baris, nilai_lama
 
     if baris is None:
         baris = NilaiIndikator(
