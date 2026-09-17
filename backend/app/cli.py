@@ -47,6 +47,10 @@ WILAYAH_KALTARA: tuple[tuple[str, str, str, str | None], ...] = (
 # Dua slot operator per wilayah, sesuai pemasangan yang berjalan sekarang.
 OPERATOR_PER_WILAYAH = 2
 
+# Verifikator hanya boleh di provinsi (lihat `services/pengguna.py`). Dua slot
+# supaya satu orang tetap bisa cuti tanpa memblokir antrean keputusan.
+VERIFIKATOR_PROVINSI = 2
+
 # Fixture di-generate scripts/ekspor_seed_indikator.py dari Excel klasifikasi
 # ISV/IUP, di-commit ke git supaya deploy tidak butuh Excel sama sekali.
 BERKAS_SEED_INDIKATOR = Path(__file__).resolve().parent / "data" / "indikator_seed.json"
@@ -112,6 +116,13 @@ def seed_akun(session: Session) -> list[tuple[str, str]]:
         baru.append((username, sandi))
 
     buat("admin", "Administrator Awal", Peran.ADMIN, KODE_PROVINSI)
+    for nomor in range(1, VERIFIKATOR_PROVINSI + 1):
+        buat(
+            f"verifikator.{KODE_PROVINSI}.{nomor}",
+            f"Verifikator Provinsi {nomor}",
+            Peran.VERIFIKATOR,
+            KODE_PROVINSI,
+        )
     for kode, nama, _tingkat, _induk in WILAYAH_KALTARA:
         for nomor in range(1, OPERATOR_PER_WILAYAH + 1):
             buat(f"operator.{kode}.{nomor}", f"Operator {nama} {nomor}", Peran.OPERATOR, kode)

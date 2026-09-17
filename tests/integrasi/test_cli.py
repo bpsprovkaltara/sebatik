@@ -7,11 +7,13 @@ import pytest
 from backend.app.cli import (
     OPERATOR_PER_WILAYAH,
     PANJANG_SANDI_SEED,
+    VERIFIKATOR_PROVINSI,
     WILAYAH_KALTARA,
     pastikan_wilayah,
     sandi_acak,
     seed_akun,
 )
+from backend.app.models import KODE_PROVINSI, Peran
 from backend.app.repositories import pengguna as repo_pengguna
 from backend.app.security import verifikasi_password
 
@@ -26,11 +28,22 @@ def test_seed_membuat_admin_dan_operator_tiap_wilayah(session):
     pastikan_wilayah(session)
     baru = seed_akun(session)
 
-    diharapkan = 1 + len(WILAYAH_KALTARA) * OPERATOR_PER_WILAYAH
+    diharapkan = 1 + VERIFIKATOR_PROVINSI + len(WILAYAH_KALTARA) * OPERATOR_PER_WILAYAH
     assert len(baru) == diharapkan
     username = {nama for nama, _ in baru}
     assert "admin" in username
     assert "operator.6501.1" in username
+
+
+def test_seed_membuat_verifikator_di_provinsi(session):
+    """Instalasi baru tanpa akun ini tidak punya pemutus usulan sama sekali."""
+    pastikan_wilayah(session)
+    baru = dict(seed_akun(session))
+
+    assert "verifikator.65.1" in baru
+    akun = repo_pengguna.ambil_untuk_login(session, "verifikator.65.1")
+    assert akun.peran == Peran.VERIFIKATOR
+    assert akun.wilayah_kode == KODE_PROVINSI
 
 
 def test_sandi_yang_dicetak_benar_benar_dapat_dipakai(session):
