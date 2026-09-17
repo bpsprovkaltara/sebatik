@@ -17,6 +17,7 @@ import {LoginShell} from '../components/layout/LoginShell'
 import {Shell} from '../components/layout/Shell'
 import {usePageTitle} from '../hooks/usePageTitle'
 import {dateText, keteranganSatuan} from '../lib/format'
+import {periodeBelumDipilih} from '../lib/usulan'
 
 export default function AdminPage(){
   const location=useLocation()
@@ -184,6 +185,13 @@ export default function AdminPage(){
 
   const submitValue=async event=>{
     event.preventDefault()
+    /* Periode kini dipilih lewat SmartSelect yang tidak ikut validasi bawaan
+       browser: tanpa penjagaan ini usulan berkala terkirim sebagai nilai
+       tahunan karena periodenya kosong. */
+    if(periodeBelumDipilih({jenis:draft.jenis,pilihanPeriode:indikatorTerpilih?.pilihan_periode,periode:draft.periode})){
+      notify('Pilih periode rilis lebih dulu untuk indikator berkala ini.')
+      return
+    }
     // React 19 mengosongkan event.currentTarget setelah dispatch: elemen form
     // wajib disimpan di sini, sebelum await pertama, supaya .reset() di bawah
     // tidak melempar galat pada elemen yang sudah null.
@@ -224,9 +232,15 @@ export default function AdminPage(){
     body.set('password_baru',value)
     try{
       await endpoints.resetPassword(passwordUser.id,body)
+      const akunSendiri=passwordUser.id===me?.id
       setPasswordUser(null)
       notifyOk('Kata sandi direset dan wajib diganti saat login.')
-    }catch(error){notify(error.message)}
+      /* Reset akun sendiri menyetel bendera wajib-ganti pada sesi yang sedang
+         dipakai. Tanpa memuat ulang profil, panel tetap terpasang padahal
+         seluruh rute admin sudah menolak 403 — layar ganti sandi harus muncul
+         lebih dulu. */
+      if(akunSendiri)await refresh()
+    }catch(error){notify(error.detail||error.message||'Kata sandi gagal direset')}
   }
 
   const changeOwnPassword=async event=>{
@@ -323,9 +337,17 @@ export default function AdminPage(){
           <input name="username" placeholder="Username" required/>
           <input name="nama" placeholder="Nama lengkap" required/>
           <input name="password" type="password" placeholder="Kata sandi awal (min. 12 karakter)" required/>
-          <select name="peran" value={accountRole} onChange={e=>setAccountRole(e.target.value)}>
-            <option>OPERATOR</option><option>VERIFIKATOR</option><option>ADMIN</option>
-          </select>
+          <SmartSelect
+            name="peran"
+            value={accountRole}
+            onChange={setAccountRole}
+            options={[
+              {value:'OPERATOR',label:'Operator'},
+              {value:'VERIFIKATOR',label:'Verifikator'},
+              {value:'ADMIN',label:'Admin'},
+            ]}
+            ariaLabel="Peran akun"
+          />
           {accountRole!=='ADMIN'&&(accountRole==='VERIFIKATOR'
             ?<><input type="hidden" name="wilayah_kode" value="65"/><div className="locked-field">Provinsi Kalimantan Utara</div></>
             :<SmartSelect
@@ -395,10 +417,13 @@ export default function AdminPage(){
           />
           {/* Target kab/kota memang diisi operator (spec 2026-09-02); wilayahnya
               tetap terkunci ke wilayah akun di sisi server. */}
-          <select name="jenis" value={draft.jenis} onChange={e=>setDraft({...draft,jenis:e.target.value,periode:''})} aria-label="Jenis nilai">
-            <option value="realisasi">Realisasi</option>
-            <option value="target">Target</option>
-          </select>
+          <SmartSelect
+            name="jenis"
+            value={draft.jenis}
+            onChange={value=>setDraft({...draft,jenis:value,periode:''})}
+            options={[{value:'realisasi',label:'Realisasi'},{value:'target',label:'Target'}]}
+            ariaLabel="Jenis nilai"
+          />
           <div className="form-pair">
             <input name="tahun" type="number" min="2000" max="2045" value={draft.tahun} onChange={e=>setDraft({...draft,tahun:e.target.value})} required/>
             <PilihanPeriode

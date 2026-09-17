@@ -2,6 +2,7 @@ import {useEffect, useState} from 'react'
 import {createPortal} from 'react-dom'
 import {Info, Pencil, Plus, ShieldCheck, Trash2} from 'lucide-react'
 import {EmptyState, Panel} from '../../ui'
+import {SmartSelect} from '../ui/SmartSelect'
 import {
   buatIndikatorAdmin,
   daftarIndikatorAdmin,
@@ -38,6 +39,15 @@ const PERIODISITAS = [
 const JUMLAH_BULAN_RILIS = {TAHUNAN: 1, SEMESTERAN: 2, TRIWULANAN: 4}
 const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
 
+/* Nilai kosong tetap ditawarkan sebagai "—" pada bulan rilis: kolomnya
+   opsional, dan tiap slot harus bisa dikosongkan kembali. */
+const OPSI_BULAN_RILIS = [{value: '', label: '—'}, ...NAMA_BULAN.map((nama, b) => ({value: String(b + 1), label: nama}))]
+const OPSI_KATEGORI = [{value: 'ISV', label: 'ISV'}, {value: 'IUP', label: 'IUP'}]
+const OPSI_PERIODISITAS = [
+  {value: '', label: 'Belum ditetapkan (tahunan)'},
+  ...PERIODISITAS.map(([nilai, label]) => ({value: nilai, label})),
+]
+
 /* Bulan rilis opsional per periode. Kosong semua berarti label memakai urutan
    ("Semester 1"); terisi berarti label memakai nama bulan saja ("Maret"). */
 function BulanRilis({periodisitas, awal}) {
@@ -48,10 +58,14 @@ function BulanRilis({periodisitas, awal}) {
     <Field label={jumlah === 1 ? 'Bulan rilis (opsional)' : 'Bulan rilis per periode (opsional)'} wide>
       <div className="form-pair">
         {Array.from({length: jumlah}, (_, i) => (
-          <select key={`${periodisitas}-${i}`} name="bulan_rilis_bagian" defaultValue={cocok[i] || ''} aria-label={`Bulan rilis periode ${i + 1}`}>
-            <option value="">—</option>
-            {NAMA_BULAN.map((nama, b) => <option key={nama} value={b + 1}>{nama}</option>)}
-          </select>
+          <SmartSelect
+            key={`${periodisitas}-${i}`}
+            name="bulan_rilis_bagian"
+            defaultValue={cocok[i] ? String(cocok[i]) : ''}
+            options={OPSI_BULAN_RILIS}
+            ariaLabel={`Bulan rilis periode ${i + 1}`}
+            placeholder="—"
+          />
         ))}
       </div>
     </Field>
@@ -101,6 +115,13 @@ function FormIndikator({editing, options, onCancel, onSaved, onError}) {
   const submit = async event => {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
+    /* SmartSelect tidak ikut validasi bawaan browser, jadi kolom wajibnya
+       diperiksa di sini — bukan diserahkan ke `required` yang tak berlaku
+       pada input hidden. */
+    if (!form.get('kelompok') || !form.get('kelompok_makro')) {
+      onError('Kelompok / pilar dan kelompok makro wajib dipilih')
+      return
+    }
     // Bulan rilis dikirim sebagai satu teks "3,9"; sebagian terisi tidak sah.
     const bagian = form.getAll('bulan_rilis_bagian').filter(Boolean)
     form.delete('bulan_rilis_bagian')
@@ -157,10 +178,7 @@ function FormIndikator({editing, options, onCancel, onSaved, onError}) {
               <input name="id_indikator" placeholder="Contoh: ISV-087" required defaultValue="" />
             </Field>
             <Field label="Kategori *">
-              <select name="kategori" defaultValue="ISV">
-              <option value="ISV">ISV</option>
-              <option value="IUP">IUP</option>
-              </select>
+              <SmartSelect name="kategori" defaultValue="ISV" options={OPSI_KATEGORI} ariaLabel="Kategori indikator" />
             </Field>
             <Field label="Nomor urut *">
               <input name="nomor" type="number" min="1" placeholder="87" required />
@@ -174,16 +192,22 @@ function FormIndikator({editing, options, onCancel, onSaved, onError}) {
           <input name="kode_indikator" defaultValue={editing?.kode_indikator || ''} />
         </Field>
         <Field label="Kelompok / pilar *">
-          <select name="kelompok" required defaultValue={editing?.kelompok || ''}>
-            <option value="">Pilih kelompok / pilar</option>
-            {options.kelompok.map(item => <option key={item} value={item}>{item}</option>)}
-          </select>
+          <SmartSelect
+            name="kelompok"
+            defaultValue={editing?.kelompok || ''}
+            options={(options.kelompok || []).map(item => ({value: item, label: item}))}
+            ariaLabel="Kelompok / pilar"
+            placeholder="Pilih kelompok / pilar"
+          />
         </Field>
         <Field label="Kelompok makro *">
-          <select name="kelompok_makro" required defaultValue={editing?.kelompok_makro || ''}>
-            <option value="">Pilih kelompok makro</option>
-            {options.kelompok_makro.map(item => <option key={item} value={item}>{item}</option>)}
-          </select>
+          <SmartSelect
+            name="kelompok_makro"
+            defaultValue={editing?.kelompok_makro || ''}
+            options={(options.kelompok_makro || []).map(item => ({value: item, label: item}))}
+            ariaLabel="Kelompok makro"
+            placeholder="Pilih kelompok makro"
+          />
         </Field>
         <Field label="Arah pembangunan (ISV)">
           <input name="arah_pembangunan" defaultValue={editing?.arah_pembangunan || ''} />
@@ -204,10 +228,13 @@ function FormIndikator({editing, options, onCancel, onSaved, onError}) {
           <input name="satuan" placeholder="Contoh: Persen (%)" defaultValue={editing?.satuan || ''} />
         </Field>
         <Field label="Periodisitas rilis">
-          <select name="periodisitas" value={periodisitas} onChange={event => setPeriodisitas(event.target.value)}>
-            <option value="">Belum ditetapkan (tahunan)</option>
-            {PERIODISITAS.map(([nilai, label]) => <option key={nilai} value={nilai}>{label}</option>)}
-          </select>
+          <SmartSelect
+            name="periodisitas"
+            value={periodisitas}
+            onChange={setPeriodisitas}
+            options={OPSI_PERIODISITAS}
+            ariaLabel="Periodisitas rilis"
+          />
         </Field>
         <BulanRilis periodisitas={periodisitas} awal={editing?.bulan_rilis} />
         <label className="indicator-toggle indicator-field-wide">

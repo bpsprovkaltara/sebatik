@@ -6,8 +6,10 @@ import {MemoryRouter} from 'react-router-dom'
 
 import AdminPage from './AdminPage'
 import * as endpoints from '../api/endpoints'
+import {ApiError} from '../api/client'
 import {clearToken, setToken} from '../auth'
 import {AuthProvider} from '../context/AuthContext'
+import {pilihOpsi} from '../test-utils/smartSelect'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -79,5 +81,143 @@ describe('gerbang wajib ganti sandi', () => {
     expect(el.querySelector('nav[aria-label="Menu operator"]')).toBeTruthy()
     expect(el.querySelector('a[href="#/masuk?bagian=import-massal"]')).toBeTruthy()
     expect(el.querySelector('#import-massal')).toBeTruthy()
+  })
+})
+
+/* Periode kini dipilih lewat SmartSelect, yang tidak ikut validasi bawaan
+   browser: formulir harus menahannya sendiri supaya usulan berkala tidak
+   terkirim sebagai nilai tahunan. */
+/* Isian usulan dikendalikan React (`value` dari state), jadi menulis `.value`
+   langsung akan tertimpa render berikutnya. Penulis nilai harus lewat setter
+   bawaan + event `input` supaya state ikut berubah. */
+function isiInput(form, name, value) {
+  const node = form.querySelector(`[name="${name}"]`)
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set
+  act(() => {
+    setter.call(node, value)
+    node.dispatchEvent(new Event('input', {bubbles: true}))
+  })
+}
+
+/* Submit dikirim sebagai event, bukan lewat requestSubmit(): validasi berkas
+   bawaan jsdom menolak `accept=".pdf,..."` sehingga handler-nya tak pernah
+   dipanggil. Yang diuji di sini penjagaan periode milik halaman, bukan validasi
+   peramban. */
+const kirimFormulir = form => act(() => form.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true})))
+
+describe('validasi periode usulan', () => {
+  async function siapkanForm() {
+    vi.spyOn(endpoints, 'profilSaya').mockResolvedValue({
+      peran: 'OPERATOR',
+      nama: 'Operator Bulungan',
+      wilayah_kode: '6501',
+      harus_ganti_password: false,
+    })
+    vi.spyOn(endpoints, 'wilayah').mockResolvedValue({data: []})
+    vi.spyOn(endpoints, 'daftarUsulan').mockResolvedValue({data: []})
+    vi.spyOn(endpoints, 'capaianExplorer').mockResolvedValue({
+      indikator: [
+        {
+          id_indikator: 'IUP-028',
+          kode_indikator: '28',
+          nama_indikator: 'Inflasi Bulanan',
+          pilihan_periode: [{periode: 1, label: 'Maret'}],
+        },
+      ],
+    })
+    vi.spyOn(endpoints, 'kirimUsulan').mockResolvedValue({id: 1})
+
+    const el = await render(<AdminPage />)
+    const form = el.querySelector('[data-uji="form-usulan"]')
+    pilihOpsi(el, 'id_indikator', 'Inflasi Bulanan')
+    isiInput(form, 'tahun', '2026')
+    isiInput(form, 'nilai', '3.9')
+    isiInput(form, 'sumber', 'BPS')
+    return {el, form}
+  }
+
+  it('menolak kiriman berkala tanpa periode terpilih', async () => {
+    const kirim = vi.spyOn(endpoints, 'kirimUsulan')
+    const {el, form} = await siapkanForm()
+
+    await kirimFormulir(form)
+
+    expect(kirim).not.toHaveBeenCalled()
+    expect(el.textContent).toContain('Pilih periode rilis lebih dulu')
+  })
+
+  it('mengirim usulan setelah periode dipilih', async () => {
+    const kirim = vi.spyOn(endpoints, 'kirimUsulan')
+    const {form} = await siapkanForm()
+    pilihOpsi(wadah, 'periode', 'Maret')
+
+    await kirimFormulir(form)
+
+    expect(kirim).toHaveBeenCalledTimes(1)
+    expect(kirim.mock.calls[0][0].get('periode')).toBe('1')
+  })
+})
+
+/* Tombol "Reset password" pada baris akun sendiri menyetel bendera wajib ganti
+   pada akun yang sedang dipakai. Tanpa memuat ulang profil, panel tetap
+   terpasang padahal seluruh rute admin sudah menolak 403 — persis keluhan
+   "tombol reset tidak berfungsi". */
+function setNilai(node, value) {
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set
+  act(() => {
+    setter.call(node, value)
+    node.dispatchEvent(new Event('input', {bubbles: true}))
+  })
+}
+
+async function siapkanPanelAdmin() {
+  vi.spyOn(endpoints, 'wilayah').mockResolvedValue({data: []})
+  vi.spyOn(endpoints, 'capaianExplorer').mockResolvedValue({indikator: []})
+  vi.spyOn(endpoints, 'daftarUsulan').mockResolvedValue({data: []})
+  vi.spyOn(endpoints, 'daftarPengguna').mockResolvedValue({
+    data: [{id: 1, username: 'admin', nama: 'Administrator', peran: 'ADMIN', aktif: true, harus_ganti_password: false}],
+  })
+  vi.spyOn(endpoints, 'logAudit').mockResolvedValue({data: []})
+  return render(<AdminPage />)
+}
+
+async function resetAkunSendiri(el) {
+  const baris = el.querySelector('[data-uji="akun-admin"]')
+  const tombol = [...baris.querySelectorAll('button')].find(b => b.textContent === 'Reset password')
+  await act(async () => tombol.dispatchEvent(new MouseEvent('click', {bubbles: true})))
+  setNilai(el.querySelector('.password-modal input'), 'Sandi-Baru-Sekali-2026!')
+  await kirimFormulir(el.querySelector('.password-modal'))
+}
+
+describe('reset kata sandi dari panel admin', () => {
+  it('mengembalikan admin ke layar wajib ganti sandi saat mereset akun sendiri', async () => {
+    const profil = vi.spyOn(endpoints, 'profilSaya')
+    profil.mockResolvedValueOnce({id: 1, peran: 'ADMIN', nama: 'Administrator', harus_ganti_password: false})
+    profil.mockResolvedValue({id: 1, peran: 'ADMIN', nama: 'Administrator', harus_ganti_password: true})
+    const reset = vi.spyOn(endpoints, 'resetPassword').mockResolvedValue({status: 'PASSWORD_DIRESET'})
+
+    const el = await siapkanPanelAdmin()
+    await resetAkunSendiri(el)
+
+    expect(reset).toHaveBeenCalledTimes(1)
+    expect(profil).toHaveBeenCalledTimes(2)
+    expect(el.textContent).toContain('Ganti kata sandi dulu')
+  })
+
+  it('menampilkan alasan dari server saat reset ditolak', async () => {
+    vi.spyOn(endpoints, 'profilSaya').mockResolvedValue({
+      id: 1,
+      peran: 'ADMIN',
+      nama: 'Administrator',
+      harus_ganti_password: false,
+    })
+    vi.spyOn(endpoints, 'resetPassword').mockRejectedValue(
+      new ApiError(403, 'API gagal (403)', 'Wajib mengganti kata sandi sebelum melanjutkan'),
+    )
+
+    const el = await siapkanPanelAdmin()
+    await resetAkunSendiri(el)
+
+    expect(el.textContent).toContain('Wajib mengganti kata sandi sebelum melanjutkan')
   })
 })

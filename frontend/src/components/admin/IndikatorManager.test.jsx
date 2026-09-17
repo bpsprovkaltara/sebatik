@@ -5,6 +5,7 @@ import {act} from 'react'
 
 import {IndikatorManager, pesanGalat} from './IndikatorManager'
 import * as endpoints from '../../api/endpoints'
+import {pilihOpsi} from '../../test-utils/smartSelect'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -78,16 +79,35 @@ describe('IndikatorManager', () => {
 
     const form = wadah.querySelector('[data-uji="form-indikator"]')
     form.querySelector('[name="id_indikator"]').value = 'ISV-999'
-    form.querySelector('[name="kategori"]').value = 'ISV'
     form.querySelector('[name="nomor"]').value = '999'
     form.querySelector('[name="nama_indikator"]').value = 'Indikator Uji'
-    form.querySelector('[name="kelompok"]').value = 'Transformasi Sosial'
-    form.querySelector('[name="kelompok_makro"]').value = 'Non-Makro'
+    pilihOpsi(wadah, 'kategori', 'ISV')
+    pilihOpsi(wadah, 'kelompok', 'Transformasi Sosial')
+    pilihOpsi(wadah, 'kelompok_makro', 'Non-Makro')
 
     await act(async () => form.requestSubmit())
 
     expect(buat).toHaveBeenCalledTimes(1)
     expect(buat.mock.calls[0][0].get('id_indikator')).toBe('ISV-999')
+  })
+
+  it('menahan kiriman yang kelompoknya belum dipilih', async () => {
+    vi.spyOn(endpoints, 'daftarIndikatorAdmin').mockResolvedValue({data: [], total: 0, page: 1, page_size: 25})
+    const buat = vi.spyOn(endpoints, 'buatIndikatorAdmin').mockResolvedValue({status: 'DIBUAT'})
+    render(<IndikatorManager />)
+    await act(async () => {})
+    await act(async () => wadah.querySelector('[data-uji="tombol-tambah"]').click())
+
+    const form = wadah.querySelector('[data-uji="form-indikator"]')
+    form.querySelector('[name="id_indikator"]').value = 'ISV-999'
+    form.querySelector('[name="nomor"]').value = '999'
+    form.querySelector('[name="nama_indikator"]').value = 'Indikator Uji'
+    pilihOpsi(wadah, 'kategori', 'ISV')
+
+    await act(async () => form.requestSubmit())
+
+    expect(buat).not.toHaveBeenCalled()
+    expect(wadah.textContent).toContain('Kelompok')
   })
 
   it('memanggil hapusIndikatorAdmin saat tombol hapus ditekan dan dikonfirmasi', async () => {
