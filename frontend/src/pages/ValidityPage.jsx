@@ -81,8 +81,8 @@ export default function ValidityPage(){
                 </td>
                 <td>
                   <span className="update-cell">
-                    {x.terverifikasi_pada
-                      ?<>Terakhir diperbarui {dateText(x.terverifikasi_pada)}<small>oleh {x.update_oleh}</small></>
+                    {x.diperbarui_pada
+                      ?<>Terakhir diperbarui {dateText(x.diperbarui_pada)}<small>oleh {x.update_oleh}</small></>
                       :'Belum ada pembaruan'}
                   </span>
                 </td>

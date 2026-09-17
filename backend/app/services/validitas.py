@@ -10,7 +10,7 @@ from typing import Any, NamedTuple
 
 from sqlalchemy.orm import Session
 
-from ..models import KODE_PROVINSI, Indikator, Peran, Wilayah
+from ..models import Indikator, Peran, Wilayah
 from ..repositories import indikator as repo_indikator
 from ..repositories import nilai as repo_nilai
 from ..repositories import tata_kelola as repo_tata_kelola
@@ -35,13 +35,15 @@ class Pembaru(NamedTuple):
     peran: str | None
 
 
-def pembaru_terakhir(
-    *, nama_pengusul: str | None, peran_pengusul: str | None, tersedia: bool, wilayah_kode: str
-) -> Pembaru:
-    """Siapa yang terakhir memperbarui nilai indikator ini."""
+def pembaru_terakhir(*, nama_pengusul: str | None, peran_pengusul: str | None, tersedia: bool) -> Pembaru:
+    """Siapa yang terakhir memperbarui nilai indikator ini.
+
+    Nilai yang ada tanpa jejak usulan berasal dari basis data yang dimuat
+    admin, jadi pembarunya `Admin Provinsi` — bukan pengguna perorangan.
+    """
     if nama_pengusul is not None:
         return Pembaru(nama_pengusul, peran_pengusul)
-    if tersedia and wilayah_kode == KODE_PROVINSI:
+    if tersedia:
         return Pembaru(PEMBARU_MASTER, Peran.ADMIN.value)
     return Pembaru(None, None)
 
@@ -78,11 +80,11 @@ def _baris(
 
     tersedia = terakhir is not None
     diverifikasi_pada = terakhir.diverifikasi_pada if terakhir else None
+    diperbarui_pada = terakhir.diperbarui_pada if terakhir else None
     pembaru = pembaru_terakhir(
         nama_pengusul=pengusul.nama if pengusul else None,
         peran_pengusul=pengusul.peran if pengusul else None,
         tersedia=tersedia,
-        wilayah_kode=wilayah_kode,
     )
 
     metadata = repo_indikator.ambil_metadata(session, item.id_indikator)
@@ -98,8 +100,9 @@ def _baris(
         "instansi_pengampu": item.opd_pengampu or PENGAMPU_BELUM_DITETAPKAN,
         "validasi": f"Terverifikasi tanggal {diverifikasi_pada}" if diverifikasi_pada else "Belum diverifikasi",
         "terverifikasi_pada": diverifikasi_pada,
-        "update": f"Terakhir update tanggal {diverifikasi_pada} oleh {pembaru.nama}"
-        if diverifikasi_pada and pembaru.nama
+        "diperbarui_pada": diperbarui_pada,
+        "update": f"Terakhir update tanggal {diperbarui_pada} oleh {pembaru.nama}"
+        if diperbarui_pada and pembaru.nama
         else "Belum ada pembaruan",
         "update_oleh": pembaru.nama,
         "peran_update": pembaru.peran,

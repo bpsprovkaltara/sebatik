@@ -108,6 +108,7 @@ def test_nilai_indikator_menggantikan_enam_tabel_lama(engine_uji):
         "usulan_id",
         "status_verifikasi",
         "diverifikasi_pada",
+        "diperbarui_pada",
     } <= kolom
 
 

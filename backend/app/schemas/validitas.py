@@ -25,6 +25,7 @@ class BarisValiditas(BaseModel):
     instansi_pengampu: str
     validasi: str
     terverifikasi_pada: datetime | None = None
+    diperbarui_pada: datetime | None = None
     update: str
     update_oleh: str | None = None
     peran_update: str | None = None

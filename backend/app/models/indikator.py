@@ -169,6 +169,12 @@ class NilaiIndikator(Base):
     usulan_id: Mapped[int | None] = mapped_column(ForeignKey("usulan_nilai.id", ondelete="SET NULL"))
     status_verifikasi: Mapped[str] = mapped_column(String(24), nullable=False, default=StatusVerifikasi.DISETUJUI)
     diverifikasi_pada: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Waktu perubahan terakhir baris ini. Terpisah dari `diverifikasi_pada`
+    # karena nilai yang dimuat admin/ETL tidak lewat alur verifikasi, tetapi
+    # halaman Validitas tetap harus menyebut tanggal pembaruannya.
+    diperbarui_pada: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
 
     __table_args__ = (
         # Kunci alami dipecah menjadi dua indeks unik parsial, bukan satu

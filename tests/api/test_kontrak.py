@@ -197,6 +197,7 @@ def test_validitas(_json, client):
         "instansi_pengampu",
         "validasi",
         "terverifikasi_pada",
+        "diperbarui_pada",
         "update",
         "update_oleh",
         "peran_update",

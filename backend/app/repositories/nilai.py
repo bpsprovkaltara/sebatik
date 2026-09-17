@@ -285,11 +285,15 @@ def hitung_terisi_tahun(
 
 
 def diverifikasi_terakhir(session: Session, id_indikator: str, wilayah_kode: str) -> NilaiIndikator | None:
-    """Baris realisasi terisi dengan waktu verifikasi paling akhir."""
+    """Baris realisasi terisi dengan waktu pembaruan paling akhir.
+
+    Diurutkan `diperbarui_pada` lebih dulu karena nilai master tidak punya
+    `diverifikasi_pada`; kolom itu jadi cadangan untuk baris lama.
+    """
     stmt = (
         _lingkup(select(NilaiIndikator), id_indikator, wilayah_kode, JenisNilai.REALISASI)
         .where((NilaiIndikator.nilai.is_not(None)) | (NilaiIndikator.nilai_teks.is_not(None)))
-        .order_by(NilaiIndikator.diverifikasi_pada.desc().nullslast())
+        .order_by(NilaiIndikator.diperbarui_pada.desc(), NilaiIndikator.diverifikasi_pada.desc().nullslast())
         .limit(1)
     )
     return session.scalars(stmt).first()
@@ -346,6 +350,9 @@ def upsert(
     baris.usulan_id = usulan_id
     baris.status_verifikasi = status_verifikasi
     baris.diverifikasi_pada = diverifikasi_pada or datetime.now(UTC)
+    # Keterangan pembaruan halaman Validitas memakai kolom ini; nilai yang
+    # dimuat admin juga harus punya tanggal walau tak pernah diverifikasi.
+    baris.diperbarui_pada = baris.diverifikasi_pada
     return baris, nilai_lama
 
 
