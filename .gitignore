@@ -36,3 +36,8 @@ backup/
 # Ruang kerja agen (ledger, brief, laporan) — lokal, tidak ikut repo
 .superpowers/
 .DS_Store
+
+# Artefak sesi dokumentasi/desain — fakta durabel berada di README/docs/root DESIGN.
+docs/superpowers/
+plans/
+.impeccable/

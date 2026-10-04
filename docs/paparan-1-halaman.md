@@ -13,7 +13,7 @@ SEBATIK menyatukan sumber tersebut ke basis data yang dapat ditelusuri, menampil
 **Sebelum:** membuka beberapa sheet, memahami struktur, menyaring status, dan memeriksa tahun satu per satu.
 **Sesudah:** daftar indikator rawan dan filter ketersediaan tersedia sekali klik. Tidak dicantumkan angka penghematan waktu yang belum pernah diukur; pengukuran baseline dan waktu penggunaan nyata disarankan pada uji coba operasional.
 
-## Angka utama
+## Angka historis ekstraksi awal
 
 - 86 indikator: 10 ISV dan 76 IUP.
 - 666 fakta nilai unik pada ETL awal.
@@ -22,4 +22,4 @@ SEBATIK menyatukan sumber tersebut ke basis data yang dapat ditelusuri, menampil
 
 ## Keberlanjutan
 
-Tetapkan admin data, verifikator tiap Tim PJK, jadwal pembaruan, koreksi `arah_baik`, pemeriksaan indikator proxy, backup harian, uji pemulihan berkala, dan evaluasi integrasi SSO bila sistem diperluas.
+Tetapkan admin data, verifikator tingkat provinsi (wilayah 65), operator per wilayah, jadwal pembaruan, verifikasi `arah_baik`, pemeriksaan proxy, backup DB beserta bukti/arsip, uji pemulihan dan evaluasi SSO bila diperluas. Angka ekstraksi awal di atas adalah historis, bukan hasil pemeriksaan ulang data produksi saat ini.

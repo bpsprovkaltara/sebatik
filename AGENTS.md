@@ -1,191 +1,136 @@
 # AGENTS.md — SEBATIK
 
-Panduan kerja untuk agent AI dan developer yang mengerjakan repositori ini.
+Panduan agent mana pun dan developer; berlaku bersama ../../WORKFLOW.md.
 
-## Ringkasan proyek
+## Identitas proyek
 
-SEBATIK adalah dasbor pemantauan **ketersediaan dan capaian data indikator ISV-IUP** untuk BPS Provinsi Kalimantan Utara. Aplikasi membaca basis data indikator dari file Excel/PDF, memuatnya ke database, dan menyajikannya lewat API serta antarmuka web dengan alur tata kelola berbasis peran.
+Dasbor pemantauan ketersediaan/capaian data indikator ISV–IUP BPS Provinsi Kalimantan Utara. Backend FastAPI/SQLAlchemy/Alembic, frontend React/Vite/Tailwind/Recharts JavaScript, ETL workbook/PDF data-driven.
 
-- **Backend**: FastAPI + SQLAlchemy 2.0 + Alembic (`backend/`), API di `/api/v1`, dokumen OpenAPI di `/api/docs`. SQLite untuk pemasangan tunggal, PostgreSQL untuk pemakaian bersama.
-- **Frontend**: React + Vite + Tailwind + Recharts (`frontend/`), routing `react-router-dom` (HashRouter), tanpa TypeScript.
-- **ETL**: openpyxl + pdfplumber (`src/etl/`), data-driven lewat `src/etl/config/workbook.yaml`.
-- **Domain**: indikator ISV (Indikator Sasaran Visi) dan IUP (Indikator Utama Pembangunan), 86 indikator, provinsi + 5 kabupaten/kota (kode wilayah `65`, `6501`–`6504`, `6571`).
+## Stack
 
-## Perintah utama
+| Teknologi | Sumber/versi |
+|---|---|
+| Python | pyproject >=3.11, .python-version 3.12 |
+| FastAPI / SQLAlchemy / Alembic | requirements.txt >=0.115,<1 / >=2.0,<3 / >=1.13,<2; constraints, bukan resolved lock |
+| PostgreSQL / SQLite | Compose/CI PostgreSQL 16; SQLite pemasangan tunggal |
+| React / Vite / Router / Recharts / Tailwind | pnpm-lock.yaml 19.2.8 / 8.2.2 / 7.18.2 / 3.10.1 / 3.4.19 |
+| Node / pnpm / Vitest / ESLint | CI Node 22/pnpm 9; lock Vitest 4.1.11/ESLint 10.8.1; Node harus memenuhi engines lock |
 
-Dijalankan dari root repositori (PowerShell pada Windows; macOS/Linux pakai setara).
+## Perintah
 
-```powershell
-# Pasang & jalankan (skrip otomatis)
-.\pasang-sebatik.ps1
-.\jalankan-sebatik.ps1
+Dari root kecuali frontend:
 
-# Basis data
+```sh
+python -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
 python -m alembic -c backend/alembic.ini upgrade head
 python -m alembic -c backend/alembic.ini downgrade -1
 python -m backend.app.cli seed --tampilkan-sandi
+python -m backend.app.cli seed-indikator
 python -m backend.app.cli periksa
-
-# Isi ulang klasifikasi kerangka (sasaran_visi, misi_agenda, arah_ie,
-# indikator_induk) yang masih kosong pada instalasi lama — dari fixture seed
 python -m backend.app.cli perbarui-klasifikasi
-
-# Isi satuan/periodisitas/bulan_rilis indikator yang masih kosong dan pecah
-# nilai teks multi-rilis ("3.9;3.85") menjadi baris per periode — dari fixture
-# seed. Jalankan SESUDAH `alembic upgrade head`: perintah ini butuh kolom yang
-# ditambahkan migrasi 0005.
 python -m backend.app.cli perbarui-periode-satuan
-
-# Pasang bentuk LaTeX rumus perhitungan dari data/processed/rumus_latex_buku1.json
-# (modal metadata menampilkan rumus matematis KaTeX; tanpa ini hanya teks mentah
-# hasil ekstraksi PDF yang tampil). Dijalankan otomatis oleh docker-entrypoint.sh
-# dan pasang-sebatik.ps1; untuk instalasi lama yang sudah terisi cukup sekali:
+python -m backend.app.cli perbarui-kelompok-makro
 python -m scripts.perbarui_rumus_latex
-
-# Pindahkan data dari pemasangan SQLite lama
 python scripts/migrasi_ke_skema_target.py --periksa
 python scripts/migrasi_ke_skema_target.py --jalankan
-
-# Jalankan backend langsung
-python -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
-
-# Pengembangan frontend (proxy /api ke port 8000)
-cd frontend
-pnpm dev
-
-# ETL (urutan penting: audit -> pipeline -> metadata)
-python -m src.etl.audit data/raw/ISV-IUP_Provinsi_Kalimantan_Utara.xlsx
-python -m src.etl.pipeline data/raw/ISV-IUP_Provinsi_Kalimantan_Utara.xlsx
-python -m src.etl.metadata_pdf data/raw/BUKU_1_RPJPN_RPJPD_2025-2045.pdf
-
-# Mutu kode
 python -m pytest
 python -m pytest --cov=backend/app --cov=src --cov-fail-under=80
-ruff check . ; ruff format --check . ; mypy backend src
-cd frontend ; pnpm lint ; pnpm test ; pnpm build
+ruff check .
+ruff format --check .
+mypy backend src
+cd frontend
+pnpm dev
+pnpm lint
+pnpm test
+pnpm build
+pnpm format:check
 ```
 
-Dokumentasi API: `http://localhost:8000/api/docs`.
+Windows pemasangan: .\pasang-sebatik.ps1 lalu .\jalankan-sebatik.ps1. macOS peluncur bash run-dev-mac.sh memerlukan environment siap. Migrasi/downgrade/seed/pemindahan/ETL bukan pemeriksaan read-only: jalankan hanya sesuai scope yang diizinkan.
 
-## Struktur direktori
+ETL source harus mengarahkan keluaran lokal, tidak menulis laporan docs/01–03:
 
-| Path | Tanggung jawab |
+```sh
+mkdir -p tmp/etl
+python -m src.etl.audit data/raw/ISV-IUP_Provinsi_Kalimantan_Utara.xlsx --output tmp/etl/audit.md
+python -m src.etl.pipeline data/raw/ISV-IUP_Provinsi_Kalimantan_Utara.xlsx --db tmp/etl/staging.db --report tmp/etl/pipeline.md
+python -m src.etl.metadata_pdf data/raw/BUKU_1_RPJPN_RPJPD_2025-2045.pdf --db tmp/etl/staging.db --mapping tmp/etl/pemetaan.csv --report tmp/etl/metadata.md --alignment tmp/etl/penyelarasan.txt
+```
+
+Pipeline legacy membangun ulang staging; jangan memakai DB aplikasi sebagai tujuan. Dataset master melalui scripts.kelola_database, [ETL](docs/etl.md). OpenAPI /api/docs dan /api/openapi.json.
+
+## Sumber kebenaran
+
+Working tree termasuk WIP → manifest/lock, model/migrasi/router/service/config/CI → tes kontrak → dokumen durabel. Jangan menganggap rencana/laporan arsip sebagai perilaku saat ini atau versi requirements sebagai hasil resolusi. .env.example memberi nama variabel; isi .env privat tidak dibaca/output. Data kantor bukan fixture publik.
+
+## Struktur / Lapisan
+
+`routers → services → repositories → models`, tanpa arah balik. main.py hanya merakit aplikasi, Settings satu sumber konfigurasi; schema per domain mendefinisikan response_model. Repository menyimpan query, service bisnis/muatan, router HTTP tipis. Konvensi/tes arsitektur di [arsitektur](docs/architecture.md); loader ETL/CLI punya transaksi sendiri tanpa melemahkan router.
+
+Backend app, alembic; src/etl config/extract/transform/load/pipeline/audit/metadata; frontend src api/pages/components/context/hooks/lib/ui/tokens/Brand/styles. App.jsx routing saja, HashRouter dan lib/rute.js sumber rute. scripts/tools untuk operasi/transformasi; tests unit/api/integrasi/skenario/e2e/etl. Tidak ada folder plans/docs-refactoring aktif; artefak sesi di arsip workspace dan ignored.
+
+## Invariant dan alur
+
+- Aplikasi memakai 86 master ID tiga digit, berbeda daftar legacy dua digit. Jangan gabungkan daftar berdasarkan ID/nama tanpa pemetaan tervalidasi.
+- Satu nilai_indikator untuk provinsi/wilayah, tahunan/periodik. wilayah_kode selalu terisi, 65 untuk provinsi; periode NULL tahunan, 1..N sesuai SEMESTERAN/TRIWULANAN/BULANAN. Label diturunkan service dari periodisitas/bulan_rilis, tidak disimpan.
+- Dua indeks unik parsial tahunan dan periodik wajib; UNIQUE dengan periode NULL membiarkan duplikat. Numeric menjaga presisi DB, kontrak JSON tetap angka.
+- Operator mengirim realisasi/target wilayahnya dengan bukti. MENUNGGU_VERIFIKASI → hanya VERIFIKATOR wilayah 65 memutus → DISETUJUI/DITOLAK. Tidak memutus usulan sendiri. ADMIN dapat mengusulkan/memantau, bukan memutus usulan melalui endpoint saat ini.
+- Satu keputusan usulan tunggal menulis satu fakta dalam transaksi status/audit. Penolakan tidak mengubah publik. Massal Pemenuhan Data khusus kab/kota, satu berkas/satu keputusan; operator provinsi memakai usulan tunggal.
+- Upload master admin .xlsx → arsip/checksum → validasi/diff → persetujuan atomik. Fakta ber-usulan_id tidak ditimpa walau nilainya sama; provenans dilindungi. Nilai identik dilewati agar waktu pembaruan/jumlah dimuat jujur.
+- Satuan/periodisitas/bulan_rilis dari atribut_indikator.yaml hanya mengisi kolom kosong; NULL setelah pilihan admin tidak dianggap perlu overwrite. Backfill periode setelah revisi 0005.
+- Klasifikasi sasaran_visi/misi_agenda/arah_ie/indikator_induk diturunkan transform/klasifikasi.py, bukan dua pemanggil scripts/ekspor_seed_indikator.py dan src/etl/database.py.
+- ETL data-driven: posisi sheet/kolom/tahun di workbook.yaml. Join workbook master lewat Kategori/Kode Indikator, bukan ID Indikator.
+- Kekosongan bukan nol. Capaian memerlukan arah terverifikasi, realisasi/target tahun sama; tanpa itu BELUM_ADA_DATA. Seed tidak menetapkan arah; heuristik legacy terverifikasi=0.
+- Pearson n < 4 disembunyikan; nonkausal dan disclaimer linear tetap. Snapshot tidak mengarang riwayat sebelum pencatatan. [Formula lengkap](docs/aturan-analisis.md).
+- Tidak ada migrasi/seed saat import; schema hanya Alembic. Perubahan kontrak harus beserta tes/alasan.
+- Rute hash lama tetap redirect; jangan membuat link baru #capaian tanpa slash.
+
+## Keamanan
+
+Data raw, DB, dataset, bukti, arsip, backup dan .env tidak masuk commit; nama PIC hanya penugasan_pic privat dan tidak pada API/ekspor publik. Password Argon2, tidak polos/direspons/log. Validasi ekstensi/MIME/signature/ukuran berkas tidak boleh dilemahkan. Peran/wilayah dan akses objek ditegakkan server, bukan UI saja.
+
+Token akses Bearer 2 jam, refresh cookie httpOnly 24 jam pada /api/v1/auth, SameSite strict/secure produksi. api/client.js menyegarkan sekali pada 401; halaman tidak membuat retry sendiri. Logout keluarSesi menghapus cookie. Rotasi secret_keys menerima lama, token baru ditandatangani secret_key aktif. Rahasia produksi acak minimal 32 karakter. Jangan mempercayai X-Forwarded-For dari sumber tak dibatasi. Pembatas login masih memori proses, bukan multi-instans.
+
+## Cara kerja
+
+Baca ../../WORKFLOW.md terlebih dahulu dan PLAYBOOKS.md sesuai mode × scope; primary Superpowers, Matt manual-only. Ikuti ../../WORKFLOW.md → Kerja paralel: claim ownership sebelum edit, hormati WIP, tidak dua writer satu checkout. Dokumentasi mengikuti ../../DOCS-STANDARD.md; laporan/plans/.impeccable lokal ignored, bukan dokumen durabel aktif.
+
+Cari konteks sebelum edit; bila .codegraph ada gunakan CodeGraph dengan projectPath sebelum rg. Saat ini tidak ada index; jangan membuat tanpa keputusan pemilik. Gunakan rtk untuk output rutin/context-mode untuk keluaran besar. Komentar dan commit Indonesia, alasan lebih berguna daripada pengulangan kode. Backend from __future__ import annotations, Mapped, fungsi Indonesia pada modul baru; tabel/kolom snake_case dan enum models/enums.py. Frontend fungsi tanpa class, halaman memakai api/endpoints.js.
+
+Browser agent mengikuti ../../AGENTS.md: Chrome yang sudah berjalan dengan extension, satu agent browser; jangan spawn Chromium sebagai fallback. Prosedur CDP developer historis di dokumen E2E tidak membatalkan aturan workspace. Saat handoff panggil annotator review_changes dan tangani request_changes/reject.
+
+## Verifikasi
+
+| Perubahan | Minimum |
 |---|---|
-| `backend/app/main.py` | Factory `create_app()`: middleware, exception handler, daftar router, mount build frontend. Tidak ada logika endpoint. |
-| `backend/app/config.py` | `Settings` (pydantic-settings) — satu-satunya sumber konfigurasi, semua env berawalan `SEBATIK_`. |
-| `backend/app/routers/` | Lapisan HTTP tipis, satu berkas per domain. Tanpa SQL, tanpa perhitungan, tanpa perulangan. |
-| `backend/app/schemas/` | Skema Pydantic respons per domain. Setiap endpoint JSON memakainya sebagai `response_model`, sehingga kontraknya terdokumentasi di OpenAPI. |
-| `backend/app/services/` | Aturan bisnis dan penyusunan muatan: beranda, explorer, capaian, insight, validitas, analitik, indikator, auth, pengguna, verifikasi, ketersediaan, ekspor, unggahan, bukti, pembatas laju. |
-| `backend/app/repositories/` | Query ORM, satu fungsi per bentuk query. Satu-satunya tempat SQL boleh ada. |
-| `backend/app/models/` | Model ORM skema konsolidasi + enum domain. |
-| `backend/app/deps.py`, `security.py`, `middleware.py` | Dependency FastAPI, token/kata sandi, header keamanan. |
-| `backend/app/cli.py` | Perintah `seed` dan `periksa`. |
-| `backend/alembic/` | Migrasi skema. |
-| `src/etl/` | `config/` (workbook.yaml + loader), `extract/`, `transform/`, `load/`, `pipeline.py` (orkestrator), `audit.py`, `metadata_pdf.py`. |
-| `frontend/src/` | `App.jsx` (router saja), `api/` (client + endpoints), `pages/`, `components/` (`layout/`, `charts/`, `home/`, `explorer/`, `admin/`, `maps/`), `context/`, `hooks/`, `lib/`, `ui.jsx`, `tokens.js`, `Brand.jsx`, `styles.css`. |
-| `scripts/` | `migrasi_ke_skema_target.py`, `backup_sqlite.py`, `run_local_server.py`, `generate_system_diagrams.py`. |
-| `tools/` | `import_classified_workbook.py` (workbook klasifikasi → JSON master). |
-| `tests/` | `unit/` (service murni, keamanan, aturan arsitektur), `api/` (kontrak), `integrasi/` (repository, migrasi, alur verifikasi), `skenario/` (alur operasional Admin/Operator, DB segar per tes), `e2e/` (browser lokal via CDP, tidak di CI), `etl/`. |
-| `data/raw/`, `data/processed/` | **Tidak ter-commit.** Salin dari berbagi pakai kantor. |
-| `docs/` | Dokumentasi 01–10, kamus data, dan `docs/refactoring/`. |
-| `plans/` | Rencana perbaikan dari audit `/improve`, satu folder per pemanggilan: `plans/improve-DD-MM-YYYY/`. Indeks di `plans/README.md`. Boleh dikerjakan developer atau asisten kode apa pun — tidak butuh skill improve. |
+| Dokumentasi | git diff --check, heading standar, link/anchor/symlink, klaim terhadap source; arsip byte-identik |
+| Backend/service/API | Tes unit/domain terkait, kontrak API/OpenAPI, Ruff/format/mypy |
+| Schema/loader | Migrasi naik/turun di SQLite dan PostgreSQL, constraint/sequence, rollback, provenans dan protected values |
+| Frontend | pnpm lint/test/build sesuai scope, rute/tema/label/fokus dan alur peran |
+| Kasus batas | Tambah katalog + @pytest.mark.kasus, test_katalog_kasus cocok dua arah |
 
-## Aturan arsitektur
+tests/skenario memakai Aktor/DB segar. API fixture sendiri agar tidak membutuhkan data kantor; tes sumber nyata dapat skip bila source hilang. CI coverage minimal 80%, PostgreSQL 16, lint/type/format/backend/frontend, audit dependensi/workflow. Jumlah 760 tes/cakupan 88.57% adalah laporan historis, bukan klaim checkout atau verifikasi saat ini. E2E hanya manual, bukan CI.
 
-```
-routers  ->  services  ->  repositories  ->  models
- (HTTP)      (bisnis)       (query)          (ORM)
-```
+## Definition of Done
 
-Arah ketergantungan tidak boleh berbalik. Aturan ini ditegakkan sebagai tes di
-`tests/unit/test_arsitektur.py`, bukan sekadar konvensi:
+Scope dipenuhi, invariant/peran/kontrak dijaga, verifikasi relevan terbaru tercatat dengan batasnya, dokumen/tautan benar, tidak ada data/rahasia/artefak sesi masuk Git, WIP lain utuh, feedback review diselesaikan. Commit/push/deploy/muat DB hanya bila pengguna memberi izin tindakan itu.
 
-- router tidak boleh memanggil `select()`, tidak boleh memuat perulangan, dan
-  tidak boleh merakit dict respons lebih dari lima kunci — itu tanda muatan
-  disusun di lapisan HTTP;
-- service tidak boleh mengimpor FastAPI (penolakan dikembalikan sebagai
-  `services.Penolakan`, router yang menerjemahkannya menjadi `HTTPException`);
-- tidak boleh ada `text("...")` di luar `repositories/`;
-- setiap domain endpoint harus punya berkas service-nya sendiri.
+## Rujukan
 
-`tests/api/test_kontrak_openapi.py` melengkapinya dari sisi kontrak: setiap
-endpoint JSON wajib punya `response_model`, dan skemanya harus berupa komponen
-bernama di OpenAPI — bukan objek anonim.
+[README](README.md) memetakan seluruh dokumen; [PRODUCT](PRODUCT.md), [DESIGN](DESIGN.md), [arsitektur](docs/architecture.md), [API](docs/api.md), [database](docs/database.md), [operasional](docs/operations.md), [pengembangan](docs/development.md), [ETL](docs/etl.md). Sumber utama config.py, models/, alembic/versions/, routers/schemas/services/repositories, cli.py, workbook.yaml, package.json/pnpm-lock.yaml, Docker/Compose dan CI. Refactoring/rencana/laporan historis di ../../00-notes/arsip/sebatik/2026-10-04-standardisasi/.
 
-## Konvensi kode
-
-- Komentar dan pesan commit berbahasa Indonesia.
-- Komentar menjelaskan **mengapa**, bukan sekadar mengulang kode.
-- Backend: `from __future__ import annotations`, tipe `Mapped[...]` pada model SQLAlchemy 2.0, nama fungsi berbahasa Indonesia pada modul baru.
-- Frontend: komponen fungsi, tanpa `class`. Halaman memanggil `api/endpoints.js`, tidak pernah `fetch` langsung.
-- Nama tabel/kolom `snake_case`; nilai enum `SCREAMING_SNAKE_CASE` (mis. `MENUNGGU_VERIFIKASI`).
-- Konstanta domain memakai enum di `backend/app/models/enums.py`, bukan literal string. Kode provinsi memakai `KODE_PROVINSI`, bukan `"65"`.
-
-## Alur data & tata kelola
-
-```
-OPERATOR (wilayah) -> MENUNGGU_VERIFIKASI -> VERIFIKATOR/ADMIN -> DISETUJUI / DITOLAK
-```
-
-- Operator mengirim nilai **realisasi dan target** untuk wilayahnya (spec 2026-09-02) dan wajib mengunggah bukti dukung. Usulan massal (Pemenuhan Data) khusus kabupaten/kota; operator provinsi mengirim lewat usulan tunggal.
-- Verifikator bertugas di tingkat provinsi (`65`); tidak seorang pun boleh memverifikasi usulannya sendiri.
-- Satu keputusan verifikasi menulis **satu** baris `nilai_indikator` dalam **satu** transaksi.
-- Nilai wilayah baru muncul di dasbor publik setelah **DISETUJUI**; penolakan tidak mengubah angka publik.
-- Admin mengelola akun, status akses, koreksi `arah_baik`, unggahan Excel massal (unggah `.xlsx` -> arsip -> diff -> persetujuan), dan audit. Nilai yang berasal dari alur verifikasi (`nilai_indikator.usulan_id` terisi) tidak pernah ditimpa unggahan massal.
-
-## Yang perlu diketahui sebelum mengubah
-
-- **Satu tabel fakta.** `nilai_indikator` menampung nilai provinsi maupun wilayah, tahunan maupun periodik. `wilayah_kode` selalu terisi (`65` untuk provinsi, bukan NULL); `periode` NULL berarti nilai tahunan, 1..N berarti urutan periode di dalam `indikator.periodisitas` (semester 1–2, triwulan 1–4, bulan 1–12). Label periode tidak disimpan — dihitung `services/periode.py` dari periodisitas + `bulan_rilis` (nama bulan bila ditentukan, urutan bila tidak; tidak pernah gabungan). Kunci alaminya dijaga **dua indeks unik parsial**, bukan satu UNIQUE — sebab NULL tidak pernah sama dengan NULL di SQL.
-- **Satuan dan periodisitas.** Isi awalnya di `src/etl/config/atribut_indikator.yaml`; seed, unggahan workbook, dan CLI hanya mengisi kolom yang masih kosong, jadi koreksi admin tidak tertimpa.
-- **Satu daftar indikator.** Jalur ETL lama (`ISV-01`) sudah dibuang; yang berlaku adalah daftar master (`ISV-001`). Latar keputusannya di `docs/refactoring/CATATAN-PELAKSANAAN.md`.
-- **`arah_baik` belum lengkap.** 63 dari 86 indikator belum punya arah baik terverifikasi, sehingga capaiannya berstatus `BELUM_ADA_DATA`. Diisi lewat `PUT /api/v1/arah-baik/{id}`. Ini kondisi data, bukan bug.
-- **Skema hanya lewat Alembic.** Tidak ada migrasi atau seed yang berjalan saat modul diimpor. Jangan menambahkannya kembali.
-- **ETL data-driven.** Jangan menambahkan nomor baris/kolom atau rentang tahun ke kode; tempatnya di `src/etl/config/workbook.yaml`.
-- **Klasifikasi kerangka.** `sasaran_visi`, `misi_agenda`, `arah_ie`, `indikator_induk` tidak pernah tertulis eksplisit di workbook — diturunkan dari kolom C/D (dan E/F untuk `indikator_induk`) oleh `src/etl/transform/klasifikasi.py`. Ubah derivasi di sana, bukan di dua pemanggil (`scripts/ekspor_seed_indikator.py` dan `src/etl/database.py`) yang memakainya.
-- **Kontrak API.** `tests/api/test_kontrak.py` menjaga bentuk respons publik. Bila kontrak memang perlu berubah, ubah tesnya dalam commit yang sama beserta alasannya.
-- **Tautan frontend.** Rute didefinisikan di `frontend/src/lib/rute.js`. Tautan hash lama (`#capaian`) masih dialihkan otomatis; jangan membuat tautan baru dalam bentuk itu.
-- **Sesi dua token.** Token akses berumur 2 jam dan dikirim di header `Authorization`; sesi disambung token segar berumur 24 jam yang hidup sebagai cookie httpOnly di `/api/v1/auth`. `api/client.js` menyegarkan sekali saat 401 lalu mengulang permintaan — jangan menambahkan penanganan 401 sendiri di halaman. Keluar harus lewat `keluarSesi()` supaya cookie segar ikut dihapus.
-- **Rotasi rahasia.** `SEBATIK_SECRET_KEYS` menampung kunci lama yang masih diterima saat memverifikasi token. Token baru selalu ditandatangani `SEBATIK_SECRET_KEY` yang aktif.
-
-## Pengujian
-
-- Backend: `python -m pytest` (760 tes, 3 dilewati, cakupan 88.57%). Tes kontrak berjalan di atas benih uji sendiri sehingga tidak memerlukan `data/`.
-- CI menjalankan `pytest --cov=backend/app --cov=src --cov-fail-under=80`; menurunkan cakupan di bawah 80% membuat CI merah.
-- Tiga tes memerlukan berkas nyata dan melewatkan dirinya bila `data/` kosong: integrasi ETL dan dua regresi isi beranda.
-- Skenario operasional Admin dan Operator ada di `tests/skenario/` (setiap tes memakai salinan basis data sendiri; tulis alur lewat `Aktor`). Kasus batas resmi ada di `docs/pengujian/katalog-kasus-batas.md`; tes pembuktinya ditandai `@pytest.mark.kasus("KB-nn")` dan `tests/unit/test_katalog_kasus.py` memastikan keduanya cocok dua arah — kasus baru wajib masuk katalog sekaligus tesnya.
-- E2E browser (`tests/e2e/`) hanya dijalankan manual di mesin pengembang lewat CDP ke Chrome (protokol sakelar `chrome://inspect` belum didukung Playwright 1.62 — pakai instance Chrome ber-profil sementara dengan flag klasik, lihat `docs/pengujian/e2e-lokal.md`). CI tidak menjalankannya.
-- Frontend: `pnpm test` (Vitest) dan `pnpm lint` di `frontend/`.
-- CI (`.github/workflows/ci.yml`) menjalankan ruff, mypy, migrasi Alembic naik-turun terhadap PostgreSQL sungguhan, pytest, serta lint/test/build frontend.
-
-## Riwayat refactoring
-
-Refactoring menyeluruh (Fase 0–8) sudah dijalankan: konsolidasi model data,
-Alembic, pemisahan router/service/repository, ETL data-driven, pemecahan
-`App.jsx`, dan pengerasan keamanan. Rencananya ada di `docs/refactoring/`;
-keputusan dan temuan yang berbeda dari rencana dicatat di
-`docs/refactoring/CATATAN-PELAKSANAAN.md`. Baca berkas itu lebih dulu sebelum
-melakukan perubahan struktural besar.
-
-<!-- SKILL-ROUTING:START -->
 ## Skills
 
-Skill khusus repo ini ada di `.claude/skills/` dan otomatis terbaca Claude Code
-maupun OpenCode saat sesi dibuka dari root repo ini. Skill metodologi (Superpowers,
-`documentation-lookup`, dll.) global — tidak diulang di sini.
+<!-- SKILL-ROUTING:START -->
+Routing MANUAL sesuai ../../TOOLING.md; daftar berdasarkan folder lokal nyata, tidak disinkronkan lewat skill-sync global. Superpowers/metodologi global tidak diduplikasi. Impeccable global dipakai untuk PRODUCT/DESIGN root; salinan lokal frontend tetap ada dan tidak diklaim sebagai versi global.
 
-| Skill | Pakai untuk |
+| Skill root .claude/skills/ | Pemakaian |
 |---|---|
-| `api-design` | Desain REST: penamaan resource, status code, pagination, filtering, versioning |
-| `backend-patterns` | Arsitektur backend, optimasi database, pola sisi server |
-| `fastapi` | Pola FastAPI: Pydantic, dependency, streaming/SSE, serve frontend |
+| api-design | REST: resource, status code, pagination/filter/versioning |
+| backend-patterns | Backend dan query |
+| fastapi | Pydantic/dependency/streaming/serve frontend |
 
-### Skill di subfolder
+### Skill subfolder
 
-Baru aktif kalau sesi dibuka **dari folder itu**, bukan dari root repo.
-Sesi di subfolder tetap ikut melihat skill root — Claude Code dan OpenCode
-menelusuri ke atas sampai root repo, jadi daftarnya bertambah, bukan berganti:
-
-| Folder | Skill tambahan |
-|---|---|
-| `frontend/` | `impeccable`, `vercel-react-best-practices` |
+frontend/.claude/skills/ berisi impeccable dan vercel-react-best-practices; routing ini untuk sesi yang dibuka dari frontend. Harness yang menelusuri parent juga melihat skill root; cek discovery harness aktif, jangan menganggap semua harness memuat otomatis. CLAUDE.md tetap symlink AGENTS.md.
 <!-- SKILL-ROUTING:END -->

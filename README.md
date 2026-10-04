@@ -1,140 +1,82 @@
 # SEBATIK
 
-Dasbor Pemantauan Ketersediaan dan Capaian Data Indikator ISV-IUP untuk BPS Provinsi Kalimantan Utara.
+Sistem Evaluasi dan Basis Analitik Terpadu Indikator Kaltara: dasbor pemantauan ketersediaan dan capaian data ISV–IUP untuk BPS Provinsi Kalimantan Utara. Alamat deployment yang tercatat: <https://sebatik.kaltarastats.id>; status layanan dipastikan operator melalui health check.
 
-## Menjalankan aplikasi
+## Fitur
 
-Persyaratan: Python 3.11+ dan Node.js 20+. `pnpm` bersifat opsional; skrip otomatis memakai `npm` jika pnpm tidak tersedia.
+- Beranda, explorer indikator, capaian, insight, validitas, analitik, ekspor CSV/XLSX dan paket ZIP dari API.
+- Master 86 indikator; provinsi `65`, Bulungan `6501`, Malinau `6502`, Nunukan `6503`, Tana Tidung `6504`, Tarakan `6571`.
+- Operator mengirim realisasi/target wilayahnya beserta bukti; verifikator/admin memutuskan. Publik membaca nilai disetujui.
+- Admin mengelola akun/indikator, mengoreksi arah baik lewat API, serta mengunggah Excel melalui pratinjau dan persetujuan. Fakta dengan `usulan_id` dilindungi dari unggahan massal.
+- Kekosongan bukan nol. Capaian memerlukan arah terverifikasi; korelasi disembunyikan untuk `n < 4` dan tidak menyatakan sebab-akibat.
+
+## Teknologi
+
+| Bagian | Versi dan sumber |
+|---|---|
+| Python | `>=3.11` di pyproject; .python-version dan image memakai 3.12 |
+| Backend | FastAPI `>=0.115,<1`, SQLAlchemy `>=2.0,<3`, Alembic `>=1.13,<2`, psycopg `>=3.2,<4`: constraints requirements.txt, bukan versi lock |
+| Data | SQLite pemasangan tunggal; PostgreSQL 16 Compose/CI; openpyxl/pdfplumber/rapidfuzz zona sumber |
+| Frontend | React 19.2.8, Vite 8.2.2, React Router 7.18.2, Recharts 3.10.1, Tailwind 3.4.19, KaTeX 0.18.4: frontend/pnpm-lock.yaml |
+| Tool frontend | Node 22 Docker/CI, pnpm 9 CI; Vitest 4.1.11, ESLint 10.8.1, Prettier 3.9.6 dari lock |
+
+## Mulai cepat
+
+Windows dari root:
 
 ```powershell
 .\pasang-sebatik.ps1
 .\jalankan-sebatik.ps1
 ```
 
-Buka `http://localhost:8000`. Dokumentasi API tersedia di `http://localhost:8000/api/docs`. Hentikan dengan `Ctrl+C`.
+Pemasang membuat environment, dependensi, build frontend, migrasi dan akun awal; sandi acak ditampilkan satu kali. Simpan melalui kanal aman dan ganti saat login pertama. Buka <http://localhost:8000>; OpenAPI interaktif <http://localhost:8000/api/docs>.
 
-`pasang-sebatik.ps1` menjalankan migrasi skema lalu membuat akun awal dan
-**menampilkan sandinya satu kali**. Catat sandi tersebut; ia dibuat acak dan
-tidak dapat dilihat lagi. Semua akun wajib mengganti sandi saat login pertama.
-
-Untuk pengembangan frontend, jalankan `pnpm dev` di folder `frontend`; permintaan `/api` akan diteruskan ke FastAPI pada port 8000.
-
-### macOS (mode pengembangan)
-
-Jalankan sekali untuk memberi izin eksekusi, lalu gunakan peluncur:
+macOS/Linux, siapkan environment dahulu:
 
 ```sh
-chmod +x run-dev-mac.sh
-./run-dev-mac.sh
-```
-
-Frontend pengembangan tersedia di `http://localhost:5173`. Tekan `Ctrl-C`
-untuk menghentikan backend dan frontend sekaligus.
-
-## Basis data
-
-Skema dikelola Alembic. Tidak ada migrasi yang berjalan otomatis saat aplikasi dimulai.
-
-```powershell
-# Terapkan skema terbaru
+python3 -m venv .venv-sebatik
+. .venv-sebatik/bin/activate
+python -m pip install -r requirements-dev.txt
+cp .env.example .env
+mkdir -p data/processed
 python -m alembic -c backend/alembic.ini upgrade head
-
-# Buat wilayah dan akun awal (idempoten; sandi akun lama tidak diubah)
 python -m backend.app.cli seed --tampilkan-sandi
-
-# Ringkasan kesiapan basis data
-python -m backend.app.cli periksa
+python -m backend.app.cli seed-indikator
+cd frontend
+pnpm install --frozen-lockfile
+cd ..
+bash run-dev-mac.sh
 ```
 
-Bawaannya SQLite untuk pemasangan tunggal. Untuk PostgreSQL, setel
-`SEBATIK_DATABASE_URL` di `.env`, lalu `docker compose up -d`. Compose sudah
-memuat layanan PostgreSQL, langkah migrasi tersendiri, dan `pg_dump` harian
-dengan retensi 30 berkas.
+Isi konfigurasi .env sebelum migrasi. Peluncur memakai .venv-sebatik/bin/python dan pnpm, menyalakan backend 8000 serta frontend <http://localhost:5173>, lalu menghentikan keduanya dengan Ctrl-C. Detail tool dan instalasi: [pengembangan](docs/development.md).
 
-Memindahkan data dari pemasangan SQLite lama:
+## Deployment
 
-```powershell
-python scripts/migrasi_ke_skema_target.py --periksa
-python scripts/migrasi_ke_skema_target.py --jalankan
-```
+Compose menyediakan PostgreSQL, migrasi, aplikasi dan backup harian dengan retensi 30 berkas. Docker entrypoint juga menjalankan migrasi dengan retry, seed indikator idempoten, pembaruan kelompok makro dan rumus LaTeX; akun tetap di-seed eksplisit. Prosedur server internal, Coolify/Cloudflare, pemuatan dataset dan rollback: [operasional](docs/operations.md).
 
-Skrip berjalan dalam satu transaksi dan membatalkan seluruh pemindahan bila
-verifikasi jumlah baris gagal. Berkas sumber dibuka baca-saja dan tidak disentuh.
+## Kontribusi
 
-## Tata kelola data
+Baca [AGENTS.md](AGENTS.md) dan [pengembangan](docs/development.md). Perubahan kontrak memerlukan pembaruan tes terkait dan alasan. Distribusikan dataset melalui penyimpanan internal berakses terbatas.
 
-Backend menggunakan alur `OPERATOR -> MENUNGGU_VERIFIKASI -> VERIFIKATOR -> DISETUJUI/DITOLAK`.
-Operator hanya dapat mengirim data wilayahnya dan wajib mengunggah bukti dukung. Nilai per wilayah
-baru tersedia untuk dashboard setelah disetujui; penolakan tidak mengubah angka publik. Admin
-mengelola akun, status akses, wilayah, unggahan massal, dan audit.
+## Keamanan
 
-Satu keputusan verifikasi menulis tepat satu baris `nilai_indikator` dalam satu transaksi.
+Jangan commit .env, sandi, database, workbook, PDF sumber, bukti atau arsip unggahan. Nama PIC privat tidak masuk API/ekspor publik. Rahasia produksi minimal 32 karakter. Kontak pelaporan keamanan: diisi operator — belum ditetapkan.
 
-Wilayah mencakup Provinsi Kalimantan Utara, Bulungan, Malinau, Nunukan, Tana Tidung, dan
-Tarakan. Perintah seed menyiapkan dua akun operator per wilayah dengan pola `operator.<kode>.<1|2>`.
+## Dokumentasi
 
-## Memperbarui data
+| Dokumen | Isi |
+|---|---|
+| [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Aturan agent; CLAUDE adalah symlink |
+| [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md) | Fakta produk dan sistem visual incumbent |
+| [Arsitektur](docs/architecture.md) | Lapisan, alur, keamanan, diagram dan keputusan konsolidasi |
+| [API](docs/api.md) | Rute, peran, sesi, validasi, contoh kontrak |
+| [Database](docs/database.md) | Entitas, indeks parsial, migrasi 0001–0007, seed dan cutover |
+| [Operasional](docs/operations.md) | Deploy, konfigurasi, backup, pemuatan dan insiden |
+| [Pengembangan](docs/development.md), [frontend](frontend/README.md) | Setup, command, CI dan konvensi |
+| [ETL](docs/etl.md), [aturan analisis](docs/aturan-analisis.md) | Provenans, parser, persetujuan, formula dan interpretasi |
+| [Kamus data](docs/kamus-data.md), [keterbatasan](docs/keterbatasan.md) | Istilah dan batas penggunaan |
+| [Panduan pengguna](docs/panduan-pengguna.md), [paparan satu halaman](docs/paparan-1-halaman.md) | Pemakaian dan materi ringkas |
+| [Skenario operasional](docs/pengujian/skenario-operasional.md) | Kasus UAT per peran, jejak API/UI |
+| [Kasus batas](docs/pengujian/katalog-kasus-batas.md), [E2E lokal](docs/pengujian/e2e-lokal.md) | Katalog kasus/tes dan browser manual |
 
-Ada dua jalur, dan keduanya melewati gerbang validasi yang sama sebelum
-menyentuh PostgreSQL: manifest jumlah baris, 86 ID master tiga digit,
-integritas referensial, dan checksum SHA-256. PDF tetap hanya diproses di
-zona sumber.
-
-```powershell
-# Zona transformasi — tidak mengakses database produksi
-python -m scripts.kelola_database transformasi `
-  data/raw/basis_data_indikator_isv_iup_kaltara.json `
-  data/processed/sebatik-database.json
-
-# Gerbang mutu — wajib lulus sebelum persetujuan
-python -m scripts.kelola_database validasi data/processed/sebatik-database.json
-
-# Bootstrap/cutover langsung ke SEBATIK_DATABASE_URL
-python -m scripts.kelola_database muat data/processed/sebatik-database.json
-```
-
-Berkas `.xlsx` juga dapat langsung ditransformasi tanpa lewat JSON sumber:
-
-```powershell
-python -m scripts.kelola_database excel `
-  "data/raw/BASIS_DATA_INDIKATOR_ISV-IUP_KALTARA.xlsx" `
-  data/processed/sebatik-database.json
-```
-
-Untuk operasi rutin, admin mengunggah berkas Excel `.xlsx` lewat halaman
-admin, memeriksa pratinjau perubahan, lalu menyetujuinya — tanpa terminal.
-Gerbang HTTP hanya menerima `.xlsx`; jalur JSON tetap tersedia di CLI karena
-dipakai deployment container dan CI.
-
-Nilai yang sudah melewati verifikasi operator -> verifikator dilindungi:
-unggahan massal tidak pernah menimpanya, dan baris seperti itu ditampilkan
-terpisah di pratinjau sebagai "nilai dilindungi".
-
-Prosedur lengkap pengembangan, pull request, deployment, backup, pemuatan
-PostgreSQL, verifikasi, dan rollback tersedia di
-`docs/11-prosedur-etl-database.md`.
-
-## Pengujian
-
-```powershell
-python -m pytest
-ruff check .
-mypy backend src
-
-Set-Location frontend
-pnpm lint
-pnpm test
-pnpm build
-```
-
-Tes kontrak API berjalan di atas data uji sendiri, jadi tidak memerlukan berkas
-di `data/`. Tiga tes yang memang menguji data sungguhan (ETL dan regresi isi
-beranda) melewatkan dirinya sendiri bila `data/` tidak tersedia.
-
-## Catatan data
-
-Isi `data/raw/` dan `data/processed/` **tidak** disertakan di repositori:
-ukurannya besar, berubah setiap kali aplikasi berjalan, dan sebagian memuat data
-pribadi. Salin dari berbagi pakai kantor sebelum menjalankan ETL.
-
-Data PIC perorangan tersimpan di tabel privat `penugasan_pic` dan tidak tersedia melalui endpoint publik.
+Diagram PNG di docs/images/diagram-sistem/, tangkapan antarmuka di docs/images/. Arsip laporan/rencana sesi dipindahkan ke ../../00-notes/arsip/sebatik/2026-10-04-standardisasi/ dengan struktur asal; hasil tes/ekstraksi di arsip adalah historis.

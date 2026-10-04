@@ -1,4 +1,4 @@
-# Skenario Test SEBATIK — Admin, Operator, dan Verifikator
+# Skenario operasional SEBATIK — Admin, Operator, dan Verifikator
 
 Dokumen ini berisi skenario uji manual untuk proses bisnis SEBATIK, difokuskan
 pada operasi **CRUD** dan **kesesuaian UI** dari sisi **admin**, **operator**,
@@ -10,7 +10,7 @@ kecuali skenario yang memang dicatat sebagai API-level.
 
 1. Memastikan seluruh operasi CRUD berperan berjalan sesuai aturan bisnis.
 2. Memastikan antarmuka menampilkan panel, tombol, dan status yang sesuai peran.
-3. Memastikan alur tata kelola `OPERATOR -> MENUNGGU_VERIFIKASI -> VERIFIKATOR/ADMIN -> DISETUJUI / DITOLAK` berfungsi ujung-ke-ujung.
+3. Memastikan alur tata kelola `OPERATOR -> MENUNGGU_VERIFIKASI -> VERIFIKATOR -> DISETUJUI / DITOLAK` berfungsi ujung-ke-ujung.
 4. Menjaga nilai publik hanya berubah lewat jalur yang disetujui.
 
 ## 2. Prasyarat & penyiapan lingkungan uji
@@ -242,7 +242,7 @@ Checklist visual & perilaku antarmuka.
 | H | Gabungan modul F, G, E | Alur lintas halaman |
 | I | — (perilaku UI) | `AdminPage`, `LoginShell`, `Shell`, modal |
 
-## 5. Temuan celah yang perlu perhatian
+## 5. Batas antarmuka yang perlu perhatian
 
 1. **Koreksi arah baik belum ber-UI** (Modul D). `koreksiArahBaik` ada di
    `api/endpoints.js` tetapi tidak dipasang ke komponen; koreksi hanya lewat API.
@@ -252,3 +252,8 @@ Checklist visual & perilaku antarmuka.
 3. **Tidak ada penghapusan akun** — hanya nonaktifkan (sengaja, sesuai desain).
 4. Skala uji negatif berhubungan dengan larangan akses (verifikasi sendiri,
    usulan wilayah lain) hanya bisa diuji lewat API karena UI menutup jalurnya.
+## Rujukan operasional
+
+Gunakan [setup pengembangan](../development.md), [API aktual](../api.md), [operasional](../operations.md), [katalog kasus batas](katalog-kasus-batas.md) dan [E2E lokal](e2e-lokal.md). Tabel UAT adalah hasil yang diharapkan, bukan bukti suite telah dijalankan. UI/teks perlu dibandingkan kembali dengan source saat mengeksekusi UAT.
+
+Usulan massal kab/kota merupakan satu berkas/satu keputusan, khusus OPERATOR kab/kota; operator provinsi menggunakan usulan tunggal. Hanya VERIFIKATOR wilayah 65 memutus, ADMIN memantau. Tambahkan pemeriksaan nilai identik tetap melindungi usulan_id/provenans dan periode sah saat keputusan bila periodisitas diubah admin selama usulan menunggu.

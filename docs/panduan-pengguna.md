@@ -2,17 +2,17 @@
 
 ## 1. Memantau ketersediaan
 
-Buka menu **Ketersediaan**. Kartu atas menunjukkan jumlah indikator, cakupan kabupaten/kota, metadata yang belum tersedia, dan penggunaan proxy. Klik sel pada matriks untuk menyaring tabel.
+Buka **Beranda** dan **Indikator** untuk memantau ketersediaan, cakupan wilayah, metadata dan proxy. Pilih wilayah/tahun serta filter yang tersedia pada halaman. Tangkapan di bawah merupakan ilustrasi versi terdahulu; label navigasi aktual mengikuti aplikasi.
 
 ![Halaman ketersediaan](images/01-ketersediaan.png)
 
 ## 2. Melihat capaian
 
-Buka **Capaian ISV-IUP**. Gunakan filter kategori, Tim PJK, dan status capaian. Klik kartu untuk membuka grafik realisasi-target, metadata, tata kelola, tabel nilai, serta unduhan indikator.
+Buka **Capaian**, pilih indikator, wilayah dan tahun yang tersedia. Detail menampilkan realisasi, baseline, target 2029/2045, progres dan metadata; detail indikator menyediakan tabel/unduhan. Capaian rasio dan progres tracker adalah ukuran berbeda.
 
 ![Halaman capaian](images/02-capaian.png)
 
-Status `BELUM ADA DATA` berarti realisasi/target sebanding belum tersedia; sistem tidak menampilkannya sebagai nol persen. Arah NAIK/TURUN masih dapat dikoreksi admin.
+Status `BELUM_ADA_DATA` dapat berarti realisasi/target sebanding belum tersedia atau arah NAIK/TURUN belum diverifikasi admin. Sistem tidak menggantinya dengan nol persen. Koreksi arah tersedia lewat API admin, belum ada panel UI.
 
 ## 3. Menggunakan analitik
 
@@ -20,18 +20,18 @@ Buka **Dasbor Analitik**. Pilih indikator untuk melihat selisih tahunan dan gap 
 
 ![Halaman analitik](images/03-analitik.png)
 
-## 4. Masuk sebagai admin/PIC
+## 4. Masuk sesuai peran
 
-Buka **Admin**, masukkan akun, lalu pilih fungsi yang diperlukan. Kata sandi awal wajib diganti sebelum pemakaian kerja.
+Buka **Masuk** lalu gunakan akun ADMIN, OPERATOR atau VERIFIKATOR. Kata sandi awal wajib diganti sebelum pekerjaan; setelah masuk, tautan peran membuka kembali ruang kerja dan Keluar menghapus sesi/cookie.
 
 ![Halaman login admin](images/04-admin.png)
 
 ## 5. Memperbarui satu nilai
 
-1. Pilih indikator yang menjadi tanggung jawab tim.
-2. Isi tahun, jenis, nilai, sumber, dan catatan.
+1. OPERATOR memilih indikator untuk wilayah penugasannya; ADMIN dapat mengusulkan dengan wilayah yang dipilih.
+2. Isi tahun, jenis realisasi/target, periode bila diminta, nilai, sumber dan catatan, serta unggah bukti wajib.
 3. Kirim. Nilai berstatus `MENUNGGU_VERIFIKASI` dan belum tampil publik.
-4. Penanggung jawab tim memilih `DISETUJUI` atau `DITOLAK`.
+4. VERIFIKATOR wilayah provinsi 65 memeriksa bukti dan memilih `DISETUJUI` atau `DITOLAK` dengan alasan; tidak boleh memutus usulannya sendiri. ADMIN memantau antrean, tidak memutus usulan.
 5. Nilai yang disetujui masuk ke fakta publik dan tercatat pada audit log.
 
 ## 6. Mengunggah Excel baru
@@ -56,6 +56,10 @@ seperti itu, kirim usulan baru lewat alur verifikasi, bukan lewat unggahan.
 
 Berkas selain `.xlsx` ditolak. `.xls` lama perlu disimpan ulang sebagai
 `.xlsx` lebih dulu.
+
+### Pemenuhan Data kabupaten/kota
+
+OPERATOR kab/kota dapat mengunduh template dan mengunggah workbook Pemenuhan Data dengan bukti. Satu berkas menjadi satu usulan/satu keputusan; operator provinsi memakai usulan tunggal. Tinjau status/riwayat, lalu kirim koreksi baru bila ditolak. Nilai belum disetujui tidak tampil publik.
 
 ## 7. Mengunduh data
 
