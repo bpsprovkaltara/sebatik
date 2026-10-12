@@ -95,6 +95,8 @@ Token akses Bearer 2 jam, refresh cookie httpOnly 24 jam pada /api/v1/auth, Same
 
 Baca ../../WORKFLOW.md terlebih dahulu dan PLAYBOOKS.md sesuai mode × scope; primary Superpowers, Matt manual-only. Ikuti ../../WORKFLOW.md → Kerja paralel: claim ownership sebelum edit, hormati WIP, tidak dua writer satu checkout. Dokumentasi mengikuti ../../DOCS-STANDARD.md; laporan/plans/.impeccable lokal ignored, bukan dokumen durabel aktif.
 
+Seri tiket redesign UI/UX berjalan dari `.scratch/sebatik-ui-ux/issues/NN-*.md` (gitignored) dengan rencana induk `SEBATIK_UI_UX_PLAN.md` selevel; sebutan "(tiket NN)" pada commit merujuk ke berkas itu, kerja blockers-first.
+
 Cari konteks sebelum edit; bila .codegraph ada gunakan CodeGraph dengan projectPath sebelum rg. Saat ini tidak ada index; jangan membuat tanpa keputusan pemilik. Gunakan rtk untuk output rutin/context-mode untuk keluaran besar. Komentar dan commit Indonesia, alasan lebih berguna daripada pengulangan kode. Backend from __future__ import annotations, Mapped, fungsi Indonesia pada modul baru; tabel/kolom snake_case dan enum models/enums.py. Frontend fungsi tanpa class, halaman memakai api/endpoints.js.
 
 Browser agent mengikuti ../../AGENTS.md: Chrome yang sudah berjalan dengan extension, satu agent browser; jangan spawn Chromium sebagai fallback. Prosedur CDP developer historis di dokumen E2E tidak membatalkan aturan workspace. Saat handoff panggil annotator review_changes dan tangani request_changes/reject.
