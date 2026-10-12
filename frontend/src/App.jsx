@@ -3,6 +3,7 @@ import {HashRouter, Navigate, Route, Routes, useLocation} from 'react-router-dom
 
 import {AuthProvider} from './context/AuthContext'
 import {ThemeProvider} from './context/ThemeContext'
+import {Toaster} from './components/ui/sonner'
 import {RUTE, alihkanTautanLama} from './lib/rute'
 import AdminPage from './pages/AdminPage'
 import AnalyticsPage from './pages/AnalyticsPage'
@@ -53,6 +54,8 @@ export default function App(){
             <Route path="*" element={<Navigate to={RUTE.beranda} replace/>}/>
           </Routes>
         </HashRouter>
+        {/* Toast global hasil async; temanya mengikuti ThemeContext. */}
+        <Toaster/>
       </AuthProvider>
     </ThemeProvider>
   )
