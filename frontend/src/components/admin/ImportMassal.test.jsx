@@ -1,216 +1,287 @@
 /* @vitest-environment jsdom */
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {createRoot} from 'react-dom/client'
-import {act} from 'react'
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createRoot } from "react-dom/client";
+import { act } from "react";
 
-import {ImportMassal, pesanGalatMassal} from './ImportMassal'
-import * as endpoints from '../../api/endpoints'
+import { ImportMassal, pesanGalatMassal } from "./ImportMassal";
+import * as endpoints from "../../api/endpoints";
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-let root
-let wadah
+let root;
+let wadah;
 
 function render(element) {
-  wadah = document.createElement('div')
-  document.body.appendChild(wadah)
-  root = createRoot(wadah)
-  act(() => root.render(element))
-  return wadah
+  wadah = document.createElement("div");
+  document.body.appendChild(wadah);
+  root = createRoot(wadah);
+  act(() => root.render(element));
+  return wadah;
 }
 
 afterEach(() => {
-  if (root) act(() => root.unmount())
-  wadah?.remove()
-  root = undefined
-  vi.restoreAllMocks()
-})
+  if (root) act(() => root.unmount());
+  wadah?.remove();
+  root = undefined;
+  vi.restoreAllMocks();
+});
 
-const OPERATOR = {peran: 'OPERATOR', wilayah_kode: '6501'}
-const VERIFIKATOR = {peran: 'VERIFIKATOR', wilayah_kode: '65'}
+const OPERATOR = { peran: "OPERATOR", wilayah_kode: "6501" };
+const VERIFIKATOR = { peran: "VERIFIKATOR", wilayah_kode: "65" };
 
 const BATCH = {
   id: 3,
-  wilayah_kode: '6501',
-  nama_file_asli: 'pemenuhan.xlsx',
-  status: 'MENUNGGU_VERIFIKASI',
-  diunggah_pada: '2026-09-02T02:15:00Z',
+  wilayah_kode: "6501",
+  nama_file_asli: "pemenuhan.xlsx",
+  status: "MENUNGGU_VERIFIKASI",
+  diunggah_pada: "2026-09-02T02:15:00Z",
   diputus_pada: null,
   jumlah_bukti: 1,
-  ringkasan: {baris: 86, nilai: 214, berubah: 31, ketersediaan: 86},
+  ringkasan: { baris: 86, nilai: 214, berubah: 31, ketersediaan: 86 },
   alasan_penolakan: null,
-  oleh: 'operator.6501.1',
-}
+  oleh: "operator.6501.1",
+};
 
 const DETAIL = {
   id: 3,
-  wilayah_kode: '6501',
-  nama_file_asli: 'pemenuhan.xlsx',
-  status: 'MENUNGGU_VERIFIKASI',
+  wilayah_kode: "6501",
+  nama_file_asli: "pemenuhan.xlsx",
+  status: "MENUNGGU_VERIFIKASI",
   alasan_penolakan: null,
   diff: {
-    wilayah: '6501',
-    nilai_baru: [{id: 'ISV-002', tahun: 2024, jenis: 'realisasi', nilai: 5}],
+    wilayah: "6501",
+    nilai_baru: [{ id: "ISV-002", tahun: 2024, jenis: "realisasi", nilai: 5 }],
     nilai_berubah: [
-      {id: 'ISV-001', tahun: 2025, jenis: 'realisasi', lama: 95, baru: 96.5, asal: 'usulan#12'},
+      {
+        id: "ISV-001",
+        tahun: 2025,
+        jenis: "realisasi",
+        lama: 95,
+        baru: 96.5,
+        asal: "usulan#12",
+      },
     ],
-    ketersediaan_baru: [{id: 'ISV-001', status: 'TERSEDIA', sumber: 'BPS'}],
-    ringkasan: {baris: 86, nilai: 214, berubah: 31, ketersediaan: 86},
+    ketersediaan_baru: [{ id: "ISV-001", status: "TERSEDIA", sumber: "BPS" }],
+    ringkasan: { baris: 86, nilai: 214, berubah: 31, ketersediaan: 86 },
   },
-}
+};
 
 /* `requestSubmit()` menjalankan constraint validation, dan input file yang
    `required` dianggap kosong oleh jsdom meski `files` sudah dipalsukan. */
 function kirimForm(form) {
-  form.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}))
+  form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
 }
 
 function pasangBerkas(input, nama, tipe) {
-  const berkas = new File(['xx'], nama, {type: tipe})
-  Object.defineProperty(input, 'files', {value: [berkas], configurable: true})
-  return berkas
+  const berkas = new File(["xx"], nama, { type: tipe });
+  Object.defineProperty(input, "files", {
+    value: [berkas],
+    configurable: true,
+  });
+  return berkas;
 }
 
-describe('pesanGalatMassal', () => {
-  it('merangkai detail 422 berupa daftar objek menjadi satu kalimat', () => {
-    expect(pesanGalatMassal({detail: [{msg: 'a'}, {msg: 'b'}]}, 'cadangan')).toBe('a; b')
-    expect(pesanGalatMassal({detail: 'Sheet 6501 tidak ditemukan'}, 'cadangan')).toBe(
-      'Sheet 6501 tidak ditemukan',
-    )
-    expect(pesanGalatMassal({}, 'cadangan')).toBe('cadangan')
-  })
-})
+describe("pesanGalatMassal", () => {
+  it("merangkai detail 422 berupa daftar objek menjadi satu kalimat", () => {
+    expect(
+      pesanGalatMassal({ detail: [{ msg: "a" }, { msg: "b" }] }, "cadangan"),
+    ).toBe("a; b");
+    expect(
+      pesanGalatMassal({ detail: "Sheet 6501 tidak ditemukan" }, "cadangan"),
+    ).toBe("Sheet 6501 tidak ditemukan");
+    expect(pesanGalatMassal({}, "cadangan")).toBe("cadangan");
+  });
+});
 
-describe('ImportMassal — operator', () => {
-  it('menawarkan unduhan template dan borang unggah', async () => {
-    vi.spyOn(endpoints, 'daftarUsulanMassal').mockResolvedValue({data: []})
-    render(<ImportMassal me={OPERATOR} />)
-    await act(async () => {})
+describe("ImportMassal — operator", () => {
+  it("menawarkan unduhan template dan borang unggah", async () => {
+    vi.spyOn(endpoints, "daftarUsulanMassal").mockResolvedValue({ data: [] });
+    render(<ImportMassal me={OPERATOR} />);
+    await act(async () => {});
 
-    expect(wadah.querySelector('[data-uji="tombol-template"]')).toBeTruthy()
-    expect(wadah.querySelector('[data-uji="input-berkas-massal"]')).toBeTruthy()
-    expect(wadah.querySelector('[data-uji="input-bukti-massal"]')).toBeTruthy()
-    expect(wadah.textContent).toContain('Belum ada berkas massal')
-  })
+    expect(wadah.querySelector('[data-uji="tombol-template"]')).toBeTruthy();
+    expect(
+      wadah.querySelector('[data-uji="input-berkas-massal"]'),
+    ).toBeTruthy();
+    expect(wadah.querySelector('[data-uji="input-bukti-massal"]')).toBeTruthy();
+    expect(wadah.textContent).toContain("Belum ada berkas massal");
+  });
 
-  it('menolak unggahan tanpa bukti sebelum menembak API', async () => {
-    vi.spyOn(endpoints, 'daftarUsulanMassal').mockResolvedValue({data: []})
-    const unggah = vi.spyOn(endpoints, 'unggahUsulanMassal').mockResolvedValue({id: 1})
-    render(<ImportMassal me={OPERATOR} />)
-    await act(async () => {})
+  it("menolak unggahan tanpa bukti sebelum menembak API", async () => {
+    vi.spyOn(endpoints, "daftarUsulanMassal").mockResolvedValue({ data: [] });
+    const unggah = vi
+      .spyOn(endpoints, "unggahUsulanMassal")
+      .mockResolvedValue({ id: 1 });
+    render(<ImportMassal me={OPERATOR} />);
+    await act(async () => {});
 
     pasangBerkas(
       wadah.querySelector('[data-uji="input-berkas-massal"]'),
-      'pemenuhan.xlsx',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    )
-    await act(async () => kirimForm(wadah.querySelector('[data-uji="form-massal"]')))
+      "pemenuhan.xlsx",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    await act(async () =>
+      kirimForm(wadah.querySelector('[data-uji="form-massal"]')),
+    );
 
-    expect(unggah).not.toHaveBeenCalled()
-    expect(wadah.querySelector('[data-uji="kabar-massal"]').textContent).toContain('Bukti pendukung wajib')
-  })
+    expect(unggah).not.toHaveBeenCalled();
+    expect(
+      wadah.querySelector('[data-uji="kabar-massal"]').textContent,
+    ).toContain("Bukti pendukung wajib");
+  });
 
-  it('mengirim berkas beserta bukti lalu memuat ulang riwayat', async () => {
+  it("mengirim berkas beserta bukti lalu memuat ulang riwayat", async () => {
     const daftar = vi
-      .spyOn(endpoints, 'daftarUsulanMassal')
-      .mockResolvedValueOnce({data: []})
-      .mockResolvedValue({data: [BATCH]})
-    const unggah = vi.spyOn(endpoints, 'unggahUsulanMassal').mockResolvedValue({id: 3, diff: DETAIL.diff})
-    render(<ImportMassal me={OPERATOR} />)
-    await act(async () => {})
+      .spyOn(endpoints, "daftarUsulanMassal")
+      .mockResolvedValueOnce({ data: [] })
+      .mockResolvedValue({ data: [BATCH] });
+    const unggah = vi
+      .spyOn(endpoints, "unggahUsulanMassal")
+      .mockResolvedValue({ id: 3, diff: DETAIL.diff });
+    render(<ImportMassal me={OPERATOR} />);
+    await act(async () => {});
 
     pasangBerkas(
       wadah.querySelector('[data-uji="input-berkas-massal"]'),
-      'pemenuhan.xlsx',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    )
-    pasangBerkas(wadah.querySelector('[data-uji="input-bukti-massal"]'), 'surat.pdf', 'application/pdf')
-    await act(async () => kirimForm(wadah.querySelector('[data-uji="form-massal"]')))
+      "pemenuhan.xlsx",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    pasangBerkas(
+      wadah.querySelector('[data-uji="input-bukti-massal"]'),
+      "surat.pdf",
+      "application/pdf",
+    );
+    await act(async () =>
+      kirimForm(wadah.querySelector('[data-uji="form-massal"]')),
+    );
 
-    expect(unggah).toHaveBeenCalledTimes(1)
-    expect(unggah.mock.calls[0][0].get('berkas').name).toBe('pemenuhan.xlsx')
-    expect(unggah.mock.calls[0][0].getAll('bukti')).toHaveLength(1)
-    expect(daftar).toHaveBeenCalledTimes(2)
-    expect(wadah.textContent).toContain('batch #3')
-    expect(wadah.textContent).toContain('214 nilai · 31 berubah')
-  })
+    expect(unggah).toHaveBeenCalledTimes(1);
+    expect(unggah.mock.calls[0][0].get("berkas").name).toBe("pemenuhan.xlsx");
+    expect(unggah.mock.calls[0][0].getAll("bukti")).toHaveLength(1);
+    expect(daftar).toHaveBeenCalledTimes(2);
+    expect(wadah.textContent).toContain("batch #3");
+    expect(wadah.textContent).toContain("214 nilai · 31 berubah");
+  });
 
-  it('menampilkan alasan penolakan pada riwayat batch', async () => {
-    vi.spyOn(endpoints, 'daftarUsulanMassal').mockResolvedValue({
-      data: [{...BATCH, status: 'DITOLAK', alasan_penolakan: 'angka tidak cocok'}],
-    })
-    render(<ImportMassal me={OPERATOR} />)
-    await act(async () => {})
-    expect(wadah.textContent).toContain('Alasan: angka tidak cocok')
-  })
+  it("menampilkan alasan penolakan pada riwayat batch", async () => {
+    vi.spyOn(endpoints, "daftarUsulanMassal").mockResolvedValue({
+      data: [
+        { ...BATCH, status: "DITOLAK", alasan_penolakan: "angka tidak cocok" },
+      ],
+    });
+    render(<ImportMassal me={OPERATOR} />);
+    await act(async () => {});
+    expect(wadah.textContent).toContain("Alasan: angka tidak cocok");
+  });
 
-  it('operator provinsi tidak mendapat form unggah dan diberi arahan', async () => {
-    vi.spyOn(endpoints, 'daftarUsulanMassal').mockResolvedValue({data: []})
-    render(<ImportMassal me={{peran: 'OPERATOR', wilayah_kode: '65'}} onNotify={() => {}} />)
-    await act(async () => {})
-    expect(wadah.querySelector('[data-uji="form-massal"]')).toBeNull()
-    expect(wadah.querySelector('[data-uji="tombol-template"]')).toBeNull()
-    expect(wadah.querySelector('[data-uji="massal-khusus-kabkota"]')).toBeTruthy()
-  })
-})
+  it("operator provinsi tidak mendapat form unggah dan diberi arahan", async () => {
+    vi.spyOn(endpoints, "daftarUsulanMassal").mockResolvedValue({ data: [] });
+    render(
+      <ImportMassal
+        me={{ peran: "OPERATOR", wilayah_kode: "65" }}
+        onNotify={() => {}}
+      />,
+    );
+    await act(async () => {});
+    expect(wadah.querySelector('[data-uji="form-massal"]')).toBeNull();
+    expect(wadah.querySelector('[data-uji="tombol-template"]')).toBeNull();
+    expect(
+      wadah.querySelector('[data-uji="massal-khusus-kabkota"]'),
+    ).toBeTruthy();
+  });
+});
 
-describe('ImportMassal — verifikator', () => {
-  it('tidak menampilkan borang unggah, hanya antrean', async () => {
-    vi.spyOn(endpoints, 'daftarUsulanMassal').mockResolvedValue({data: [BATCH]})
-    render(<ImportMassal me={VERIFIKATOR} />)
-    await act(async () => {})
+describe("ImportMassal — verifikator", () => {
+  it("tidak menampilkan borang unggah, hanya antrean", async () => {
+    vi.spyOn(endpoints, "daftarUsulanMassal").mockResolvedValue({
+      data: [BATCH],
+    });
+    render(<ImportMassal me={VERIFIKATOR} />);
+    await act(async () => {});
 
-    expect(wadah.querySelector('[data-uji="form-massal"]')).toBeNull()
-    expect(wadah.textContent).toContain('Antrean batch')
-    expect(wadah.textContent).toContain('pemenuhan.xlsx')
-  })
+    expect(wadah.querySelector('[data-uji="form-massal"]')).toBeNull();
+    expect(wadah.textContent).toContain("Antrean batch");
+    expect(wadah.textContent).toContain("pemenuhan.xlsx");
+  });
 
-  it('membuka pratinjau diff lalu menyetujui seluruh berkas', async () => {
-    vi.spyOn(endpoints, 'daftarUsulanMassal').mockResolvedValue({data: [BATCH]})
-    vi.spyOn(endpoints, 'detailUsulanMassal').mockResolvedValue(DETAIL)
-    vi.spyOn(endpoints, 'buktiUsulanMassal').mockResolvedValue({
-      data: [{id: 1, nama_file: 'surat.pdf', mime_type: 'application/pdf', ukuran: 10}],
-    })
-    const putuskan = vi.spyOn(endpoints, 'verifikasiUsulanMassal').mockResolvedValue({status: 'DISETUJUI'})
-    render(<ImportMassal me={VERIFIKATOR} />)
-    await act(async () => {})
+  it("membuka pratinjau diff lalu menyetujui seluruh berkas", async () => {
+    vi.spyOn(endpoints, "daftarUsulanMassal").mockResolvedValue({
+      data: [BATCH],
+    });
+    vi.spyOn(endpoints, "detailUsulanMassal").mockResolvedValue(DETAIL);
+    vi.spyOn(endpoints, "buktiUsulanMassal").mockResolvedValue({
+      data: [
+        {
+          id: 1,
+          nama_file: "surat.pdf",
+          mime_type: "application/pdf",
+          ukuran: 10,
+        },
+      ],
+    });
+    const putuskan = vi
+      .spyOn(endpoints, "verifikasiUsulanMassal")
+      .mockResolvedValue({ status: "DISETUJUI" });
+    render(<ImportMassal me={VERIFIKATOR} />);
+    await act(async () => {});
 
-    const tombol = [...wadah.querySelectorAll('button')].find(b => b.textContent === 'Lihat pratinjau')
-    await act(async () => tombol.click())
+    const tombol = [...wadah.querySelectorAll("button")].find(
+      (b) => b.textContent === "Lihat pratinjau",
+    );
+    await act(async () => tombol.click());
 
-    expect(wadah.querySelector('[data-uji="pratinjau-massal"]')).toBeTruthy()
-    expect(wadah.querySelector('[data-uji="tabel-massal-berubah"]')).toBeTruthy()
-    expect(wadah.querySelector('[data-uji="tabel-massal-baru"]')).toBeTruthy()
-    expect(wadah.textContent).toContain('usulan#12')
-    expect(wadah.textContent).toContain('surat.pdf')
+    expect(wadah.querySelector('[data-uji="pratinjau-massal"]')).toBeTruthy();
+    expect(
+      wadah.querySelector('[data-uji="tabel-massal-berubah"]'),
+    ).toBeTruthy();
+    expect(wadah.querySelector('[data-uji="tabel-massal-baru"]')).toBeTruthy();
+    expect(wadah.textContent).toContain("usulan#12");
+    expect(wadah.textContent).toContain("surat.pdf");
     /* Baris yang benar-benar baru tidak boleh diklaim berasal dari master/ETL. */
-    const barisBaru = wadah.querySelector('[data-uji="tabel-massal-baru"] tbody tr')
-    expect(barisBaru.textContent).not.toContain('master/ETL')
+    const barisBaru = wadah.querySelector(
+      '[data-uji="tabel-massal-baru"] tbody tr',
+    );
+    expect(barisBaru.textContent).not.toContain("master/ETL");
 
-    await act(async () => wadah.querySelector('[data-uji="tombol-setujui-massal"]').click())
-    expect(putuskan).toHaveBeenCalledTimes(1)
-    expect(putuskan.mock.calls[0][0]).toBe(3)
-    expect(putuskan.mock.calls[0][1].get('keputusan')).toBe('DISETUJUI')
-  })
+    await act(async () =>
+      wadah.querySelector('[data-uji="tombol-setujui-massal"]').click(),
+    );
+    expect(putuskan).toHaveBeenCalledTimes(1);
+    expect(putuskan.mock.calls[0][0]).toBe(3);
+    expect(putuskan.mock.calls[0][1].get("keputusan")).toBe("DISETUJUI");
+  });
 
-  it('menolak batch hanya bila alasan diisi', async () => {
-    vi.spyOn(endpoints, 'daftarUsulanMassal').mockResolvedValue({data: [BATCH]})
-    vi.spyOn(endpoints, 'detailUsulanMassal').mockResolvedValue(DETAIL)
-    vi.spyOn(endpoints, 'buktiUsulanMassal').mockResolvedValue({data: []})
-    const putuskan = vi.spyOn(endpoints, 'verifikasiUsulanMassal').mockResolvedValue({status: 'DITOLAK'})
-    vi.stubGlobal('prompt', vi.fn().mockReturnValueOnce('').mockReturnValueOnce('angka tidak cocok'))
-    render(<ImportMassal me={VERIFIKATOR} />)
-    await act(async () => {})
+  it("menolak batch hanya bila alasan diisi", async () => {
+    vi.spyOn(endpoints, "daftarUsulanMassal").mockResolvedValue({
+      data: [BATCH],
+    });
+    vi.spyOn(endpoints, "detailUsulanMassal").mockResolvedValue(DETAIL);
+    vi.spyOn(endpoints, "buktiUsulanMassal").mockResolvedValue({ data: [] });
+    const putuskan = vi
+      .spyOn(endpoints, "verifikasiUsulanMassal")
+      .mockResolvedValue({ status: "DITOLAK" });
+    vi.stubGlobal(
+      "prompt",
+      vi.fn().mockReturnValueOnce("").mockReturnValueOnce("angka tidak cocok"),
+    );
+    render(<ImportMassal me={VERIFIKATOR} />);
+    await act(async () => {});
 
-    const tombol = [...wadah.querySelectorAll('button')].find(b => b.textContent === 'Lihat pratinjau')
-    await act(async () => tombol.click())
+    const tombol = [...wadah.querySelectorAll("button")].find(
+      (b) => b.textContent === "Lihat pratinjau",
+    );
+    await act(async () => tombol.click());
 
-    await act(async () => wadah.querySelector('[data-uji="tombol-tolak-massal"]').click())
-    expect(putuskan).not.toHaveBeenCalled()
+    await act(async () =>
+      wadah.querySelector('[data-uji="tombol-tolak-massal"]').click(),
+    );
+    expect(putuskan).not.toHaveBeenCalled();
 
-    await act(async () => wadah.querySelector('[data-uji="tombol-tolak-massal"]').click())
-    expect(putuskan).toHaveBeenCalledTimes(1)
-    expect(putuskan.mock.calls[0][1].get('alasan')).toBe('angka tidak cocok')
-    vi.unstubAllGlobals()
-  })
-})
+    await act(async () =>
+      wadah.querySelector('[data-uji="tombol-tolak-massal"]').click(),
+    );
+    expect(putuskan).toHaveBeenCalledTimes(1);
+    expect(putuskan.mock.calls[0][1].get("alasan")).toBe("angka tidak cocok");
+    vi.unstubAllGlobals();
+  });
+});

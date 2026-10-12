@@ -14,7 +14,12 @@ import { YearPicker } from "../components/home/YearPicker";
 import { SiteFooter } from "../components/layout/SiteFooter";
 import { Topbar } from "../components/layout/Topbar";
 import { usePageTitle } from "../hooks/usePageTitle";
-import { hasNumber, keteranganKartu, valueLabel, valueParts } from "../lib/format";
+import {
+  hasNumber,
+  keteranganKartu,
+  valueLabel,
+  valueParts,
+} from "../lib/format";
 
 export default function HomePage() {
   const [year, setYear] = useState(""),
@@ -56,14 +61,27 @@ export default function HomePage() {
             delay={40}
             className="availability-tracker"
             title="Ketersediaan Data ISV–IUP Provinsi Kalimantan Utara"
-            actions={<YearPicker data={data} year={year} onYearChange={setYear} />}
+            actions={
+              <YearPicker data={data} year={year} onYearChange={setYear} />
+            }
             observe={SECTION_REVEAL}
           >
-            <AvailabilityTracker items={data?.ketersediaan_tahunan || []} year={year} />
+            <AvailabilityTracker
+              items={data?.ketersediaan_tahunan || []}
+              year={year}
+            />
           </Panel>
 
-          <Reveal as="section" className="home-section macro-section" delay={60} observe={SECTION_REVEAL}>
-            <SectionHead kicker={`Outlook ${data?.tahun || ""}`} title="Indikator Makro Kalimantan Utara" />
+          <Reveal
+            as="section"
+            className="home-section macro-section"
+            delay={60}
+            observe={SECTION_REVEAL}
+          >
+            <SectionHead
+              kicker={`Outlook ${data?.tahun || ""}`}
+              title="Indikator Makro Kalimantan Utara"
+            />
             <MacroCards items={data?.indikator_makro || []} loading={!data} />
           </Reveal>
 
@@ -78,11 +96,23 @@ export default function HomePage() {
             bagian ini dari tetangganya adalah lengkungan ombak itu sendiri. */}
           <WaveDivider tone="band" />
           <div className="wave-band">
-            <Reveal as="section" className="home-section" delay={60} observe={SECTION_REVEAL}>
-              <SectionHead kicker="Sasaran visi" title="Capaian Indikator Sasaran Visi (ISV) Indonesia Emas 2045" />
+            <Reveal
+              as="section"
+              className="home-section"
+              delay={60}
+              observe={SECTION_REVEAL}
+            >
+              <SectionHead
+                kicker="Sasaran visi"
+                title="Capaian Indikator Sasaran Visi (ISV) Indonesia Emas 2045"
+              />
               <div className="vision-grid">
                 {Object.entries(groups).map(([group, items], i) => (
-                  <article className="vision-card" style={{ "--tone": `var(--series-${(i % 6) + 1})` }} key={group}>
+                  <article
+                    className="vision-card"
+                    style={{ "--tone": `var(--series-${(i % 6) + 1})` }}
+                    key={group}
+                  >
                     <header>
                       <span>{String(i + 1).padStart(2, "0")}</span>
                       <div>
@@ -92,7 +122,11 @@ export default function HomePage() {
                     </header>
                     <div className="vision-list">
                       {items.map((x) => {
-                        const nilai = valueParts(x.nilai, x.nilai_teks, x.satuan);
+                        const nilai = valueParts(
+                          x.nilai,
+                          x.nilai_teks,
+                          x.satuan,
+                        );
                         /* Baris keterangan di bawah angka dirakit sebagai daftar, bukan
                            rangkaian kondisi bersarang. Hanya target tahun berjalan yang
                            ditampilkan di sini: target akhir 2045 hidup di tracker halaman
@@ -101,15 +135,25 @@ export default function HomePage() {
                         const catatan = [];
                         catatan.push(keteranganKartu(x));
                         if (hasNumber(x.target) || x.target_teks)
-                          catatan.push(`Target ${x.tahun}: ${valueLabel(x.target, x.target_teks, x.satuan)}`);
+                          catatan.push(
+                            `Target ${x.tahun}: ${valueLabel(x.target, x.target_teks, x.satuan)}`,
+                          );
                         return (
                           <div key={x.id_indikator}>
                             <i>{x.kode_indikator}</i>
                             <span>{x.nama_indikator}</span>
-                            <strong className={hasNumber(x.nilai) ? undefined : "is-empty"}>
-                              <span className="vision-value-number">{nilai.number}</span>
+                            <strong
+                              className={
+                                hasNumber(x.nilai) ? undefined : "is-empty"
+                              }
+                            >
+                              <span className="vision-value-number">
+                                {nilai.number}
+                              </span>
                               {nilai.unit && (
-                                <span className={`vision-value-unit${nilai.unit === "%" ? " is-symbol" : ""}`}>
+                                <span
+                                  className={`vision-value-unit${nilai.unit === "%" ? " is-symbol" : ""}`}
+                                >
                                   {nilai.unit}
                                 </span>
                               )}
@@ -125,7 +169,11 @@ export default function HomePage() {
                 ))}
               </div>
               {data && !Object.keys(groups).length && (
-                <EmptyState icon={Target} title="Sasaran visi belum tersedia" desc="Data akan muncul setelah indikator sasaran visi diverifikasi." />
+                <EmptyState
+                  icon={Target}
+                  title="Sasaran visi belum tersedia"
+                  desc="Data akan muncul setelah indikator sasaran visi diverifikasi."
+                />
               )}
             </Reveal>
           </div>
@@ -141,7 +189,11 @@ export default function HomePage() {
           >
             <div className="availability-grid">
               {(data?.ketersediaan_kelompok || []).map((x, i) => (
-                <article className="availability-card" style={{ "--tone": `var(--series-${(i % 6) + 1})` }} key={x.kode}>
+                <article
+                  className="availability-card"
+                  style={{ "--tone": `var(--series-${(i % 6) + 1})` }}
+                  key={x.kode}
+                >
                   <div className="availability-card-head">
                     <span>
                       <b>{x.jumlah_kelompok}</b> kelompok
@@ -149,9 +201,19 @@ export default function HomePage() {
                   </div>
                   <h3>{x.label}</h3>
                   <div className="framework-indicator-list">
-                    {x.kelompok.map(item=><a href={ke(`${RUTE.indikator}?indikator=${encodeURIComponent(item.id_indikator[0])}`)} key={item.nama}>
-                      <span>{item.nama}<small>{item.jumlah_indikator} indikator</small></span>
-                    </a>)}
+                    {x.kelompok.map((item) => (
+                      <a
+                        href={ke(
+                          `${RUTE.indikator}?indikator=${encodeURIComponent(item.id_indikator[0])}`,
+                        )}
+                        key={item.nama}
+                      >
+                        <span>
+                          {item.nama}
+                          <small>{item.jumlah_indikator} indikator</small>
+                        </span>
+                      </a>
+                    ))}
                   </div>
                 </article>
               ))}

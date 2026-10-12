@@ -12,19 +12,19 @@
    ========================================================================== */
 
 export const RUTE = {
-  beranda: '/',
-  indikator: '/indikator',
-  capaian: '/capaian',
-  detail: '/detail',
-  insight: '/insight',
-  validitas: '/validitas',
-  analitik: '/analitik',
-  masuk: '/masuk',
-}
+  beranda: "/",
+  indikator: "/indikator",
+  capaian: "/capaian",
+  detail: "/detail",
+  insight: "/insight",
+  validitas: "/validitas",
+  analitik: "/analitik",
+  masuk: "/masuk",
+};
 
 /* Bentuk href untuk <a>. HashRouter membaca bagian setelah '#'. */
-export const ke = jalur => `#${jalur}`
-export const keDetail = id => `#${RUTE.detail}/${id}`
+export const ke = (jalur) => `#${jalur}`;
+export const keDetail = (id) => `#${RUTE.detail}/${id}`;
 
 /* Bentuk href berparameter untuk navigasi yang membawa konteks antar halaman
    evaluasi. Hanya nilai yang benar-benar berisi yang ditulis — kosong, null,
@@ -32,32 +32,33 @@ export const keDetail = id => `#${RUTE.detail}/${id}`
    menghasilkan hash yang sama apa pun urutan penulisnya. Angka 0 tetap
    ditulis: ia nilai yang sah, bukan kekosongan. */
 export const keDenganQuery = (jalur, params = {}) => {
-  const query = new URLSearchParams()
-  for(const [kunci, nilai] of Object.entries(params)){
-    if(nilai === null || nilai === undefined || nilai === '') continue
-    query.set(kunci, String(nilai))
+  const query = new URLSearchParams();
+  for (const [kunci, nilai] of Object.entries(params)) {
+    if (nilai === null || nilai === undefined || nilai === "") continue;
+    query.set(kunci, String(nilai));
   }
-  query.sort()
-  const isi = query.toString()
-  return isi ? `#${jalur}?${isi}` : `#${jalur}`
-}
+  query.sort();
+  const isi = query.toString();
+  return isi ? `#${jalur}?${isi}` : `#${jalur}`;
+};
 
 /* Tautan lama tanpa garis miring ('#capaian') masih beredar di penanda buku dan
    dokumen. Peta ini memindahkannya ke bentuk baru sekali di awal muat, supaya
    tautan yang sudah tersebar tidak mati. */
 const TAUTAN_LAMA = {
-  '#beranda': RUTE.beranda,
-  '#indikator': RUTE.indikator,
-  '#capaian': RUTE.capaian,
-  '#insight': RUTE.insight,
-  '#validitas': RUTE.validitas,
-  '#analitik': RUTE.analitik,
-  '#login': RUTE.masuk,
-  '#admin': RUTE.masuk,
-}
+  "#beranda": RUTE.beranda,
+  "#indikator": RUTE.indikator,
+  "#capaian": RUTE.capaian,
+  "#insight": RUTE.insight,
+  "#validitas": RUTE.validitas,
+  "#analitik": RUTE.analitik,
+  "#login": RUTE.masuk,
+  "#admin": RUTE.masuk,
+};
 
-export function alihkanTautanLama(hash = location.hash){
-  if(!hash || hash.startsWith('#/')) return null
-  if(hash.startsWith('#detail/')) return `${RUTE.detail}/${hash.slice('#detail/'.length)}`
-  return TAUTAN_LAMA[hash] ?? null
+export function alihkanTautanLama(hash = location.hash) {
+  if (!hash || hash.startsWith("#/")) return null;
+  if (hash.startsWith("#detail/"))
+    return `${RUTE.detail}/${hash.slice("#detail/".length)}`;
+  return TAUTAN_LAMA[hash] ?? null;
 }

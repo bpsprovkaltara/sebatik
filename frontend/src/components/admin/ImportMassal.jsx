@@ -1,6 +1,6 @@
-import {useEffect, useRef, useState} from 'react'
-import {Download, FileSpreadsheet, Upload} from 'lucide-react'
-import {EmptyState, Panel} from '../../ui'
+import { useEffect, useRef, useState } from "react";
+import { Download, FileSpreadsheet, Upload } from "lucide-react";
+import { EmptyState, Panel } from "../../ui";
 import {
   berkasBuktiMassal,
   buktiUsulanMassal,
@@ -9,49 +9,49 @@ import {
   unduhTemplateMassal,
   unggahUsulanMassal,
   verifikasiUsulanMassal,
-} from '../../api/endpoints'
-import {dateText} from '../../lib/format'
+} from "../../api/endpoints";
+import { dateText } from "../../lib/format";
 
 /* Satu berkas "Pemenuhan Data" berisi ~86 baris × belasan kolom. Merender
    seluruh diff membuat panel admin tersendat tanpa menambah informasi. */
-const BATAS_BARIS = 100
+const BATAS_BARIS = 100;
 
 /* Pemenuhan Data adalah berkas kab/kota. Operator provinsi mengirim angkanya
    lewat input satuan supaya tetap tercatat sebagai usulan terverifikasi. */
-const KODE_PROVINSI = '65'
+const KODE_PROVINSI = "65";
 
-const angka = nilai => (nilai === null || nilai === undefined ? '—' : nilai)
+const angka = (nilai) => (nilai === null || nilai === undefined ? "—" : nilai);
 
 /* Galat 422 FastAPI bisa berupa daftar objek; merendernya apa adanya melempar
    "Objects are not valid as a React child". */
 export function pesanGalatMassal(error, cadangan) {
-  const detail = error?.detail
-  if (typeof detail === 'string' && detail) return detail
+  const detail = error?.detail;
+  if (typeof detail === "string" && detail) return detail;
   if (Array.isArray(detail)) {
     const teks = detail
-      .map(item => (typeof item === 'string' ? item : item?.msg))
+      .map((item) => (typeof item === "string" ? item : item?.msg))
       .filter(Boolean)
-      .join('; ')
-    if (teks) return teks
+      .join("; ");
+    if (teks) return teks;
   }
-  return error?.message || cadangan
+  return error?.message || cadangan;
 }
 
 function bukaBerkas(blob, namaBerkas) {
-  const url = URL.createObjectURL(blob)
-  const tautan = document.createElement('a')
-  tautan.href = url
-  if (namaBerkas) tautan.download = namaBerkas
-  else tautan.target = '_blank'
-  tautan.rel = 'noopener noreferrer'
-  document.body.appendChild(tautan)
-  tautan.click()
-  tautan.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 60000)
+  const url = URL.createObjectURL(blob);
+  const tautan = document.createElement("a");
+  tautan.href = url;
+  if (namaBerkas) tautan.download = namaBerkas;
+  else tautan.target = "_blank";
+  tautan.rel = "noopener noreferrer";
+  document.body.appendChild(tautan);
+  tautan.click();
+  tautan.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-function TabelDiff({baris, uji}) {
-  const tampil = baris.slice(0, BATAS_BARIS)
+function TabelDiff({ baris, uji }) {
+  const tampil = baris.slice(0, BATAS_BARIS);
   return (
     <div className="table-scroll" data-uji={uji}>
       <table className="workspace-table">
@@ -66,7 +66,7 @@ function TabelDiff({baris, uji}) {
           </tr>
         </thead>
         <tbody>
-          {tampil.map(item => (
+          {tampil.map((item) => (
             <tr key={`${item.id}-${item.tahun}-${item.jenis}`}>
               <td>
                 <b>{item.id}</b>
@@ -91,14 +91,16 @@ function TabelDiff({baris, uji}) {
         </tbody>
       </table>
       {baris.length > tampil.length && (
-        <p className="form-hint">… dan {baris.length - tampil.length} baris lainnya</p>
+        <p className="form-hint">
+          … dan {baris.length - tampil.length} baris lainnya
+        </p>
       )}
     </div>
-  )
+  );
 }
 
-function RingkasanDiff({ringkasan}) {
-  if (!ringkasan) return null
+function RingkasanDiff({ ringkasan }) {
+  if (!ringkasan) return null;
   return (
     <div className="role-counts" data-uji="ringkasan-massal">
       <div>
@@ -118,138 +120,147 @@ function RingkasanDiff({ringkasan}) {
         <span>KETERSEDIAAN</span>
       </div>
     </div>
-  )
+  );
 }
 
-export function ImportMassal({me, onNotify, onSelesai}) {
-  const [riwayat, setRiwayat] = useState([])
-  const [terpilih, setTerpilih] = useState(null)
-  const [bukti, setBukti] = useState([])
-  const [sibuk, setSibuk] = useState(false)
+export function ImportMassal({ me, onNotify, onSelesai }) {
+  const [riwayat, setRiwayat] = useState([]);
+  const [terpilih, setTerpilih] = useState(null);
+  const [bukti, setBukti] = useState([]);
+  const [sibuk, setSibuk] = useState(false);
   /* Berkas dibaca lewat ref, bukan `new FormData(form)`: input file yang
      `required` membuat submit programatik gagal validasi, dan FormData tidak
      membaca daftar berkas yang dipalsukan di tes. */
-  const berkasRef = useRef(null)
-  const buktiRef = useRef(null)
+  const berkasRef = useRef(null);
+  const buktiRef = useRef(null);
   /* Pesan ditahan di dalam panel: notice halaman admin berada jauh di puncak
      halaman yang panjang, dan operator yang sedang melihat panel ini tidak
      akan melihatnya. */
-  const [kabar, setKabar] = useState(null)
+  const [kabar, setKabar] = useState(null);
 
-  const peran = me?.peran
-  const operatorProvinsi = peran === 'OPERATOR' && me?.wilayah_kode === KODE_PROVINSI
-  const bolehUnggah = peran === 'OPERATOR' && !operatorProvinsi
-  const bolehMemutus = peran === 'VERIFIKATOR'
+  const peran = me?.peran;
+  const operatorProvinsi =
+    peran === "OPERATOR" && me?.wilayah_kode === KODE_PROVINSI;
+  const bolehUnggah = peran === "OPERATOR" && !operatorProvinsi;
+  const bolehMemutus = peran === "VERIFIKATOR";
 
   const lapor = (teks, nada) => {
-    setKabar({teks, nada})
-    onNotify?.(teks, nada === 'success' ? 'success' : 'warning')
-  }
+    setKabar({ teks, nada });
+    onNotify?.(teks, nada === "success" ? "success" : "warning");
+  };
 
   const muatRiwayat = async () => {
     try {
-      const hasil = await daftarUsulanMassal()
-      setRiwayat(hasil.data || [])
+      const hasil = await daftarUsulanMassal();
+      setRiwayat(hasil.data || []);
     } catch {
       /* Riwayat hanya pelengkap; kegagalannya tidak boleh menutup panel. */
     }
-  }
+  };
 
   useEffect(() => {
-    muatRiwayat()
-  }, [])
+    muatRiwayat();
+  }, []);
 
   const unduhTemplate = async () => {
     try {
-      const response = await unduhTemplateMassal()
+      const response = await unduhTemplateMassal();
       if (!response.ok) {
-        lapor('Template tidak dapat diunduh.', 'warning')
-        return
+        lapor("Template tidak dapat diunduh.", "warning");
+        return;
       }
-      bukaBerkas(await response.blob(), `pemenuhan-${me?.wilayah_kode || 'wilayah'}.xlsx`)
+      bukaBerkas(
+        await response.blob(),
+        `pemenuhan-${me?.wilayah_kode || "wilayah"}.xlsx`,
+      );
     } catch (error) {
-      lapor(pesanGalatMassal(error, 'Template tidak dapat diunduh'), 'warning')
+      lapor(pesanGalatMassal(error, "Template tidak dapat diunduh"), "warning");
     }
-  }
+  };
 
-  const kirim = async event => {
-    event.preventDefault()
-    const berkas = berkasRef.current?.files?.[0]
-    const lampiran = Array.from(buktiRef.current?.files || [])
+  const kirim = async (event) => {
+    event.preventDefault();
+    const berkas = berkasRef.current?.files?.[0];
+    const lampiran = Array.from(buktiRef.current?.files || []);
     if (!berkas) {
-      lapor('Pilih berkas .xlsx lebih dulu.', 'warning')
-      return
+      lapor("Pilih berkas .xlsx lebih dulu.", "warning");
+      return;
     }
     if (!lampiran.length) {
-      lapor('Bukti pendukung wajib dilampirkan.', 'warning')
-      return
+      lapor("Bukti pendukung wajib dilampirkan.", "warning");
+      return;
     }
-    const form = new FormData()
-    form.set('berkas', berkas)
-    lampiran.forEach(file => form.append('bukti', file))
-    setSibuk(true)
-    setKabar(null)
+    const form = new FormData();
+    form.set("berkas", berkas);
+    lampiran.forEach((file) => form.append("bukti", file));
+    setSibuk(true);
+    setKabar(null);
     try {
-      const hasil = await unggahUsulanMassal(form)
-      lapor(`Berkas terkirim sebagai batch #${hasil.id}; menunggu verifikasi.`, 'success')
-      if (berkasRef.current) berkasRef.current.value = ''
-      if (buktiRef.current) buktiRef.current.value = ''
-      await muatRiwayat()
-      onSelesai?.()
+      const hasil = await unggahUsulanMassal(form);
+      lapor(
+        `Berkas terkirim sebagai batch #${hasil.id}; menunggu verifikasi.`,
+        "success",
+      );
+      if (berkasRef.current) berkasRef.current.value = "";
+      if (buktiRef.current) buktiRef.current.value = "";
+      await muatRiwayat();
+      onSelesai?.();
     } catch (error) {
-      lapor(pesanGalatMassal(error, 'Unggahan massal gagal'), 'warning')
+      lapor(pesanGalatMassal(error, "Unggahan massal gagal"), "warning");
     } finally {
-      setSibuk(false)
+      setSibuk(false);
     }
-  }
+  };
 
-  const bukaDetail = async baris => {
+  const bukaDetail = async (baris) => {
     try {
       const [detail, daftar] = await Promise.all([
         detailUsulanMassal(baris.id),
         buktiUsulanMassal(baris.id),
-      ])
-      setTerpilih(detail)
-      setBukti(daftar.data || [])
+      ]);
+      setTerpilih(detail);
+      setBukti(daftar.data || []);
     } catch (error) {
-      lapor(pesanGalatMassal(error, 'Pratinjau batch gagal dimuat'), 'warning')
+      lapor(pesanGalatMassal(error, "Pratinjau batch gagal dimuat"), "warning");
     }
-  }
+  };
 
-  const unduhBukti = async file => {
-    const response = await berkasBuktiMassal(terpilih.id, file.id)
+  const unduhBukti = async (file) => {
+    const response = await berkasBuktiMassal(terpilih.id, file.id);
     if (!response.ok) {
-      lapor('File bukti tidak dapat dibuka.', 'warning')
-      return
+      lapor("File bukti tidak dapat dibuka.", "warning");
+      return;
     }
-    bukaBerkas(await response.blob())
-  }
+    bukaBerkas(await response.blob());
+  };
 
-  const putuskan = async keputusan => {
-    let alasan = null
-    if (keputusan === 'DITOLAK') {
-      alasan = prompt('Tuliskan alasan penolakan')
-      if (!alasan) return
+  const putuskan = async (keputusan) => {
+    let alasan = null;
+    if (keputusan === "DITOLAK") {
+      alasan = prompt("Tuliskan alasan penolakan");
+      if (!alasan) return;
     }
-    const body = new FormData()
-    body.set('keputusan', keputusan)
-    if (alasan) body.set('alasan', alasan)
-    setSibuk(true)
+    const body = new FormData();
+    body.set("keputusan", keputusan);
+    if (alasan) body.set("alasan", alasan);
+    setSibuk(true);
     try {
-      const hasil = await verifikasiUsulanMassal(terpilih.id, body)
-      lapor(`Batch #${terpilih.id} ${hasil.status.toLowerCase()}.`, 'success')
-      setTerpilih(null)
-      setBukti([])
-      await muatRiwayat()
-      onSelesai?.()
+      const hasil = await verifikasiUsulanMassal(terpilih.id, body);
+      lapor(`Batch #${terpilih.id} ${hasil.status.toLowerCase()}.`, "success");
+      setTerpilih(null);
+      setBukti([]);
+      await muatRiwayat();
+      onSelesai?.();
     } catch (error) {
-      lapor(pesanGalatMassal(error, 'Keputusan batch gagal'), 'warning')
+      lapor(pesanGalatMassal(error, "Keputusan batch gagal"), "warning");
     } finally {
-      setSibuk(false)
+      setSibuk(false);
     }
-  }
+  };
 
-  const antrean = bolehMemutus ? riwayat.filter(baris => baris.status === 'MENUNGGU_VERIFIKASI') : riwayat
+  const antrean = bolehMemutus
+    ? riwayat.filter((baris) => baris.status === "MENUNGGU_VERIFIKASI")
+    : riwayat;
 
   return (
     <Panel
@@ -258,26 +269,35 @@ export function ImportMassal({me, onNotify, onSelesai}) {
       title="Berkas Pemenuhan Data per wilayah"
       desc={
         bolehUnggah
-          ? 'Unduh template wilayah Anda, isi realisasi dan target, lalu unggah bersama bukti pendukung.'
-          : 'Satu berkas diputuskan sekali: periksa pratinjau perubahan sebelum menyetujui.'
+          ? "Unduh template wilayah Anda, isi realisasi dan target, lalu unggah bersama bukti pendukung."
+          : "Satu berkas diputuskan sekali: periksa pratinjau perubahan sebelum menyetujui."
       }
     >
       {kabar && (
-        <p className={`unggah-kabar ${kabar.nada}`} data-uji="kabar-massal" role="status">
+        <p
+          className={`unggah-kabar ${kabar.nada}`}
+          data-uji="kabar-massal"
+          role="status"
+        >
           {kabar.teks}
         </p>
       )}
 
       {operatorProvinsi && (
         <p className="form-hint" data-uji="massal-khusus-kabkota">
-          Import massal khusus kabupaten/kota. Angka provinsi dikirim lewat Input satuan agar tetap tercatat
-          sebagai usulan terverifikasi.
+          Import massal khusus kabupaten/kota. Angka provinsi dikirim lewat
+          Input satuan agar tetap tercatat sebagai usulan terverifikasi.
         </p>
       )}
 
       {bolehUnggah && (
         <>
-          <button type="button" className="unggah-tombol" data-uji="tombol-template" onClick={unduhTemplate}>
+          <button
+            type="button"
+            className="unggah-tombol"
+            data-uji="tombol-template"
+            onClick={unduhTemplate}
+          >
             <Download size={16} aria-hidden="true" />
             Unduh template wilayah
           </button>
@@ -285,16 +305,38 @@ export function ImportMassal({me, onNotify, onSelesai}) {
           <form className="unggah-form" data-uji="form-massal" onSubmit={kirim}>
             <label className="unggah-berkas">
               <span>Berkas Pemenuhan Data (.xlsx)</span>
-              <input ref={berkasRef} data-uji="input-berkas-massal" type="file" name="berkas" accept=".xlsx" required />
+              <input
+                ref={berkasRef}
+                data-uji="input-berkas-massal"
+                type="file"
+                name="berkas"
+                accept=".xlsx"
+                required
+              />
             </label>
             <label className="file-field">
               <span>Bukti pendukung wajib</span>
-              <input ref={buktiRef} data-uji="input-bukti-massal" type="file" name="bukti" accept=".pdf,.jpg,.jpeg,.png,.xlsx" multiple required />
-              <small>Surat, publikasi, atau dokumen sumber angka. Maksimal 10 MB/file.</small>
+              <input
+                ref={buktiRef}
+                data-uji="input-bukti-massal"
+                type="file"
+                name="bukti"
+                accept=".pdf,.jpg,.jpeg,.png,.xlsx"
+                multiple
+                required
+              />
+              <small>
+                Surat, publikasi, atau dokumen sumber angka. Maksimal 10
+                MB/file.
+              </small>
             </label>
-            <button className="unggah-tombol" data-uji="tombol-kirim-massal" disabled={sibuk}>
+            <button
+              className="unggah-tombol"
+              data-uji="tombol-kirim-massal"
+              disabled={sibuk}
+            >
               <Upload size={16} aria-hidden="true" />
-              {sibuk ? 'Mengirim…' : 'Kirim untuk diverifikasi'}
+              {sibuk ? "Mengirim…" : "Kirim untuk diverifikasi"}
             </button>
           </form>
         </>
@@ -303,27 +345,39 @@ export function ImportMassal({me, onNotify, onSelesai}) {
       {terpilih && (
         <div className="unggah-diff" data-uji="pratinjau-massal">
           <h4>
-            Batch #{terpilih.id} · {terpilih.nama_file_asli} · wilayah {terpilih.wilayah_kode}
+            Batch #{terpilih.id} · {terpilih.nama_file_asli} · wilayah{" "}
+            {terpilih.wilayah_kode}
           </h4>
           <RingkasanDiff ringkasan={terpilih.diff?.ringkasan} />
 
           {terpilih.diff?.nilai_berubah?.length > 0 && (
             <>
               <h4>Nilai yang akan berubah</h4>
-              <TabelDiff baris={terpilih.diff.nilai_berubah} uji="tabel-massal-berubah" />
+              <TabelDiff
+                baris={terpilih.diff.nilai_berubah}
+                uji="tabel-massal-berubah"
+              />
             </>
           )}
           {terpilih.diff?.nilai_baru?.length > 0 && (
             <>
               <h4>Nilai baru</h4>
-              <TabelDiff baris={terpilih.diff.nilai_baru} uji="tabel-massal-baru" />
+              <TabelDiff
+                baris={terpilih.diff.nilai_baru}
+                uji="tabel-massal-baru"
+              />
             </>
           )}
 
           {bukti.length > 0 && (
             <div className="row-actions" data-uji="bukti-massal">
-              {bukti.map(file => (
-                <button className="evidence-file" key={file.id} type="button" onClick={() => unduhBukti(file)}>
+              {bukti.map((file) => (
+                <button
+                  className="evidence-file"
+                  key={file.id}
+                  type="button"
+                  onClick={() => unduhBukti(file)}
+                >
                   {file.nama_file}
                 </button>
               ))}
@@ -331,16 +385,20 @@ export function ImportMassal({me, onNotify, onSelesai}) {
           )}
 
           <div className="row-actions">
-            <button type="button" onClick={() => setTerpilih(null)} disabled={sibuk}>
+            <button
+              type="button"
+              onClick={() => setTerpilih(null)}
+              disabled={sibuk}
+            >
               Tutup
             </button>
-            {bolehMemutus && terpilih.status === 'MENUNGGU_VERIFIKASI' && (
+            {bolehMemutus && terpilih.status === "MENUNGGU_VERIFIKASI" && (
               <>
                 <button
                   type="button"
                   className="approve"
                   data-uji="tombol-setujui-massal"
-                  onClick={() => putuskan('DISETUJUI')}
+                  onClick={() => putuskan("DISETUJUI")}
                   disabled={sibuk}
                 >
                   Setujui seluruh berkas
@@ -349,7 +407,7 @@ export function ImportMassal({me, onNotify, onSelesai}) {
                   type="button"
                   className="reject"
                   data-uji="tombol-tolak-massal"
-                  onClick={() => putuskan('DITOLAK')}
+                  onClick={() => putuskan("DITOLAK")}
                   disabled={sibuk}
                 >
                   Tolak
@@ -360,7 +418,9 @@ export function ImportMassal({me, onNotify, onSelesai}) {
         </div>
       )}
 
-      <h4 className="unggah-riwayat">{bolehMemutus ? 'Antrean batch' : 'Riwayat batch'}</h4>
+      <h4 className="unggah-riwayat">
+        {bolehMemutus ? "Antrean batch" : "Riwayat batch"}
+      </h4>
       {antrean.length ? (
         <div className="table-scroll">
           <table className="workspace-table">
@@ -375,12 +435,13 @@ export function ImportMassal({me, onNotify, onSelesai}) {
               </tr>
             </thead>
             <tbody>
-              {antrean.map(baris => (
+              {antrean.map((baris) => (
                 <tr key={baris.id} data-uji={`batch-${baris.id}`}>
                   <td>
                     <FileSpreadsheet size={14} /> {baris.nama_file_asli}
                     <small>
-                      Batch #{baris.id} · {baris.jumlah_bukti} bukti · {baris.oleh || 'sistem'}
+                      Batch #{baris.id} · {baris.jumlah_bukti} bukti ·{" "}
+                      {baris.oleh || "sistem"}
                     </small>
                   </td>
                   <td>{baris.wilayah_kode}</td>
@@ -388,16 +449,24 @@ export function ImportMassal({me, onNotify, onSelesai}) {
                   <td>
                     {baris.ringkasan
                       ? `${baris.ringkasan.nilai} nilai · ${baris.ringkasan.berubah} berubah`
-                      : '—'}
+                      : "—"}
                   </td>
                   <td>
-                    <span className={`submission-status ${baris.status.toLowerCase()}`}>
-                      {baris.status.replaceAll('_', ' ')}
+                    <span
+                      className={`submission-status ${baris.status.toLowerCase()}`}
+                    >
+                      {baris.status.replaceAll("_", " ")}
                     </span>
-                    {baris.alasan_penolakan && <small>Alasan: {baris.alasan_penolakan}</small>}
+                    {baris.alasan_penolakan && (
+                      <small>Alasan: {baris.alasan_penolakan}</small>
+                    )}
                   </td>
                   <td>
-                    <button type="button" data-uji="lihat-batch" onClick={() => bukaDetail(baris)}>
+                    <button
+                      type="button"
+                      data-uji="lihat-batch"
+                      onClick={() => bukaDetail(baris)}
+                    >
                       Lihat pratinjau
                     </button>
                   </td>
@@ -414,5 +483,5 @@ export function ImportMassal({me, onNotify, onSelesai}) {
         />
       )}
     </Panel>
-  )
+  );
 }

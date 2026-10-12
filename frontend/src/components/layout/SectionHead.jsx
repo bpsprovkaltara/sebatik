@@ -9,17 +9,24 @@
    melayang begitu saja: dengan latar setipis ini ia terbaca sebagai penanda
    bagian — sesuatu yang menamai — dan berhenti bersaing dengan judul di
    bawahnya. Titik di depannya ikut menandai kelompok warna nada. */
-export function Kicker({tone, children}) {
+export function Kicker({ tone, children }) {
   return (
-    <span className={`kicker${tone ? ` ${tone}` : ''}`}>
+    <span className={`kicker${tone ? ` ${tone}` : ""}`}>
       <i aria-hidden="true" />
       {children}
     </span>
-  )
+  );
 }
 
-export function SectionHead({kicker, kickerTone, title, desc, actions, level = 2}) {
-  const Heading = `h${level}`
+export function SectionHead({
+  kicker,
+  kickerTone,
+  title,
+  desc,
+  actions,
+  level = 2,
+}) {
+  const Heading = `h${level}`;
   return (
     <div className="section-head">
       <div className="section-head-text">
@@ -29,5 +36,5 @@ export function SectionHead({kicker, kickerTone, title, desc, actions, level = 2
       </div>
       {actions && <div className="section-head-actions">{actions}</div>}
     </div>
-  )
+  );
 }

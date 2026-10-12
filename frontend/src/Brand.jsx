@@ -7,11 +7,12 @@
    3. Motif kawung    -> tekstur batik bertingkat opacity rendah
    ========================================================================== */
 
-let uid = 0
-const nextId = (prefix) => `${prefix}-${++uid}`
+let uid = 0;
+const nextId = (prefix) => `${prefix}-${++uid}`;
 
-export function Logo({size = 40, animated = true}) {
-  const g = nextId('logo'), s = nextId('shine')
+export function Logo({ size = 40, animated = true }) {
+  const g = nextId("logo"),
+    s = nextId("shine");
   return (
     <svg
       width={size}
@@ -19,7 +20,7 @@ export function Logo({size = 40, animated = true}) {
       viewBox="0 0 40 40"
       role="img"
       aria-label="Logo SEBATIK"
-      className={animated ? 'brand-logo is-animated' : 'brand-logo'}
+      className={animated ? "brand-logo is-animated" : "brand-logo"}
     >
       <defs>
         <linearGradient id={g} x1="0" y1="0" x2="1" y2="1">
@@ -35,10 +36,33 @@ export function Logo({size = 40, animated = true}) {
       <rect width="40" height="40" rx="13" fill={`url(#${g})`} />
       <rect width="40" height="40" rx="13" fill={`url(#${s})`} />
       <g fill="#5E2E36" fillOpacity=".82">
-        <rect className="logo-bar" x="10" y="20" width="4.4" height="8" rx="2.2" />
-        <rect className="logo-bar" x="17.8" y="15" width="4.4" height="13" rx="2.2" />
+        <rect
+          className="logo-bar"
+          x="10"
+          y="20"
+          width="4.4"
+          height="8"
+          rx="2.2"
+        />
+        <rect
+          className="logo-bar"
+          x="17.8"
+          y="15"
+          width="4.4"
+          height="13"
+          rx="2.2"
+        />
       </g>
-      <rect className="logo-bar" x="25.6" y="10" width="4.4" height="18" rx="2.2" fill="#FFFFFF" fillOpacity=".95" />
+      <rect
+        className="logo-bar"
+        x="25.6"
+        y="10"
+        width="4.4"
+        height="18"
+        rx="2.2"
+        fill="#FFFFFF"
+        fillOpacity=".95"
+      />
       <path
         className="logo-wave"
         d="M8 31.4c3-1.9 5.4 1.4 8.2-.2 2.8-1.6 4.6 1.5 7.4.1 2.8-1.4 4.6 1.3 8.4-.6"
@@ -48,35 +72,66 @@ export function Logo({size = 40, animated = true}) {
         fill="none"
       />
     </svg>
-  )
+  );
 }
 
 /* Motif kawung. Dipakai hanya pada permukaan hero dan panggung login supaya
    tetap terbaca sebagai identitas, bukan derau visual di seluruh halaman. */
-export function BatikLayer({opacity = .14, scale = 54, drift = false}) {
-  const p = nextId('batik')
+export function BatikLayer({ opacity = 0.14, scale = 54, drift = false }) {
+  const p = nextId("batik");
   return (
     <svg
-      className={drift ? 'batik-layer is-drifting' : 'batik-layer'}
-      style={{opacity}}
+      className={drift ? "batik-layer is-drifting" : "batik-layer"}
+      style={{ opacity }}
       aria-hidden="true"
     >
       <defs>
-        <pattern id={p} width={scale} height={scale} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <pattern
+          id={p}
+          width={scale}
+          height={scale}
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
           <g fill="none" stroke="currentColor" strokeWidth="1.15">
-            <ellipse cx={scale * .25} cy={scale * .5} rx={scale * .222} ry={scale * .137} />
-            <ellipse cx={scale * .75} cy={scale * .5} rx={scale * .222} ry={scale * .137} />
-            <ellipse cx={scale * .5} cy={scale * .25} rx={scale * .137} ry={scale * .222} />
-            <ellipse cx={scale * .5} cy={scale * .75} rx={scale * .137} ry={scale * .222} />
+            <ellipse
+              cx={scale * 0.25}
+              cy={scale * 0.5}
+              rx={scale * 0.222}
+              ry={scale * 0.137}
+            />
+            <ellipse
+              cx={scale * 0.75}
+              cy={scale * 0.5}
+              rx={scale * 0.222}
+              ry={scale * 0.137}
+            />
+            <ellipse
+              cx={scale * 0.5}
+              cy={scale * 0.25}
+              rx={scale * 0.137}
+              ry={scale * 0.222}
+            />
+            <ellipse
+              cx={scale * 0.5}
+              cy={scale * 0.75}
+              rx={scale * 0.137}
+              ry={scale * 0.222}
+            />
           </g>
-          <circle cx={scale * .5} cy={scale * .5} r="1.7" fill="currentColor" />
+          <circle
+            cx={scale * 0.5}
+            cy={scale * 0.5}
+            r="1.7"
+            fill="currentColor"
+          />
           <circle cx="0" cy="0" r="1.7" fill="currentColor" />
           <circle cx={scale} cy={scale} r="1.7" fill="currentColor" />
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill={`url(#${p})`} />
     </svg>
-  )
+  );
 }
 
 /* Aura gradasi yang bergerak sangat lambat di belakang hero — memberi kesan
@@ -88,7 +143,7 @@ export function AuroraField() {
       <span className="aurora-orb orb-b" />
       <span className="aurora-orb orb-c" />
     </div>
-  )
+  );
 }
 
 /* Pembatas ombak antara hero dan badan halaman. Dua lapis dengan fase
@@ -96,7 +151,12 @@ export function AuroraField() {
    garis lengkung datar. */
 export function WaveEdge() {
   return (
-    <svg className="wave-edge" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true">
+    <svg
+      className="wave-edge"
+      viewBox="0 0 1440 56"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
       <path
         className="wave-back"
         d="M0 30c150-20 300-18 450 2s300 18 450-2 270-16 420 4 120 12 120 12V56H0Z"
@@ -106,7 +166,7 @@ export function WaveEdge() {
         d="M0 34c140-22 280-22 420 0s280 22 420 0 280-22 420 0 180 22 180 22V56H0Z"
       />
     </svg>
-  )
+  );
 }
 
 /* Pembatas ombak berjalan di antara bagian halaman.
@@ -148,23 +208,27 @@ export function WaveEdge() {
    salinan berdampingan tetap menyambung saat digeser separuh — itulah yang
    membuat putarannya tidak pernah terlihat menyambung. */
 const wavePath = (half, amp, base) => {
-  const steps = 1440 / half
-  let d = `M0 ${base} q ${half / 2} ${-amp} ${half} 0`
-  for (let i = 1; i < steps; i++) d += ` t ${half} 0`
-  return `${d} V120 H0 Z`
-}
+  const steps = 1440 / half;
+  let d = `M0 ${base} q ${half / 2} ${-amp} ${half} 0`;
+  for (let i = 1; i < steps; i++) d += ` t ${half} 0`;
+  return `${d} V120 H0 Z`;
+};
 
 /* Panjang gelombang mengecil dari belakang ke depan supaya lapis terdepan
    terbaca sebagai riak yang lebih dekat ke mata. */
 const WAVE_LAYERS = [
-  {key: 'back', d: wavePath(240, 34, 48)},
-  {key: 'mid', d: wavePath(180, 26, 62)},
-  {key: 'front', d: wavePath(144, 20, 76)}
-]
+  { key: "back", d: wavePath(240, 34, 48) },
+  { key: "mid", d: wavePath(180, 26, 62) },
+  { key: "front", d: wavePath(144, 20, 76) },
+];
 
-export function WaveDivider({flip = false, tone = 'soft'}) {
+export function WaveDivider({ flip = false, tone = "soft" }) {
   return (
-    <div className={`wave-divider${flip ? ' is-flipped' : ''}`} data-tone={tone} aria-hidden="true">
+    <div
+      className={`wave-divider${flip ? " is-flipped" : ""}`}
+      data-tone={tone}
+      aria-hidden="true"
+    >
       <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
         {WAVE_LAYERS.map((layer) => (
           <g className={`wave-layer wave-layer-${layer.key}`} key={layer.key}>
@@ -180,5 +244,5 @@ export function WaveDivider({flip = false, tone = 'soft'}) {
         ))}
       </svg>
     </div>
-  )
+  );
 }

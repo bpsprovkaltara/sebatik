@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react'
+import { useEffect, useState } from "react";
 
 /* ============================================================================
    SEBATIK — Status masuk yang dipakai bersama
@@ -12,25 +12,31 @@ import {useEffect,useState} from 'react'
    ke sumber yang sama, jadi ketiganya tidak pernah menampilkan keadaan berbeda.
    ========================================================================== */
 
-const KEY='sebatik_token'
-const listeners=new Set()
+const KEY = "sebatik_token";
+const listeners = new Set();
 
-const read=()=>{try{return localStorage.getItem(KEY)||''}catch{return ''}}
+const read = () => {
+  try {
+    return localStorage.getItem(KEY) || "";
+  } catch {
+    return "";
+  }
+};
 
-let current=read()
+let current = read();
 
-export const getToken=()=>current
+export const getToken = () => current;
 
-export function setToken(next){
-  current=next||''
-  try{
-    if(current)localStorage.setItem(KEY,current)
-    else localStorage.removeItem(KEY)
-  }catch{}
-  listeners.forEach(fn=>fn(current))
+export function setToken(next) {
+  current = next || "";
+  try {
+    if (current) localStorage.setItem(KEY, current);
+    else localStorage.removeItem(KEY);
+  } catch {}
+  listeners.forEach((fn) => fn(current));
 }
 
-export const clearToken=()=>setToken('')
+export const clearToken = () => setToken("");
 
 /* ----------------------------------------------------------------------------
    Menyegarkan sesi
@@ -43,51 +49,70 @@ export const clearToken=()=>setToken('')
    401, semuanya menunggu satu penyegaran yang sedang berjalan, bukan memicu
    penyegaran masing-masing dan saling menimpa token hasilnya.
    -------------------------------------------------------------------------- */
-let permintaanSegar=null
+let permintaanSegar = null;
 
 /* Permintaan penyegaran disimpan terpisah dari penerapan hasilnya. Menerapkan
    token di dalam promise yang sama akan membuat pendengar yang ikut memicu
    penyegaran menunggu promise yang sedang berjalan itu sendiri. */
-async function ambilTokenSegar(){
-  if(!permintaanSegar){
-    permintaanSegar=(async()=>{
-      try{
-        const response=await fetch('/api/v1/auth/refresh',{method:'POST'})
-        if(!response.ok)return ''
-        return (await response.json())?.access_token||''
-      }catch{
+async function ambilTokenSegar() {
+  if (!permintaanSegar) {
+    permintaanSegar = (async () => {
+      try {
+        const response = await fetch("/api/v1/auth/refresh", {
+          method: "POST",
+        });
+        if (!response.ok) return "";
+        return (await response.json())?.access_token || "";
+      } catch {
         /* Gangguan jaringan bukan bukti sesi berakhir; token dibiarkan. */
-        return null
+        return null;
       }
-    })()
+    })();
   }
-  try{return await permintaanSegar}finally{permintaanSegar=null}
+  try {
+    return await permintaanSegar;
+  } finally {
+    permintaanSegar = null;
+  }
 }
 
-export async function segarkanToken(){
-  const token=await ambilTokenSegar()
-  if(token===null)return ''
-  setToken(token)
-  return token
+export async function segarkanToken() {
+  const token = await ambilTokenSegar();
+  if (token === null) return "";
+  setToken(token);
+  return token;
 }
 
-export async function keluarSesi(){
-  try{await fetch('/api/v1/auth/logout',{method:'POST',headers:current?{Authorization:`Bearer ${current}`}:{}})}catch{}
-  setToken('')
+export async function keluarSesi() {
+  try {
+    await fetch("/api/v1/auth/logout", {
+      method: "POST",
+      headers: current ? { Authorization: `Bearer ${current}` } : {},
+    });
+  } catch {}
+  setToken("");
 }
 
-export function useToken(){
-  const [token,set]=useState(current)
-  useEffect(()=>{
-    listeners.add(set)
+export function useToken() {
+  const [token, set] = useState(current);
+  useEffect(() => {
+    listeners.add(set);
     /* Tab lain bisa masuk atau keluar; ikuti perubahannya supaya bilah atas
        di tab ini tidak menampilkan keadaan yang sudah basi. */
-    const sync=event=>{if(event.key===KEY){current=read();listeners.forEach(fn=>fn(current))}}
-    addEventListener('storage',sync)
-    set(current)
-    return()=>{listeners.delete(set);removeEventListener('storage',sync)}
-  },[])
-  return token
+    const sync = (event) => {
+      if (event.key === KEY) {
+        current = read();
+        listeners.forEach((fn) => fn(current));
+      }
+    };
+    addEventListener("storage", sync);
+    set(current);
+    return () => {
+      listeners.delete(set);
+      removeEventListener("storage", sync);
+    };
+  }, []);
+  return token;
 }
 
 /* ----------------------------------------------------------------------------
@@ -103,49 +128,63 @@ export function useToken(){
    halaman, supaya kedua bagian tidak saling menunggu.
    -------------------------------------------------------------------------- */
 
-let profile=null
-const profileListeners=new Set()
-const emitProfile=()=>profileListeners.forEach(fn=>fn(profile))
+let profile = null;
+const profileListeners = new Set();
+const emitProfile = () => profileListeners.forEach((fn) => fn(profile));
 
-async function loadProfile(){
-  if(!current){profile=null;emitProfile();return}
-  const asked=current
-  try{
-    const response=await fetch('/api/v1/auth/saya',{headers:{Authorization:`Bearer ${asked}`}})
+async function loadProfile() {
+  if (!current) {
+    profile = null;
+    emitProfile();
+    return;
+  }
+  const asked = current;
+  try {
+    const response = await fetch("/api/v1/auth/saya", {
+      headers: { Authorization: `Bearer ${asked}` },
+    });
     /* Sesi yang baru kedaluwarsa masih bisa disambung lewat cookie segar; yang
        benar-benar mati dibersihkan di sini juga. Tanpa itu, seseorang yang
        membuka Beranda dengan sesi mati akan melihat bilah atas menawarkan
        ruang kerja yang tidak lagi bisa ia buka. */
-    if(response.status===401){
-      const baru=await segarkanToken()
+    if (response.status === 401) {
+      const baru = await segarkanToken();
       /* Bila berhasil, setToken sudah memicu pemuatan ulang profil di sini. */
-      if(!baru){profile=null;emitProfile()}
-      return
+      if (!baru) {
+        profile = null;
+        emitProfile();
+      }
+      return;
     }
-    if(asked!==current)return
-    profile=response.ok?await response.json():null
-  }catch{profile=null}
-  emitProfile()
+    if (asked !== current) return;
+    profile = response.ok ? await response.json() : null;
+  } catch {
+    profile = null;
+  }
+  emitProfile();
 }
 
-listeners.add(loadProfile)
-loadProfile()
+listeners.add(loadProfile);
+loadProfile();
 
-export function useProfile(){
-  const [value,set]=useState(profile)
-  useEffect(()=>{
-    profileListeners.add(set)
-    set(profile)
-    return()=>{profileListeners.delete(set)}
-  },[])
-  return value
+export function useProfile() {
+  const [value, set] = useState(profile);
+  useEffect(() => {
+    profileListeners.add(set);
+    set(profile);
+    return () => {
+      profileListeners.delete(set);
+    };
+  }, []);
+  return value;
 }
 
 /* Label peran untuk dibaca manusia. Nama pengguna sengaja tidak dipakai:
    "Operator Kalimantan Utara 1" tidak memberi keterangan lebih daripada
    "Operator", tetapi jauh lebih panjang di bilah atas dan judul tab. */
-export const roleLabel=peran=>({
-  ADMIN:'Admin',
-  VERIFIKATOR:'Verifikator',
-  OPERATOR:'Operator'
-}[peran]||'Ruang Kerja')
+export const roleLabel = (peran) =>
+  ({
+    ADMIN: "Admin",
+    VERIFIKATOR: "Verifikator",
+    OPERATOR: "Operator",
+  })[peran] || "Ruang Kerja";

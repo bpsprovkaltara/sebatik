@@ -1,15 +1,23 @@
-import {RUTE} from '../../lib/rute'
-import {roleLabel} from '../../auth'
-import {Compass, Home, LogOut, ShieldCheck, Sparkles, Target, UserRound} from 'lucide-react'
+import { RUTE } from "../../lib/rute";
+import { roleLabel } from "../../auth";
+import {
+  Compass,
+  Home,
+  LogOut,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  UserRound,
+} from "lucide-react";
 
 /* Peta rute -> label, ikon, dan deskripsi singkat untuk navigasi. */
-export const NAV_LINKS=[
-  [RUTE.beranda,'Beranda',Home],
-  [RUTE.indikator,'Indikator',Compass],
-  [RUTE.capaian,'Capaian',Target],
-  [RUTE.insight,'Insight',Sparkles],
-  [RUTE.validitas,'Validitas',ShieldCheck]
-]
+export const NAV_LINKS = [
+  [RUTE.beranda, "Beranda", Home],
+  [RUTE.indikator, "Indikator", Compass],
+  [RUTE.capaian, "Capaian", Target],
+  [RUTE.insight, "Insight", Sparkles],
+  [RUTE.validitas, "Validitas", ShieldCheck],
+];
 
 /* Slot terakhir navigasi mengikuti status masuk.
 
@@ -33,9 +41,15 @@ export const NAV_LINKS=[
    yang dipakai tanpa `title` akan menimpa judul yang baru saja dipasang
    halaman di atasnya, dan ruang kerja kehilangan sebutan perannya. */
 
-export const authNavItems=(token,profile)=>token
-  ? [
-      {jalur:RUTE.masuk,label:roleLabel(profile?.peran),icon:UserRound,logout:false},
-      {jalur:RUTE.beranda,label:'Keluar',icon:LogOut,logout:true}
-    ]
-  : [{jalur:RUTE.masuk,label:'Masuk',icon:UserRound,logout:false}]
+export const authNavItems = (token, profile) =>
+  token
+    ? [
+        {
+          jalur: RUTE.masuk,
+          label: roleLabel(profile?.peran),
+          icon: UserRound,
+          logout: false,
+        },
+        { jalur: RUTE.beranda, label: "Keluar", icon: LogOut, logout: true },
+      ]
+    : [{ jalur: RUTE.masuk, label: "Masuk", icon: UserRound, logout: false }];
