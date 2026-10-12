@@ -64,7 +64,9 @@ Backend from __future__ import annotations, SQLAlchemy Mapped, fungsi Indonesia 
 
 Unit menguji service murni, keamanan dan arsitektur; API memakai fixture sendiri, tidak membutuhkan sumber kantor; integrasi menguji repository/migrasi/transaksi; ETL sumber nyata dapat skip jika berkas tidak ada. tests/skenario memakai DB segar per tes dan Aktor. [Katalog](pengujian/katalog-kasus-batas.md) dan tests/unit/test_katalog_kasus.py harus cocok dua arah.
 
-CI .github/workflows/ci.yml menjalankan Ruff/format/mypy, upgrade head/downgrade base PostgreSQL 16, pytest coverage minimal 80%, pnpm frozen install/lint/test/build, pip-audit dan zizmor. Jumlah tes/cakupan laporan lama adalah historis; tidak menjadi bukti checkout saat ini. Docs-only diverifikasi lewat diff, heading, link dan source, tanpa klaim suite aplikasi sudah dijalankan.
+Tes komponen frontend menyatakan jsdom per berkas (`/* @vitest-environment jsdom */`). Untuk komponen Radix (Select/Popover/Dialog/Sheet/cmdk), impor `frontend/src/test-utils/radix.js`: ia memasang polyfill jsdom dan menyediakan helper `tekan` yang menunggu dua putaran makrotugas — Radix menunda navigasi fokus Select dan pemulihan fokus FocusScope ke `setTimeout(0)`, sehingga asersi fokus satu putaran saja menjadi intermiten.
+
+CI .github/workflows/ci.yml menjalankan Ruff/format/mypy, upgrade head/downgrade base PostgreSQL 16, pytest coverage minimal 80%, pnpm frozen install/format:check/lint/test/build, pip-audit dan zizmor. Jumlah tes/cakupan laporan lama adalah historis; tidak menjadi bukti checkout saat ini. Docs-only diverifikasi lewat diff, heading, link dan source, tanpa klaim suite aplikasi sudah dijalankan.
 
 E2E browser manual tidak CI; [prosedur lokal](pengujian/e2e-lokal.md) mencatat mekanisme CDP. Agent di workspace mengikuti aturan Chrome/extension ../../AGENTS.md terlebih dahulu; jangan spawn browser ketika extension belum terhubung. [UAT](pengujian/skenario-operasional.md) mempertahankan skenario peran/API/UI.
 

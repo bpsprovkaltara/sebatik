@@ -13,20 +13,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRoot } from "react-dom/client";
 import { act } from "react";
 import { Combobox } from "./combobox";
-
-/* Radix dan cmdk memakai API yang belum ada di jsdom; diam-diam di-tiru
-   seperti preseden scrollIntoView pada test-utils/smartSelect. */
-beforeEach(() => {
-  if (!Element.prototype.scrollIntoView)
-    Element.prototype.scrollIntoView = () => {};
-  if (!window.ResizeObserver) {
-    window.ResizeObserver = class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    };
-  }
-});
+/* Polyfill jsdom dan helper tekan dua-makrotugas untuk Radix ada di sana,
+   dipakai bersama tes komponen Radix lain. */
+import { tekan } from "../../test-utils/radix";
 
 let container, root;
 beforeEach(() => {
@@ -40,20 +29,7 @@ afterEach(() => {
 });
 
 const render = (element) => act(() => root.render(element));
-/* Radix menunda dua hal ke makrotugas: navigasi fokus Select
-   (setTimeout(0) di handler keydown) dan pengembalian fokus FocusScope saat
-   popover tertutup (setTimeout(0) di cleanup). Satu putaran `tick` menunggu
-   React mem-flush; putaran kedua menunggu timeout Radix itu sendiri. */
-const tick = () => new Promise((selesai) => setTimeout(selesai, 0));
-const tekan = async (el, key) => {
-  await act(async () => {
-    el.dispatchEvent(
-      new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
-    );
-    await tick();
-    await tick();
-  });
-};
+
 /* Input cmdk dikendalikan React lewat value/onValueChange; menulis
    `.value` langsung tidak memicu onChange, maka dipakai setter native. */
 const ketik = async (input, teks) => {
