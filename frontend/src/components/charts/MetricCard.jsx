@@ -1,4 +1,4 @@
-import {CountUp, Reveal} from '../../ui'
+import {CountUp, Reveal} from '../motion/Reveal'
 import {useEffect, useState} from 'react'
 import {fmt} from '../../lib/format'
 

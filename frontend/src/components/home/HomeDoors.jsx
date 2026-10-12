@@ -1,6 +1,6 @@
 import {RUTE, ke} from '../../lib/rute'
 import {Compass, ShieldCheck, Sparkles, Target} from 'lucide-react'
-import {Reveal} from '../../ui'
+import {Reveal} from '../motion/Reveal'
 import {ArrowUpRight} from 'lucide-react'
 
 /* Empat pintu masuk utama. Angka pada kartu diambil dari muatan beranda yang

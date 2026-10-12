@@ -26,6 +26,22 @@ export const RUTE = {
 export const ke = jalur => `#${jalur}`
 export const keDetail = id => `#${RUTE.detail}/${id}`
 
+/* Bentuk href berparameter untuk navigasi yang membawa konteks antar halaman
+   evaluasi. Hanya nilai yang benar-benar berisi yang ditulis — kosong, null,
+   dan undefined dilewatkan — dan key selalu terurut supaya tautan yang sama
+   menghasilkan hash yang sama apa pun urutan penulisnya. Angka 0 tetap
+   ditulis: ia nilai yang sah, bukan kekosongan. */
+export const keDenganQuery = (jalur, params = {}) => {
+  const query = new URLSearchParams()
+  for(const [kunci, nilai] of Object.entries(params)){
+    if(nilai === null || nilai === undefined || nilai === '') continue
+    query.set(kunci, String(nilai))
+  }
+  query.sort()
+  const isi = query.toString()
+  return isi ? `#${jalur}?${isi}` : `#${jalur}`
+}
+
 /* Tautan lama tanpa garis miring ('#capaian') masih beredar di penanda buku dan
    dokumen. Peta ini memindahkannya ke bentuk baru sekali di awal muat, supaya
    tautan yang sudah tersebar tidak mati. */

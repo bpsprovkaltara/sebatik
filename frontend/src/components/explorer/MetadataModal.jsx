@@ -1,7 +1,7 @@
 import {AlertTriangle, Info, X} from 'lucide-react'
 import {useEffect} from 'react'
 import {valueLabel} from '../../lib/format'
-import {ProseText} from '../../ui'
+import {ProseText} from '../content/ProseText'
 import {BlockMath} from 'react-katex'
 import 'katex/dist/katex.min.css'
 

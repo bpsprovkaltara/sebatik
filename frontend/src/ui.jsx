@@ -1,183 +1,17 @@
 /* ============================================================================
    SEBATIK — Primitif tampilan bersama
    ----------------------------------------------------------------------------
-   Berkas ini murni lapisan presentasi. Tidak ada pemanggilan API, tidak ada
-   aturan bisnis. Tujuannya membuat setiap halaman memakai kerangka, ritme
-   spasi, dan bahasa gerak yang sama.
+   Helper non-generic (gerak, kepala bagian, teks panjang, status gulir, id
+   gradasi) sudah pindah ke module domainnya masing-masing; berkas ini kini
+   hanya primitif generik yang menunggu cutover shadcn bertahap.
    ========================================================================== */
 
-import {useEffect,useMemo,useRef,useState} from 'react'
 import {Inbox} from 'lucide-react'
-import {enumeratedParts} from './lib/format'
 
-const reduceMotion = () =>
-  typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
-
-/* --- Reveal saat masuk viewport ------------------------------------------ */
-/* Konten muncul saat benar-benar dilihat, bukan sekaligus ketika halaman
-   dimuat. Ini menurunkan beban kognitif pada halaman yang panjang. */
-
-/* Ambang bawaan sengaja longgar: sebagian besar blok kecil sebaiknya sudah
-   tampil begitu tepinya tersentuh layar. Blok besar — bagian utuh sebuah
-   halaman — memakai ambang `SECTION_REVEAL` di bawah, yang menunggu sampai
-   bagian itu benar-benar dimasuki, bukan sekadar mengintip di tepi bawah. */
-const REVEAL_DEFAULT = {rootMargin: '0px 0px -8% 0px', threshold: 0.06}
-export const SECTION_REVEAL = {rootMargin: '0px 0px -22% 0px', threshold: 0}
-
-export function useReveal(options) {
-  const ref = useRef(null)
-  /* Opsi dibekukan pada pemasangan pertama: ia selalu berupa konstanta modul
-     atau literal tetap, dan memasang ulang pengamat tiap render hanya akan
-     mengulang animasi yang sudah selesai. */
-  const optionsRef = useRef(options)
-  useEffect(() => {
-    const node = ref.current
-    if (!node) return
-    if (reduceMotion() || typeof IntersectionObserver === 'undefined') {
-      node.classList.add('is-in')
-      return
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-in')
-            observer.unobserve(entry.target)
-          }
-        })
-      },
-      {...REVEAL_DEFAULT, ...optionsRef.current}
-    )
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [])
-  return ref
-}
-
-export function Reveal({as: Tag = 'div', delay = 0, className = '', style, observe, children, ...rest}) {
-  const ref = useReveal(observe)
-  return (
-    <Tag
-      ref={ref}
-      className={`reveal ${className}`.trim()}
-      style={{'--reveal-delay': `${delay}ms`, ...style}}
-      {...rest}
-    >
-      {children}
-    </Tag>
-  )
-}
-
-/* --- Angka yang dihitung naik -------------------------------------------- */
-/* Hanya untuk angka sorotan. Tabel dan sumbu tetap statis supaya bisa dibaca
-   dan disalin tanpa menunggu animasi selesai. */
-
-export function CountUp({value, duration = 900, decimals = 0, format}) {
-  const numeric = typeof value === 'number' && Number.isFinite(value) ? value : null
-  const [shown, setShown] = useState(numeric === null ? null : reduceMotion() ? numeric : 0)
-  const ref = useRef(null)
-
-  useEffect(() => {
-    if (numeric === null) return
-    if (reduceMotion()) {
-      setShown(numeric)
-      return
-    }
-    let frame = 0
-    let started = false
-    const run = () => {
-      const start = performance.now()
-      const step = (now) => {
-        const progress = Math.min(1, (now - start) / duration)
-        const eased = 1 - Math.pow(1 - progress, 3)
-        setShown(numeric * eased)
-        if (progress < 1) frame = requestAnimationFrame(step)
-      }
-      frame = requestAnimationFrame(step)
-    }
-    const node = ref.current
-    if (!node || typeof IntersectionObserver === 'undefined') {
-      run()
-      return () => cancelAnimationFrame(frame)
-    }
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting && !started) {
-          started = true
-          run()
-          observer.unobserve(entry.target)
-        }
-      })
-    })
-    observer.observe(node)
-    return () => {
-      observer.disconnect()
-      cancelAnimationFrame(frame)
-    }
-  }, [numeric, duration])
-
-  if (numeric === null) return <span ref={ref}>{value}</span>
-  const rendered = format
-    ? format(shown)
-    : shown.toLocaleString('id-ID', {minimumFractionDigits: decimals, maximumFractionDigits: decimals})
-  return <span ref={ref}>{rendered}</span>
-}
+import {Reveal} from './components/motion/Reveal'
+import {SectionHead} from './components/layout/SectionHead'
 
 /* --- Kerangka panel ------------------------------------------------------- */
-
-/* Label kecil di atas judul. Bentuknya pil bertitik, bukan huruf kapital yang
-   melayang begitu saja: dengan latar setipis ini ia terbaca sebagai penanda
-   bagian — sesuatu yang menamai — dan berhenti bersaing dengan judul di
-   bawahnya. Titik di depannya ikut menandai kelompok warna nada. */
-export function Kicker({tone, children}) {
-  return (
-    <span className={`kicker${tone ? ` ${tone}` : ''}`}>
-      <i aria-hidden="true" />
-      {children}
-    </span>
-  )
-}
-
-export function SectionHead({kicker, kickerTone, title, desc, actions, level = 2}) {
-  const Heading = `h${level}`
-  return (
-    <div className="section-head">
-      <div className="section-head-text">
-        {kicker && <Kicker tone={kickerTone}>{kicker}</Kicker>}
-        <Heading>{title}</Heading>
-        {desc && <p>{desc}</p>}
-      </div>
-      {actions && <div className="section-head-actions">{actions}</div>}
-    </div>
-  )
-}
-
-/* --- Teks panjang dari basis data ----------------------------------------- */
-/* Sebagian kolom metadata menyimpan daftar bernomor sebagai satu paragraf.
-   Di layar, daftar semacam itu perlu berdiri sebagai daftar — kalau tidak,
-   penomorannya tenggelam dan pembaca harus memburu angkanya sendiri. Bila
-   teksnya memang kalimat biasa, ia ditampilkan apa adanya. */
-export function ProseText({text, fallback = 'Belum tersedia', className = ''}) {
-  const value = (text || '').toString().trim()
-  if (!value) return <p className={`prose-text is-empty ${className}`.trim()}>{fallback}</p>
-
-  const parsed = enumeratedParts(value)
-  if (!parsed) return <p className={`prose-text ${className}`.trim()}>{value}</p>
-
-  return (
-    <div className={`prose-text ${className}`.trim()}>
-      {parsed.lead && <p>{parsed.lead}</p>}
-      <ol className="prose-list">
-        {parsed.items.map((item) => (
-          <li key={item.label}>
-            <b>{item.label}.</b>
-            <span>{item.text}</span>
-          </li>
-        ))}
-      </ol>
-    </div>
-  )
-}
 
 export function Panel({
   kicker,
@@ -275,14 +109,6 @@ export function VizLegend({items, className = ''}) {
   )
 }
 
-/* --- Gradasi isi area ------------------------------------------------------ */
-/* Recharts perlu id unik per gradasi; hook ini menjaganya stabil antar render. */
-
-let gradientSeq = 0
-export function useGradientId(prefix = 'grad') {
-  return useMemo(() => `${prefix}-${++gradientSeq}`, [prefix])
-}
-
 /* --- Chip & pil ------------------------------------------------------------ */
 
 export function Chip({tone = 'neutral', children, ...rest}) {
@@ -315,37 +141,4 @@ export function DeltaPill({direction, children}) {
       {children}
     </span>
   )
-}
-
-/* --- Progress bar baca halaman -------------------------------------------- */
-
-export function ScrollProgress() {
-  const [progress, setProgress] = useState(0)
-  useEffect(() => {
-    const update = () => {
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight
-      setProgress(scrollable > 0 ? Math.min(1, window.scrollY / scrollable) : 0)
-    }
-    update()
-    window.addEventListener('scroll', update, {passive: true})
-    window.addEventListener('resize', update)
-    return () => {
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
-    }
-  }, [])
-  return <span className="scroll-progress" style={{transform: `scaleX(${progress})`}} aria-hidden="true" />
-}
-
-/* --- Deteksi halaman tergulir (untuk topbar yang menyusut) ----------------- */
-
-export function useScrolled(threshold = 12) {
-  const [scrolled, setScrolled] = useState(false)
-  useEffect(() => {
-    const update = () => setScrolled(window.scrollY > threshold)
-    update()
-    window.addEventListener('scroll', update, {passive: true})
-    return () => window.removeEventListener('scroll', update)
-  }, [threshold])
-  return scrolled
 }

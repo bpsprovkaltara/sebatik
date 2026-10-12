@@ -1,11 +1,33 @@
 import {describe, expect, it} from 'vitest'
 
-import {RUTE, alihkanTautanLama, ke, keDetail} from './rute'
+import {RUTE, alihkanTautanLama, ke, keDenganQuery, keDetail} from './rute'
 
 describe('bentuk href', () => {
   it('menambahkan pagar di depan jalur', () => {
     expect(ke(RUTE.capaian)).toBe('#/capaian')
     expect(keDetail('ISV-001')).toBe('#/detail/ISV-001')
+  })
+})
+
+describe('href berparameter', () => {
+  it('menulis tiga key evaluasi yang valid', () => {
+    expect(keDenganQuery(RUTE.capaian, {indikator: 'ISV-001', tahun: '2025', wilayah_kode: '6500'}))
+      .toBe('#/capaian?indikator=ISV-001&tahun=2025&wilayah_kode=6500')
+  })
+
+  it('melewatkan nilai kosong, null, dan undefined; angka 0 tetap ditulis', () => {
+    expect(keDenganQuery(RUTE.insight, {indikator: '', tahun: null, wilayah_kode: undefined, periode: 0}))
+      .toBe('#/insight?periode=0')
+  })
+
+  it('mengurutkan key agar tautan stabil apa pun urutan penulisnya', () => {
+    expect(keDenganQuery(RUTE.analitik, {wilayah_kode: '65', indikator: 'IUP-001', tahun: '2024'}))
+      .toBe('#/analitik?indikator=IUP-001&tahun=2024&wilayah_kode=65')
+  })
+
+  it('tanpa tanda tanya bila tidak ada nilai yang ditulis', () => {
+    expect(keDenganQuery(RUTE.validitas, {})).toBe('#/validitas')
+    expect(keDenganQuery(RUTE.validitas, {indikator: ''})).toBe('#/validitas')
   })
 })
 

@@ -1,7 +1,7 @@
 import {useAuth} from '../../context/AuthContext'
 import {RUTE, ke} from '../../lib/rute'
 import {useTheme} from '../../theme'
-import {ScrollProgress, useScrolled} from '../../ui'
+import {ScrollProgress, useScrolled} from '../../hooks/useScroll'
 import {ChevronRight, Menu, Moon, Sun, X} from 'lucide-react'
 import {useEffect, useState} from 'react'
 import {NAV_LINKS, authNavItems} from '../../components/layout/navigasi'

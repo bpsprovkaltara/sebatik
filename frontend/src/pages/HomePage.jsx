@@ -1,7 +1,9 @@
 import { RUTE, ke } from "../lib/rute";
 import { WaveDivider } from "../Brand";
 import * as endpoints from "../api/endpoints";
-import { EmptyState, Panel, Reveal, SECTION_REVEAL, SectionHead } from "../ui";
+import { EmptyState, Panel } from "../ui";
+import { Reveal, SECTION_REVEAL } from "../components/motion/Reveal";
+import { SectionHead } from "../components/layout/SectionHead";
 import { AlertTriangle, Database, Target } from "lucide-react";
 import { useEffect, useState } from "react";
 import { HomeDoors } from "../components/home/HomeDoors";
