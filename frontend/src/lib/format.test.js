@@ -129,7 +129,7 @@ describe("keterangan kartu dan perbandingan", () => {
 
   it("menulis pembanding periode yang sama", () => {
     expect(teksPerbandingan({ ...tpt, perubahan: -0.05 })).toBe(
-      "0,05 poin persen (Agustus 2024)",
+      "0,05 poin persen dibanding Agustus 2024",
     );
     expect(
       teksPerbandingan({
@@ -137,7 +137,7 @@ describe("keterangan kartu dan perbandingan", () => {
         pembanding_label: "Tahun 2024 (rilis tidak tercatat)",
         perubahan: -0.05,
       }),
-    ).toBe("0,05 poin persen (Tahun 2024)");
+    ).toBe("0,05 poin persen dibanding Tahun 2024");
   });
 
   it("menyatakan pembanding yang belum ada, bukan diam", () => {

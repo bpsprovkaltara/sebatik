@@ -23,7 +23,9 @@ const HOME_DOORS = [
     jalur: RUTE.capaian,
     label: "Evaluasi capaian",
     icon: Target,
-    desc: "Ukur jarak setiap indikator menuju target Kalimantan Utara 2045",
+    /* Capaian memakai target 2029 bila ada, baru jatuh ke 2045
+       (services/capaian.py tahun_target_analisis) — sebut keduanya. */
+    desc: "Ukur jarak setiap indikator menuju target 2029 dan 2045",
   },
   {
     jalur: RUTE.validitas,

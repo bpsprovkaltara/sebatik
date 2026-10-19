@@ -77,11 +77,12 @@ export default function HomePage() {
       <div className="shell">
         <Topbar active={RUTE.beranda} />
         <HomeHero />
-        {/* Pintu tugas langsung setelah hero, sebelum muatan apa pun:
-          pengunjung yang tahu tujuannya tidak perlu menggulir melewati data
-          untuk menemukan jalannya. */}
-        <HomeDoors />
         <main>
+          {/* Pintu tugas langsung setelah hero, sebelum muatan apa pun:
+            pengunjung yang tahu tujuannya tidak perlu menggulir melewati data
+            untuk menemukan jalannya. Di dalam main supaya berbagi lebar dan
+            gutter dengan panel di bawahnya. */}
+          <HomeDoors />
           {error && (
             <div className="error">
               <AlertTriangle size={18} />

@@ -770,9 +770,11 @@ main {
 .topbar {
   position: sticky;
   top: 0;
-  /* Harus di atas laci navigasi: tombol tutup hidup di dalam topbar, jadi
-     topbar tidak boleh pernah tertutup panel yang dibukanya sendiri. */
-  z-index: 90;
+  /* Di bawah lapisan Radix (z-50: Sheet, Dialog, Popover, Select, Tooltip).
+     Laci lama menaruh tombol tutup di topbar sehingga topbar harus di atas;
+     Sheet membawa tombol tutupnya sendiri, dan topbar yang lebih tinggi justru
+     menutupi tautan pertama Sheet serta popover yang terbuka dekat atas. */
+  z-index: 40;
   display: flex;
   align-items: center;
   gap: var(--sp-4);
@@ -3803,9 +3805,6 @@ input[type="file"]::file-selector-button {
   display: block;
   margin-top: 3px;
   color: var(--muted-text);
-}
-.home-hero + main > .availability-tracker {
-  margin-top: var(--sp-6);
 }
 .availability-section + .home-doors {
   margin-top: var(--sp-8);

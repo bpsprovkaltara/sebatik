@@ -52,7 +52,9 @@ describe("MacroCards", () => {
     render(<MacroCards items={[tpt]} loading={false} />);
     expect(wadah.textContent).toContain("3,85%");
     expect(wadah.textContent).toContain("Satuan: Persen · Agustus 2025");
-    expect(wadah.textContent).toContain("0,05 poin persen (Agustus 2024)");
+    expect(wadah.textContent).toContain(
+      "0,05 poin persen dibanding Agustus 2024",
+    );
     expect(wadah.textContent).not.toContain("Semester 1;Semester 2");
   });
 
@@ -82,7 +84,9 @@ describe("MacroCards", () => {
       />,
     );
     expect(wadah.textContent).toContain("Satuan: Persen · Tahun 2025");
-    expect(wadah.textContent).toContain("0,05 poin persen (Tahun 2024)");
+    expect(wadah.textContent).toContain(
+      "0,05 poin persen dibanding Tahun 2024",
+    );
     expect(wadah.textContent).not.toContain("rilis tidak tercatat");
   });
 });

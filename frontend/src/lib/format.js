@@ -66,12 +66,14 @@ export const keteranganKartu = (item) =>
 
 /* Pembanding selalu periode yang sama tahun lalu (dipilih server). Arah selisih
    (naik/turun) sudah ditandai panah di luar teks, jadi teks cukup menyebut
-   selisih dan periode pembandingnya tanpa kata "vs". Bila datanya belum ada,
+   selisih dan periode pembandingnya. Kata "dibanding" wajib: tanpa itu
+   "204,95 juta rupiah (2025)" terbaca sebagai nilai 2025, bukan selisihnya
+   terhadap 2025. Bila datanya belum ada,
    kartu mengatakannya terang-terangan alih-alih diam atau diam-diam
    membandingkan dengan angka tahunan. */
 export const teksPerbandingan = (item) => {
   if (item.perubahan !== null && item.perubahan !== undefined)
-    return `${labelPerubahan(item.perubahan, item.satuan)} (${tanpaRilisTercatat(item.pembanding_label) || "tahun sebelumnya"})`;
+    return `${labelPerubahan(item.perubahan, item.satuan)} dibanding ${tanpaRilisTercatat(item.pembanding_label) || "tahun sebelumnya"}`;
   if (item.pembanding_label)
     return `Pembanding ${tanpaRilisTercatat(item.pembanding_label)} belum tersedia`;
   return item.keterangan || "Perbandingan belum tersedia";
