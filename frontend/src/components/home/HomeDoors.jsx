@@ -1,41 +1,48 @@
 import { RUTE, ke } from "../../lib/rute";
-import { Compass, ShieldCheck, Sparkles, Target } from "lucide-react";
+import {
+  ArrowUpRight,
+  Compass,
+  ShieldCheck,
+  Target,
+  UserRound,
+} from "lucide-react";
 import { Reveal } from "../motion/Reveal";
-import { ArrowUpRight } from "lucide-react";
 
-/* Empat pintu masuk utama. Angka pada kartu diambil dari muatan beranda yang
-   sama, jadi tidak ada permintaan tambahan ke backend. */
+/* Empat pintu tugas beranda, muncul langsung setelah hero. Angka pada kartu
+   diambil dari muatan beranda yang sama, jadi tidak ada permintaan tambahan
+   ke backend. "Ruang kerja" menuju halaman masuk bagi pengunjung umum —
+   petugas akan terarahkan ke ruang kerjanya setelah masuk. */
 const HOME_DOORS = [
-  [
-    RUTE.indikator,
-    "Indikator",
-    Compass,
-    "Telusuri seri realisasi, target, dan pertumbuhan tiap indikator",
-  ],
-  [
-    RUTE.capaian,
-    "Capaian",
-    Target,
-    "Ukur jarak setiap indikator menuju target Kalimantan Utara 2045",
-  ],
-  [
-    RUTE.insight,
-    "Insight",
-    Sparkles,
-    "Baca situasi indikator makro dan perbandingan antarwilayah",
-  ],
-  [
-    RUTE.validitas,
-    "Validitas",
-    ShieldCheck,
-    "Periksa status verifikasi, pembaruan, dan metadata indikator",
-  ],
+  {
+    jalur: RUTE.indikator,
+    label: "Jelajah indikator",
+    icon: Compass,
+    desc: "Telusuri seri realisasi, target, dan pertumbuhan tiap indikator",
+  },
+  {
+    jalur: RUTE.capaian,
+    label: "Evaluasi capaian",
+    icon: Target,
+    desc: "Ukur jarak setiap indikator menuju target Kalimantan Utara 2045",
+  },
+  {
+    jalur: RUTE.validitas,
+    label: "Mutu data",
+    icon: ShieldCheck,
+    desc: "Periksa status verifikasi, pembaruan, dan metadata indikator",
+  },
+  {
+    jalur: RUTE.masuk,
+    label: "Ruang kerja",
+    icon: UserRound,
+    desc: "Kirim usulan nilai dan tinjau verifikasi untuk petugas BPS",
+  },
 ];
 
 export function HomeDoors() {
   return (
     <Reveal as="nav" className="home-doors" aria-label="Pintu masuk utama">
-      {HOME_DOORS.map(([jalur, label, Icon, desc], i) => (
+      {HOME_DOORS.map(({ jalur, label, icon: Icon, desc }, i) => (
         <a
           key={jalur}
           href={ke(jalur)}

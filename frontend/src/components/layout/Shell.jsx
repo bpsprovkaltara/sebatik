@@ -24,15 +24,17 @@ export function Shell({ active, title, subtitle, bare = false, children }) {
         <header className="hero">
           <AuroraField />
           <BatikLayer opacity={0.09} drift />
-          {/* Kalimat ini adalah judul halaman yang sebenarnya — karena itu ia
-            tetap <h1>, meski tampil sebagai kalimat pengantar, bukan label.
-            `key` membuat React memasang ulang simpulnya tiap kali kalimatnya
-            berganti, jadi animasi masuknya ikut berjalan lagi saat pindah
-            halaman — sementara aurora dan batik di belakangnya tidak ikut
-            direset karena berada di luar simpul ini. */}
-          <h1 className="hero-lead" key={subtitle}>
-            {subtitle}
-          </h1>
+          {/* Judul halaman tampil sebagai heading terlihat dan subtitle
+            sebagai paragraf — sebelumnya judul hanya hidup di tab peramban
+            sedangkan subtitle menjadi h1, sehingga nama halaman tidak pernah
+            terbaca di halamannya sendiri. `key` membuat judul terpasang ulang
+            tiap kali halaman berganti agar animasi masuknya berjalan lagi,
+            sementara aurora dan batik di belakangnya tidak ikut tereset
+            karena berada di luar simpul ini. */}
+          <div className="hero-head" key={title}>
+            <h1 className="hero-title">{title}</h1>
+            {subtitle && <p className="hero-sub">{subtitle}</p>}
+          </div>
           <WaveEdge />
         </header>
         {/* Jeda berjalan antara pita kepala dan isi halaman, sama seperti yang

@@ -2,9 +2,21 @@ import { useAuth } from "../../context/AuthContext";
 import { RUTE, ke } from "../../lib/rute";
 import { useTheme } from "../../theme";
 import { ScrollProgress, useScrolled } from "../../hooks/useScroll";
-import { ChevronRight, Menu, Moon, Sun, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ChevronRight, Menu, Moon, Sun } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { NAV_LINKS, authNavItems } from "../../components/layout/navigasi";
+import {
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+} from "@/components/ui/navigation-menu";
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 export function Topbar({ active }) {
   const [theme, toggle] = useTheme();
@@ -12,34 +24,34 @@ export function Topbar({ active }) {
   const scrolled = useScrolled();
   const { token, profil, keluar } = useAuth();
   const authItems = authNavItems(token, profil);
+  const sheetNavRef = useRef(null);
+
+  /* Item nav menyala bila rute aktif termasuk keluarga tugasnya; Evaluasi
+     menyala di capaian, insight, dan analitik sekaligus. "Keluar" adalah
+     tindakan, bukan tujuan — ia tidak pernah aktif. */
+  const itemAktif = (item) => !item.logout && item.aktif.includes(active);
+  const authAktif = (item) => !item.logout && active === item.jalur;
+
   const onAuth = (item) => {
     if (item.logout) keluar();
     setOpen(false);
   };
-  /* Hanya tautan yang benar-benar menuju sebuah halaman yang boleh ditandai
-     aktif. "Keluar" adalah tindakan, bukan tujuan — ia tidak pernah aktif. */
-  const isAuthActive = (item) => !item.logout && active === item.jalur;
 
+  /* Menu seluler menutup sendiri saat pindah halaman; HashRouter tetap
+     memancarkan hashchange, jadi satu pendengar ini cukup. */
   useEffect(() => {
-    /* Menu seluler menutup sendiri saat pindah halaman; HashRouter tetap
-       memancarkan hashchange, jadi satu pendengar ini cukup. */
     const close = () => setOpen(false);
     addEventListener("hashchange", close);
     return () => removeEventListener("hashchange", close);
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [open]);
+  /* Radix memfokuskan elemen pertama yang bisa difokus saat Sheet terbuka —
+     itu tombol tutupnya. Fokus pembuka menu diarahkan ke tautan pertama agar
+     pembaca layar langsung berada di deretan tujuan, bukan di tombol tutup. */
+  const onOpenAutoFocus = (event) => {
+    event.preventDefault();
+    sheetNavRef.current?.querySelector("a")?.focus();
+  };
 
   return (
     <>
@@ -58,29 +70,38 @@ export function Topbar({ active }) {
           </span>
         </a>
 
+        {/* Desktop memakai NavigationMenu (ul/li semantik dari Radix); kelas
+          nav-desktop pada <nav> tetap menjadi wadah pil dan seluruh gaya
+          tautan ada di CSS — kotak antara dibongkar lewat display:contents. */}
         <nav className="nav-desktop" aria-label="Navigasi utama">
-          {NAV_LINKS.map(([jalur, label]) => (
-            <a
-              key={jalur}
-              href={ke(jalur)}
-              className={active === jalur ? "active" : ""}
-              aria-current={active === jalur ? "page" : undefined}
-            >
-              {label}
-            </a>
-          ))}
-          {authItems.map((item) => (
-            <a
-              key={item.label}
-              href={ke(item.jalur)}
-              onClick={() => onAuth(item)}
-              className={`nav-auth${item.logout ? " is-out" : ""}${isAuthActive(item) ? " active" : ""}`}
-              aria-current={isAuthActive(item) ? "page" : undefined}
-            >
-              <item.icon size={16} aria-hidden="true" />
-              {item.label}
-            </a>
-          ))}
+          <NavigationMenu>
+            <NavigationMenuList>
+              {NAV_LINKS.map((item) => (
+                <NavigationMenuItem key={item.jalur}>
+                  <NavigationMenuLink
+                    href={ke(item.jalur)}
+                    className={itemAktif(item) ? "active" : ""}
+                    aria-current={itemAktif(item) ? "page" : undefined}
+                  >
+                    {item.label}
+                  </NavigationMenuLink>
+                </NavigationMenuItem>
+              ))}
+              {authItems.map((item) => (
+                <NavigationMenuItem key={item.label}>
+                  <a
+                    href={ke(item.jalur)}
+                    onClick={() => onAuth(item)}
+                    className={`nav-auth${item.logout ? " is-out" : ""}${authAktif(item) ? " active" : ""}`}
+                    aria-current={authAktif(item) ? "page" : undefined}
+                  >
+                    <item.icon size={16} aria-hidden="true" />
+                    {item.label}
+                  </a>
+                </NavigationMenuItem>
+              ))}
+            </NavigationMenuList>
+          </NavigationMenu>
         </nav>
 
         <div className="topbar-tools">
@@ -100,59 +121,70 @@ export function Topbar({ active }) {
           >
             {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
           </button>
-          <button
-            className="icon-btn nav-toggle"
-            onClick={() => setOpen((v) => !v)}
-            aria-label={open ? "Tutup menu" : "Buka menu"}
-            aria-expanded={open}
-          >
-            {open ? <X size={19} /> : <Menu size={19} />}
-          </button>
+
+          {/* Sheet Radix mengurus relasi aria-controls/expanded pada pemicu,
+            kunci fokus, Escape, penguncian gulir, dan pengembalian fokus —
+            tanpa forceMount, isi tertutup benar-benar lepas dari DOM. */}
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <button
+                className="icon-btn nav-toggle"
+                aria-label="Menu navigasi"
+              >
+                <Menu size={19} />
+              </button>
+            </SheetTrigger>
+            <SheetContent
+              side="left"
+              className="nav-sheet"
+              onOpenAutoFocus={onOpenAutoFocus}
+            >
+              <SheetTitle className="sr-only">Navigasi utama</SheetTitle>
+              <nav
+                className="nav-sheet-nav"
+                aria-label="Navigasi seluler"
+                ref={sheetNavRef}
+              >
+                {NAV_LINKS.map((item) => (
+                  <a
+                    key={item.jalur}
+                    href={ke(item.jalur)}
+                    className={itemAktif(item) ? "active" : ""}
+                    aria-current={itemAktif(item) ? "page" : undefined}
+                    onClick={() => setOpen(false)}
+                  >
+                    <span>
+                      <item.icon size={18} aria-hidden="true" />
+                      {item.label}
+                    </span>
+                    <ChevronRight size={16} aria-hidden="true" />
+                  </a>
+                ))}
+                {authItems.map((item) => (
+                  <a
+                    key={item.label}
+                    href={ke(item.jalur)}
+                    className={`nav-auth${item.logout ? " is-out" : ""}${authAktif(item) ? " active" : ""}`}
+                    aria-current={authAktif(item) ? "page" : undefined}
+                    onClick={() => onAuth(item)}
+                  >
+                    <span>
+                      <item.icon size={18} aria-hidden="true" />
+                      {item.label}
+                    </span>
+                    <ChevronRight size={16} aria-hidden="true" />
+                  </a>
+                ))}
+                <p className="nav-sheet-note">
+                  Dasbor pemantauan capaian indikator ISV–IUP, RPJPN 2025–2045.
+                </p>
+              </nav>
+            </SheetContent>
+          </Sheet>
         </div>
 
         <ScrollProgress />
       </header>
-
-      <div className="nav-drawer" data-open={String(open)} aria-hidden={!open}>
-        <div className="nav-drawer-scrim" onClick={() => setOpen(false)} />
-        <nav className="nav-drawer-panel" aria-label="Navigasi seluler">
-          {NAV_LINKS.map(([jalur, label, Icon], index) => (
-            <a
-              key={jalur}
-              href={ke(jalur)}
-              style={{ "--i": index }}
-              className={active === jalur ? "active" : ""}
-              aria-current={active === jalur ? "page" : undefined}
-              onClick={() => setOpen(false)}
-            >
-              <span>
-                <Icon size={18} />
-                {label}
-              </span>
-              <ChevronRight size={16} />
-            </a>
-          ))}
-          {authItems.map((item, i) => (
-            <a
-              key={item.label}
-              href={ke(item.jalur)}
-              style={{ "--i": NAV_LINKS.length + i }}
-              className={`nav-auth${item.logout ? " is-out" : ""}${isAuthActive(item) ? " active" : ""}`}
-              aria-current={isAuthActive(item) ? "page" : undefined}
-              onClick={() => onAuth(item)}
-            >
-              <span>
-                <item.icon size={18} />
-                {item.label}
-              </span>
-              <ChevronRight size={16} />
-            </a>
-          ))}
-          <p className="nav-drawer-note">
-            Dasbor pemantauan capaian indikator ISV–IUP, RPJPN 2025–2045.
-          </p>
-        </nav>
-      </div>
     </>
   );
 }

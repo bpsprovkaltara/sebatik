@@ -689,19 +689,6 @@ label {
     transform: translateY(6px);
   }
 }
-/* Logotipe beranda: tiap huruf naik dari kabur, satu demi satu. */
-@keyframes wordmark-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 0.34em, 0);
-    filter: blur(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: blur(0);
-  }
-}
 
 /* Reveal saat elemen masuk viewport */
 .reveal {
@@ -947,6 +934,110 @@ main {
 }
 .nav-desktop a.active::after {
   width: 0;
+}
+
+/* Navigasi desktop kini disusun NavigationMenu Radix (nav/ul/li semantik).
+   Kotak pembungkus Radix dibongkar lewat display:contents supaya tautan tetap
+   menjadi anak langsung pil nav-desktop — seluruh gaya tautan di atas tidak
+   perlu ditulis ulang untuk markup baru. */
+.nav-desktop :is(nav, div, ul, li) {
+  display: contents;
+}
+
+/* AnalysisNav — pergantian mode evaluasi (Capaian / Insight wilayah /
+   Analitik lanjutan). Pil yang sama dengan nav-desktop supaya dua lapis
+   navigasi tidak terbaca sebagai dua sistem yang berbeda. */
+.analysis-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px;
+  width: fit-content;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+}
+.analysis-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color var(--dur-2) var(--ease),
+    background var(--dur-2) var(--ease);
+}
+.analysis-nav a:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+.analysis-nav a[aria-current="page"] {
+  color: var(--on-brand);
+  background: linear-gradient(135deg, var(--series-1), var(--brand-strong));
+  box-shadow: var(--e-brand);
+}
+
+/* Sheet navigasi seluler. Radix mengurus portal, lapisan gelap, kunci fokus,
+   Escape, dan penguncian gulir; di sini hanya susunan isi panelnya. Setiap
+   tautan minimal 44px tingginya — menu seluler adalah target utama di
+   perangkat sentuh. */
+.nav-sheet {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--sp-6) + var(--sp-3)) var(--sp-5) var(--sp-5);
+  background: var(--surface-2);
+}
+.nav-sheet-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--sp-2);
+}
+.nav-sheet-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--text-2);
+  text-decoration: none;
+}
+.nav-sheet-nav a > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.nav-sheet-nav a:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+.nav-sheet-nav a.active {
+  color: var(--on-brand);
+  background: linear-gradient(135deg, var(--series-1), var(--brand-strong));
+  box-shadow: var(--e-brand);
+}
+.nav-sheet-nav .nav-auth {
+  color: var(--brand);
+}
+.nav-sheet-nav .nav-auth.is-out {
+  color: var(--danger);
+}
+.nav-sheet-note {
+  margin: var(--sp-4) 0 0;
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
 }
 
 /* Slot masuk/keluar. Bentuknya sama persis dengan tautan navigasi lain — pil
@@ -1204,37 +1295,36 @@ main {
   animation: hero-breathe 13s var(--ease-inout) infinite;
 }
 
-/* Ukuran sedang, bukan ukuran poster. Kalimat ini keterangan halaman, bukan
-   judul utama sistem — pada 40px ia bersaing dengan nama SEBATIK di bilah atas
-   dan memaksa pitanya jadi setinggi sepertiga layar. */
-/* Kalimatnya duduk di tengah pita, bukan menempel di tepi kiri. Pita ini satu
-   kotak berisi satu kalimat — tanpa kolom kedua yang menyeimbangkan, teks rata
-   kiri meninggalkan bidang kosong lebar di kanan dan terbaca seperti sisa
-   ruang, bukan ruang yang disengaja. */
-/* Kalimat kepala halaman merentang penuh selebar pitanya, bukan menumpuk di
-   satu blok sempit di tengah. Sebelumnya lebarnya dikunci 44ch sehingga
-   kalimat sepanjang apa pun patah jadi dua atau tiga baris di tengah bidang
-   yang sebenarnya masih lapang di kiri-kanannya.
-
-   Rata tengah, bukan rata kanan-kiri. Meratakan kedua tepi memang membuat
-   kalimatnya menyentuh dua sisi pita, tetapi caranya dengan meregangkan jarak
-   antarkata — pada satu baris sepanjang ini regangannya besar sekali dan
-   kalimatnya terbaca sebagai kata-kata lepas, bukan satu kalimat.
-
-   Ukurannya diturunkan supaya kalimat terpanjang di antara semua halaman
-   masih muat satu baris di layar lebar tanpa jadi terlalu kecil untuk dibaca
-   sebagai kepala halaman. */
-.hero-lead {
-  max-width: none;
+/* Kepala halaman kini memuat judul terlihat dan subtitle paragraf — judul
+   memakai nada lebih besar dan tegas, subtitle menuruni ukuran pembawa
+   kalimat lama. Keduanya dibungkus satu simpul ber-key agar animasi masuknya
+   berjalan lagi tiap kali judul berganti tanpa mereset lapis aurora. */
+.hero-head {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  animation: lead-in 820ms var(--ease) both;
+}
+.hero-title {
   margin: 0;
-  text-align: center;
-  font-size: clamp(0.95rem, 0.72rem + 0.6vw, 1.1875rem);
-  font-weight: 600;
-  line-height: 1.35;
+  font-size: clamp(1.45rem, 1.05rem + 1.3vw, 2.1rem);
+  font-weight: 800;
   letter-spacing: var(--ls-tight);
   text-wrap: balance;
   color: var(--on-hero);
-  animation: lead-in 820ms var(--ease) both;
+}
+.hero-sub {
+  margin: 0;
+  max-width: 62ch;
+  text-align: center;
+  font-size: clamp(0.95rem, 0.72rem + 0.6vw, 1.1875rem);
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: balance;
+  color: var(--on-hero);
+  opacity: 0.86;
 }
 /* Kilau tipis yang menyapu pita sekali saat halaman berganti, lalu berhenti.
    Sengaja bukan garis aksen: garis pendek semacam itu sudah dilepas dari
@@ -1622,38 +1712,26 @@ html:has(.home-app) {
   filter: drop-shadow(0 18px 44px rgba(48, 18, 22, 0.55));
   animation: float-y 7s var(--ease-inout) infinite;
 }
-/* Yeseva One — display serif bergaya retro dengan kontras tebal-tipis yang
-   tajam. Dipakai hanya untuk kata SEBATIK, tidak di tempat lain, supaya ia
-   berlaku sebagai logotipe dan bukan gaya tulisan halaman. Ia sudah punya
-   berat sendiri (400 tunggal), jadi tidak perlu dipertebal. */
-.home-hero-identity h1 {
-  display: flex;
-  flex-wrap: wrap;
-  font-family: var(--font-display);
-  font-size: clamp(2.65rem, 1.55rem + 3.8vw, 4.65rem);
-  line-height: 1;
-  letter-spacing: 0.05em;
-  font-weight: 400;
+/* Judul hero beranda — kalimat panjang, bukan logotipe per huruf: Yeseva One
+   tetap milik kata SEBATIK di bilah atas, judul hero memakai sans tebal
+   supaya kalimatnya tetap lancar dibaca pada ukuran besar. */
+.home-hero-identity .home-hero-title {
+  margin: 0;
+  max-width: 21ch;
+  font-size: clamp(1.9rem, 1.15rem + 2.6vw, 3.3rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
   color: #ffffff;
   text-shadow: 0 8px 34px rgba(48, 18, 22, 0.42);
 }
-/* Tiap huruf berdiri sebagai kotaknya sendiri supaya bisa datang menyusul.
-   Tanpa `inline-block` transform dan blur tidak berlaku pada teks sebaris. */
-.home-hero-identity h1 span {
-  display: inline-block;
-}
-/* Bukan kapital-semua lagi. Huruf kapital berspasi lebar terbaca kaku dan
-   melambatkan baca pada kalimat sepanjang ini; kalimat biasa dengan berat
-   sedang lebih ramah dan tetap tenang di atas biru. */
-.home-hero-expand {
-  margin-top: 10px;
-  max-width: 48ch;
-  font-style: normal;
-  font-weight: 500;
-  font-size: clamp(0.9rem, 0.82rem + 0.34vw, 1.09rem);
-  line-height: 1.5;
+.home-hero-tagline {
+  margin: 14px 0 0;
+  font-size: clamp(0.95rem, 0.84rem + 0.4vw, 1.15rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
   color: #e8f4fb;
-  letter-spacing: 0.012em;
   text-wrap: balance;
 }
 
@@ -3204,8 +3282,8 @@ input[type="file"]::file-selector-button {
   position: absolute;
   top: 50%;
   z-index: 3;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   transform: translateY(-50%);
@@ -3213,7 +3291,6 @@ input[type="file"]::file-selector-button {
   border-radius: 50%;
   background: var(--surface);
   color: var(--brand);
-  box-shadow: var(--e2);
   transition:
     background var(--dur-2) var(--ease),
     color var(--dur-2) var(--ease),
@@ -3285,8 +3362,8 @@ input[type="file"]::file-selector-button {
   margin-top: var(--sp-3);
 }
 .macro-dots button {
-  width: 22px;
-  height: 22px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -6620,8 +6697,27 @@ input[type="file"]::file-selector-button {
   padding-top: var(--sp-5);
   border-top: 1px solid var(--line);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
+  gap: 6px 22px;
+}
+/* Kontak ringkas berdampingan dengan hak cipta: satu baris, tanpa mengulang
+   panel kantor lengkap milik kaki beranda. */
+.footer-contact-quick {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: var(--fs-caption);
+}
+.footer-contact-quick a {
+  color: var(--text-2);
+  text-decoration: none;
+}
+.footer-contact-quick a:hover {
+  color: var(--brand);
+  text-decoration: underline;
 }
 /* Baris dasar duduk langsung di atas --bg yang lebih gelap daripada kartu,
    jadi --muted tidak cukup di sana; dipakai --text-2. */
@@ -6991,16 +7087,6 @@ input[type="file"]::file-selector-button {
   .home-hero-eyebrow {
     animation: rise var(--dur-4) var(--ease) 120ms both;
   }
-  .home-hero-identity h1 span {
-    animation: wordmark-in 900ms var(--ease) both;
-    animation-delay: calc(360ms + var(--i) * 85ms);
-  }
-  .home-hero-expand {
-    animation: rise var(--dur-5) var(--ease) 1080ms both;
-  }
-  .home-hero-copy {
-    animation: copy-from-right 0.9s var(--ease) 1220ms both;
-  }
   .home-door {
     animation: feature-from-side 0.62s var(--ease) both;
     animation-delay: calc(160ms + var(--i) * 90ms);
@@ -7329,10 +7415,6 @@ input[type="file"]::file-selector-button {
   .home-hero-grid {
     grid-template-columns: 1fr;
     gap: var(--sp-6);
-  }
-  .home-hero-copy > p,
-  .home-hero-expand {
-    max-width: 62ch;
   }
   /* Satu lajur: garis pemisahnya pindah ke atas sebagai garis mendatar,
      karena garis tegak di kiri tidak lagi memisahkan apa pun. */

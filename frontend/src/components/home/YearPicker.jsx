@@ -8,6 +8,7 @@ export function YearPicker({ data, year, onYearChange }) {
   return (
     <SmartSelect
       className="year-picker"
+      name="tahun"
       value={year || ""}
       onChange={onYearChange}
       options={years.map((x) => ({ value: String(x), label: String(x) }))}

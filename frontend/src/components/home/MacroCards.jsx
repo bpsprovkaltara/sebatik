@@ -12,7 +12,7 @@ import { RUTE, ke } from "../../lib/rute";
 
 export function MacroCards({ items, loading }) {
   return (
-    <CardRail count={items.length} auto>
+    <CardRail count={items.length}>
       {items.map((x, i) => {
         const up = x.arah_perubahan === "NAIK",
           down = x.arah_perubahan === "TURUN";

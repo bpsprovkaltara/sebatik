@@ -81,6 +81,13 @@ export function SiteFooter({ office = false }) {
           © {new Date().getFullYear()} Tim Kerja ISV-IUP BPS Provinsi Kalimantan
           Utara · Hak Cipta Dilindungi.
         </small>
+        {/* Kontak ringkas pada kaki setiap halaman selain beranda: pengguna
+          yang berhenti di halaman dalam tetap punya jalan bertanya tanpa
+          harus kembali ke beranda yang memuat panel kantor lengkap. */}
+        <p className="footer-contact-quick">
+          <a href="mailto:bps6500@bps.go.id">Email: bps6500@bps.go.id</a>
+          <a href="tel:+625522033254">Telepon: (0552) 2033254</a>
+        </p>
       </div>
     </footer>
   );

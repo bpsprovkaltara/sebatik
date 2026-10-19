@@ -21,6 +21,23 @@ import {
   valueParts,
 } from "../lib/format";
 
+/* Permintaan beranda yang sedang berjalan, per kunci tahun. StrictMode di
+   dev memasang efek dua kali; tanpa dedupe-in-flight ini tiap pembukaan
+   beranda mengirim dua permintaan identik. Entri dihapus setelah selesai —
+   pemasangan ulang berikutnya (kembali dari halaman lain) tetap meminta
+   data segar, hanya permintaan yang benar-benar bersamaan yang dibagikan. */
+const berjalan = new Map();
+const ambilBeranda = (tahun) => {
+  const kunci = String(tahun ?? "");
+  if (!berjalan.has(kunci)) {
+    const janji = endpoints.beranda({ tahun }).finally(() => {
+      berjalan.delete(kunci);
+    });
+    berjalan.set(kunci, janji);
+  }
+  return berjalan.get(kunci);
+};
+
 export default function HomePage() {
   const [year, setYear] = useState(""),
     [data, setData] = useState(null),
@@ -30,14 +47,25 @@ export default function HomePage() {
   usePageTitle("Beranda");
 
   useEffect(() => {
-    endpoints
-      .beranda({ tahun: year })
+    let hidup = true;
+    ambilBeranda(year)
       .then((x) => {
-        setData(x);
-        if (!year) setYear(String(x.tahun));
+        if (hidup) setData(x);
       })
-      .catch((e) => setError(e.message));
+      .catch((e) => {
+        if (hidup) setError(e.message);
+      });
+    return () => {
+      hidup = false;
+    };
   }, [year]);
+
+  /* Tahun tampil = pilihan pengguna, atau tahun muatan ketika ia belum
+     memilih. Dulu tahun muatan ditulis balik ke state (setYear), dan efek
+     permintaan berjalan lagi — dua permintaan beranda setiap kali halaman
+     dibuka. Kini tahun fallback hanya nilai turunan untuk tampilan;
+     permintaan ulang hanya terjadi lewat setYear dari pilihan pengguna. */
+  const activeYear = year || String(data?.tahun || "");
 
   const groups = (data?.sasaran_visi || []).reduce((acc, x) => {
     (acc[x.arah_pembangunan] ??= []).push(x);
@@ -49,6 +77,10 @@ export default function HomePage() {
       <div className="shell">
         <Topbar active={RUTE.beranda} />
         <HomeHero />
+        {/* Pintu tugas langsung setelah hero, sebelum muatan apa pun:
+          pengunjung yang tahu tujuannya tidak perlu menggulir melewati data
+          untuk menemukan jalannya. */}
+        <HomeDoors />
         <main>
           {error && (
             <div className="error">
@@ -62,13 +94,17 @@ export default function HomePage() {
             className="availability-tracker"
             title="Ketersediaan Data ISV–IUP Provinsi Kalimantan Utara"
             actions={
-              <YearPicker data={data} year={year} onYearChange={setYear} />
+              <YearPicker
+                data={data}
+                year={activeYear}
+                onYearChange={setYear}
+              />
             }
             observe={SECTION_REVEAL}
           >
             <AvailabilityTracker
               items={data?.ketersediaan_tahunan || []}
-              year={year}
+              year={activeYear}
             />
           </Panel>
 
@@ -226,8 +262,6 @@ export default function HomePage() {
               />
             )}
           </Panel>
-
-          <HomeDoors />
         </main>
       </div>
       <SiteFooter office />

@@ -1,19 +1,20 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 
-/* Jeda putaran korsel kartu makro, dalam milidetik. */
-const MACRO_INTERVAL = 5000;
-
-export function CardRail({ count, auto = false, className = "", children }) {
+/* Rel kartu dengan scroll-snap dan kontrol manual. Putaran otomatis sudah
+   dihapus: kartu yang berganti sendiri mengambil kendali dari tangan pembaca
+   tepat saat ia mulai membaca — sekarang rel hanya bergerak karena diminta,
+   lewat panah, titik halaman, gesekan sentuh, atau papan tik. */
+export function CardRail({ count, className = "", children }) {
   const railRef = useRef(null);
   /* Nomor halaman disimpan dua kali: sebagai state untuk menggambar titik
-     penanda, dan sebagai ref supaya pengatur waktu membaca nilai terkini tanpa
-     harus dipasang ulang tiap kali halaman berganti. */
+     penanda, dan sebagai ref supaya pengukuran ulang membaca nilai terkini
+     tanpa harus dipasang ulang tiap kali halaman berganti. */
   const pageRef = useRef(0),
     strideRef = useRef({ stride: 0, perPage: 1 });
   const [pages, setPages] = useState(1),
-    [page, setPage] = useState(0),
-    [paused, setPaused] = useState(false);
+    [page, setPage] = useState(0);
 
   const land = (index) => {
     pageRef.current = index;
@@ -90,45 +91,30 @@ export function CardRail({ count, auto = false, className = "", children }) {
     };
   }, [count]);
 
-  useEffect(() => {
-    if (!auto || paused || pages < 2) return;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timer = setInterval(() => {
-      scrollToPage(
-        pageRef.current + 1 >= pages ? 0 : pageRef.current + 1,
-        still ? "auto" : "smooth",
-      );
-    }, MACRO_INTERVAL);
-    return () => clearInterval(timer);
-  }, [auto, paused, pages]);
-
   const goto = (index) => scrollToPage(index, "smooth");
 
-  /* Tombol panah memutar seperti putaran otomatisnya: dari halaman terakhir
-     "berikutnya" kembali ke awal, dan sebaliknya. Tidak ada tombol yang mati
-     supaya kendalinya tidak pernah terasa buntu di ujung. */
+  /* Tombol panah memutar: dari halaman terakhir "berikutnya" kembali ke
+     awal, dan sebaliknya. Tidak ada tombol yang mati supaya kendalinya tidak
+     pernah terasa buntu di ujung. Ukurannya 44x44 — target utama di
+     perangkat sentuh. */
   const step = (arah) => goto((page + arah + pages) % pages);
 
   return (
-    <div
-      className={`macro-rail ${className}`.trim()}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
-    >
+    <div className={`macro-rail ${className}`.trim()}>
       {/* Lapisan ini hanya membungkus rel kartunya, tanpa titik penanda di
         bawahnya, supaya kedua panah bisa duduk tepat di tengah tinggi kartu. */}
       <div className="macro-viewport">
         {pages > 1 && (
-          <button
+          <Button
             type="button"
-            className="macro-nav is-prev"
+            variant="outline"
+            size="icon"
+            className="macro-nav is-prev h-11 w-11"
             onClick={() => step(-1)}
             aria-label="Indikator sebelumnya"
           >
             <ChevronLeft size={20} />
-          </button>
+          </Button>
         )}
 
         <div className="macro-track" ref={railRef} onScroll={measure}>
@@ -136,14 +122,16 @@ export function CardRail({ count, auto = false, className = "", children }) {
         </div>
 
         {pages > 1 && (
-          <button
+          <Button
             type="button"
-            className="macro-nav is-next"
+            variant="outline"
+            size="icon"
+            className="macro-nav is-next h-11 w-11"
             onClick={() => step(1)}
             aria-label="Indikator berikutnya"
           >
             <ChevronRight size={20} />
-          </button>
+          </Button>
         )}
       </div>
 
@@ -156,6 +144,7 @@ export function CardRail({ count, auto = false, className = "", children }) {
           {Array.from({ length: pages }, (_, i) => (
             <button
               key={i}
+              type="button"
               role="tab"
               className={i === page ? "is-active" : ""}
               aria-selected={i === page}

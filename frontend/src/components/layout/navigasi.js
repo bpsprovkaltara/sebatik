@@ -5,42 +5,61 @@ import {
   Home,
   LogOut,
   ShieldCheck,
-  Sparkles,
   Target,
   UserRound,
 } from "lucide-react";
 
-/* Peta rute -> label, ikon, dan deskripsi singkat untuk navigasi. */
+/* Sumber tunggal navigasi utama, dipakai NavigationMenu desktop dan Sheet
+   seluler sekaligus. Bentuknya objek {jalur,label,icon,aktif}:
+
+   - `jalur` rute tujuan; `label` dan `icon` untuk kedua permukaan.
+   - `aktif` daftar rute yang menyalakan item ini. Evaluasi menyala di
+     capaian, insight, dan analitik sekaligus — ketiganya satu keluarga
+     tugas evaluasi yang sama, terpisah lewat AnalysisNav di dalamnya,
+     sehingga menyalakannya bergantian di bilah atas justru mengaburkan
+     bahwa pengguna tidak pernah keluar dari jalur evaluasi.
+
+   Penamaan task-first: item dinamai menurut perbuatan yang dituju
+   (Ringkasan/Jelajah/Evaluasi/Mutu data), bukan menurut nama halaman
+   teknisnya. */
 export const NAV_LINKS = [
-  [RUTE.beranda, "Beranda", Home],
-  [RUTE.indikator, "Indikator", Compass],
-  [RUTE.capaian, "Capaian", Target],
-  [RUTE.insight, "Insight", Sparkles],
-  [RUTE.validitas, "Validitas", ShieldCheck],
+  {
+    jalur: RUTE.beranda,
+    label: "Ringkasan",
+    icon: Home,
+    aktif: [RUTE.beranda],
+  },
+  {
+    jalur: RUTE.indikator,
+    label: "Jelajah",
+    icon: Compass,
+    aktif: [RUTE.indikator],
+  },
+  {
+    jalur: RUTE.capaian,
+    label: "Evaluasi",
+    icon: Target,
+    aktif: [RUTE.capaian, RUTE.insight, RUTE.analitik],
+  },
+  {
+    jalur: RUTE.validitas,
+    label: "Mutu data",
+    icon: ShieldCheck,
+    aktif: [RUTE.validitas],
+  },
 ];
 
 /* Slot terakhir navigasi mengikuti status masuk.
 
-   Sebelum ini slot tersebut memuat satu kendali saja: "Masuk" ketika belum
-   masuk, "Keluar" ketika sudah. Penggabungan itu menutup satu-satunya jalan
-   kembali — begitu pengguna yang sudah masuk membuka Beranda atau Indikator,
-   tidak ada lagi tautan menuju ruang kerjanya, dan satu-satunya kendali yang
-   tersisa justru mengakhiri sesinya. Ruang kerjanya masih hidup di /masuk,
-   tetapi hanya bisa dicapai dengan mengetik sendiri di bilah alamat.
+   Sebelum login labelnya "Ruang kerja", bukan "Masuk": tujuan slot ini adalah
+   jalan ke ruang kerja peran, dan halaman masuk hanyalah pintu gerbangnya.
+   Menamai pintu menurut tujuannya membuat pengguna baru sekalipun tahu ke
+   mana tautan ini membawa.
 
-   Karena itu keadaan "sudah masuk" kini memuat dua kendali terpisah: jalan
-   kembali ke ruang kerja, dan keluar. Keduanya perbuatan yang berbeda, jadi
-   memang tidak sepantasnya berbagi satu tombol. */
-/* Judul tab memuat nama fitur saja — "Beranda", "Indikator", "Login Admin".
-   Sebelumnya ia merangkai nama fitur dengan nama panjang sistem, dan di lebar
-   tab yang biasa hasilnya terpotong justru pada bagian yang membedakan satu
-   tab dari tab lain. Nama sistem sudah dibawa favicon di sebelahnya.
-
-   Judul dipasang oleh satu pemilik saja. `undefined` berarti "aku tidak
-   mengatur judul", bukan "kosongkan judulnya" — tanpa pembedaan itu, <Shell>
-   yang dipakai tanpa `title` akan menimpa judul yang baru saja dipasang
-   halaman di atasnya, dan ruang kerja kehilangan sebutan perannya. */
-
+   Setelah masuk slot ini memuat dua kendali terpisah: jalan kembali ke ruang
+   kerja (berlabel peran), dan keluar. Keduanya perbuatan yang berbeda, jadi
+   memang tidak sepantasnya berbagi satu tombol; "Keluar" adalah tindakan,
+   bukan tujuan — ia tidak pernah aktif. */
 export const authNavItems = (token, profile) =>
   token
     ? [
@@ -52,4 +71,20 @@ export const authNavItems = (token, profile) =>
         },
         { jalur: RUTE.beranda, label: "Keluar", icon: LogOut, logout: true },
       ]
-    : [{ jalur: RUTE.masuk, label: "Masuk", icon: UserRound, logout: false }];
+    : [
+        {
+          jalur: RUTE.masuk,
+          label: "Ruang kerja",
+          icon: UserRound,
+          logout: false,
+        },
+      ];
+
+/* Tiga mode evaluasi untuk AnalysisNav. Hanya ketiga kunci inilah yang boleh
+   dibawa pindah antar mode: indikator, tahun, wilayah_kode. Kunci lain
+   (mis. status internal halaman) tidak ada artinya di mode sebelah. */
+export const ANALYSIS_LINKS = [
+  { jalur: RUTE.capaian, label: "Capaian" },
+  { jalur: RUTE.insight, label: "Insight wilayah" },
+  { jalur: RUTE.analitik, label: "Analitik lanjutan" },
+];
