@@ -1,5 +1,7 @@
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 
+import { RUTE, ke } from "../../lib/rute";
+
 /* Peta kantor. Sengaja memakai sematan Google tanpa kunci API supaya tidak
    ada rahasia yang perlu disimpan di frontend. Alamat dan tautan di bawahnya
    berdiri sendiri, jadi ketika jaringan kantor memblokir domain Google
@@ -20,15 +22,29 @@ const FOOTER_CONTACT = [
   [Phone, "Telepon", "(0552) 2033254 · WhatsApp 0822-5442-6005"],
 ];
 
+/* Tautan kaki hanya pada varian kantor (beranda): halaman dalam sudah
+   memiliki navigasi atas yang sama. */
+const FOOTER_LINKS = [
+  ["Jelajah Indikator", ke(RUTE.indikator)],
+  ["Evaluasi Capaian", ke(RUTE.capaian)],
+  ["Mutu Data", ke(RUTE.validitas)],
+  ["Ruang Kerja Petugas", ke(RUTE.masuk)],
+];
+
+const BPS_KALTARA = "https://kaltara.bps.go.id";
+
 export function SiteFooter({ office = false }) {
   return (
     <footer className={`site-footer${office ? "" : " is-slim"}`}>
       {office && (
         <div className="footer-panel">
           <div className="footer-info">
-            <h2>
-              Badan Pusat Statistik<em>Provinsi Kalimantan Utara</em>
-            </h2>
+            <div className="footer-brand">
+              <img src="/logo-sebatik-terbalik.svg" alt="" />
+              <h2>
+                Badan Pusat Statistik<em>Provinsi Kalimantan Utara</em>
+              </h2>
+            </div>
 
             <dl className="footer-contact">
               {FOOTER_CONTACT.map(([Icon, label, value]) => (
@@ -51,6 +67,23 @@ export function SiteFooter({ office = false }) {
               </div>
             </dl>
           </div>
+
+          <nav className="footer-links" aria-label="Tautan kaki halaman">
+            <h3>Jelajahi</h3>
+            <ul>
+              {FOOTER_LINKS.map(([label, href]) => (
+                <li key={href}>
+                  <a href={href}>{label}</a>
+                </li>
+              ))}
+              <li>
+                <a href={BPS_KALTARA} target="_blank" rel="noreferrer">
+                  Situs BPS Kalimantan Utara
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              </li>
+            </ul>
+          </nav>
 
           <div className="footer-map">
             <iframe

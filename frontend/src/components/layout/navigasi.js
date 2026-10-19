@@ -20,7 +20,7 @@ import {
      bahwa pengguna tidak pernah keluar dari jalur evaluasi.
 
    Penamaan task-first: item dinamai menurut perbuatan yang dituju
-   (Ringkasan/Jelajah/Evaluasi/Mutu data), bukan menurut nama halaman
+   (Ringkasan/Jelajah/Evaluasi/Mutu Data), bukan menurut nama halaman
    teknisnya. */
 export const NAV_LINKS = [
   {
@@ -43,7 +43,7 @@ export const NAV_LINKS = [
   },
   {
     jalur: RUTE.validitas,
-    label: "Mutu data",
+    label: "Mutu Data",
     icon: ShieldCheck,
     aktif: [RUTE.validitas],
   },
@@ -74,7 +74,7 @@ export const authNavItems = (token, profile) =>
     : [
         {
           jalur: RUTE.masuk,
-          label: "Ruang kerja",
+          label: "Ruang Kerja",
           icon: UserRound,
           logout: false,
         },
@@ -85,6 +85,6 @@ export const authNavItems = (token, profile) =>
    (mis. status internal halaman) tidak ada artinya di mode sebelah. */
 export const ANALYSIS_LINKS = [
   { jalur: RUTE.capaian, label: "Capaian" },
-  { jalur: RUTE.insight, label: "Insight wilayah" },
-  { jalur: RUTE.analitik, label: "Analitik lanjutan" },
+  { jalur: RUTE.insight, label: "Insight Wilayah" },
+  { jalur: RUTE.analitik, label: "Analitik Lanjutan" },
 ];

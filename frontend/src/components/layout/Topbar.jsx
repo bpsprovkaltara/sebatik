@@ -1,8 +1,7 @@
 import { useAuth } from "../../context/AuthContext";
 import { RUTE, ke } from "../../lib/rute";
-import { useTheme } from "../../theme";
 import { ScrollProgress, useScrolled } from "../../hooks/useScroll";
-import { ChevronRight, Menu, Moon, Sun } from "lucide-react";
+import { ChevronRight, Menu } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { NAV_LINKS, authNavItems } from "../../components/layout/navigasi";
 import {
@@ -19,7 +18,6 @@ import {
 } from "@/components/ui/sheet";
 
 export function Topbar({ active }) {
-  const [theme, toggle] = useTheme();
   const [open, setOpen] = useState(false);
   const scrolled = useScrolled();
   const { token, profil, keluar } = useAuth();
@@ -62,7 +60,7 @@ export function Topbar({ active }) {
           aria-label="SEBATIK — kembali ke beranda"
         >
           <span className="brand-mark">
-            <img src="/logo-sebatik-monitoring.png" alt="" />
+            <img src="/logo-sebatik.svg" alt="" />
           </span>
           <span className="brand-name">
             <b>SEBATIK</b>
@@ -105,23 +103,6 @@ export function Topbar({ active }) {
         </nav>
 
         <div className="topbar-tools">
-          <button
-            className="icon-btn"
-            onClick={toggle}
-            title={
-              theme === "dark"
-                ? "Beralih ke mode terang"
-                : "Beralih ke mode gelap"
-            }
-            aria-label={
-              theme === "dark"
-                ? "Beralih ke mode terang"
-                : "Beralih ke mode gelap"
-            }
-          >
-            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
-
           {/* Sheet Radix mengurus relasi aria-controls/expanded pada pemicu,
             kunci fokus, Escape, penguncian gulir, dan pengembalian fokus —
             tanpa forceMount, isi tertutup benar-benar lepas dari DOM. */}
@@ -176,7 +157,8 @@ export function Topbar({ active }) {
                   </a>
                 ))}
                 <p className="nav-sheet-note">
-                  Dasbor pemantauan capaian indikator ISV–IUP, RPJPN 2025–2045.
+                  Dasbor pemantauan capaian indikator ISV–IUP, RPJPN–RPJPD
+                  2025–2045.
                 </p>
               </nav>
             </SheetContent>

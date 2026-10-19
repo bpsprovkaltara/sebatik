@@ -32,8 +32,8 @@ describe("AnalysisNav", () => {
     expect(nav.getAttribute("aria-label")).toBe("Mode evaluasi");
     expect(tautan().map((a) => a.textContent.trim())).toEqual([
       "Capaian",
-      "Insight wilayah",
-      "Analitik lanjutan",
+      "Insight Wilayah",
+      "Analitik Lanjutan",
     ]);
   });
 

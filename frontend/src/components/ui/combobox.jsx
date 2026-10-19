@@ -42,6 +42,24 @@ const kata = (kueri) => kueri.trim().toLowerCase().split(/\s+/).filter(Boolean);
    harus terkandung (kebiasaan lama SmartSelect). */
 const jerami = (opsi) => `${opsi.label} ${opsi.code || ""}`.toLowerCase();
 
+/* Saringan milik komponen sendiri (cmdk dimatikan lewat shouldFilter)
+   supaya rankingnya pasti: yang diawali kata kunci pertama naik ke atas,
+   disusul kecocokan di tengah; urutan lain tidak diubah. Diekspor agar kotak
+   cari beranda memeringkat dengan aturan yang sama. */
+export function saringOpsi(options, kueri) {
+  const kataKunci = kata(kueri);
+  if (!kataKunci.length) return options;
+  const kena = options.filter((opsi) =>
+    kataKunci.every((k) => jerami(opsi).includes(k)),
+  );
+  const awal = kataKunci[0];
+  return kena.sort(
+    (a, b) =>
+      Number(String(b.label).toLowerCase().startsWith(awal)) -
+      Number(String(a.label).toLowerCase().startsWith(awal)),
+  );
+}
+
 export function Combobox({
   id,
   value,
@@ -69,22 +87,7 @@ export function Combobox({
   const terpilih = options.find((x) => keString(x.value) === nilai);
   const mencari = searchable ?? options.length >= SEARCH_FROM;
 
-  /* Saringan milik komponen sendiri (cmdk dimatikan lewat shouldFilter)
-     supaya rankingnya pasti: yang diawali kata kunci pertama naik ke atas,
-     disusul kecocokan di tengah; urutan lain tidak diubah. */
-  const daftar = useMemo(() => {
-    const kataKunci = kata(kueri);
-    if (!kataKunci.length) return options;
-    const kena = options.filter((opsi) =>
-      kataKunci.every((k) => jerami(opsi).includes(k)),
-    );
-    const awal = kataKunci[0];
-    return kena.sort(
-      (a, b) =>
-        Number(String(b.label).toLowerCase().startsWith(awal)) -
-        Number(String(a.label).toLowerCase().startsWith(awal)),
-    );
-  }, [options, kueri]);
+  const daftar = useMemo(() => saringOpsi(options, kueri), [options, kueri]);
 
   const aturBuka = (buka) => {
     setTerbuka(buka);

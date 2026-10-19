@@ -30,6 +30,8 @@ Operator provinsi memakai usulan tunggal; massal Pemenuhan Data hanya kab/kota. 
 
 Nama mengambil Pulau Sebatik di Nunukan sebagai beranda negeri; motif kawung dan logo Kaltara/dayak/statistik merupakan aset incumbent. Bahasa antarmuka Indonesia; status dan penjelasan data wajib jelas, angka tidak diperindah dengan mengisi kekosongan. Sistem visual aktual didokumentasikan di [DESIGN](DESIGN.md), tidak ditetapkan ulang di sini.
 
+Komitmen arah (2026-10-19, keputusan pemilik): antarmuka mengikuti standar portal statistik pemerintah, dieksekusi lurus. Acuan mutunya SingStat (singstat.gov.sg) dan ONS (ons.gov.uk): data lebih dulu, pencarian menonjol, direktori topik, tampilan bersih dan lega. Hanya tema terang. Biru khas BPS dipertahankan; motif kawung/ombak tidak lagi menjadi bahasa visual.
+
 ## Evidence and Open Decisions
 
 Fakta diambil dari README, alur/peran service/router, fixture master, panduan pengguna/keterbatasan, aset Brand dan CSS; pencatatan ini telah disetujui dalam rencana standardisasi dokumentasi. SLA, kontak operasional/pelaporan, metrik keberhasilan terukur: diisi operator — belum ditetapkan.

@@ -69,12 +69,12 @@ describe("sumber tunggal navigasi", () => {
     }
   });
 
-  it("slot auth sebelum login bernama Ruang kerja menuju halaman masuk", () => {
+  it("slot auth sebelum login bernama Ruang Kerja menuju halaman masuk", () => {
     render(<Topbar active={RUTE.beranda} />);
     const auth = container.querySelector(
       "nav[aria-label='Navigasi utama'] .nav-auth",
     );
-    expect(auth.textContent.trim()).toBe("Ruang kerja");
+    expect(auth.textContent.trim()).toBe("Ruang Kerja");
     expect(auth.getAttribute("href")).toBe(`#${RUTE.masuk}`);
   });
 });

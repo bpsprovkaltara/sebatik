@@ -826,27 +826,16 @@ main {
 .brand:hover {
   transform: translateY(-1px);
 }
-/* Logonya sendiri sudah berbentuk cakram, jadi wadahnya ikut bundar. Piringan
-   putih dipertahankan di mode gelap supaya peta biru tua di dalam logo tidak
-   lebur dengan bilah atas. */
 .brand-mark {
   width: 42px;
   height: 42px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  overflow: hidden;
-  background: #ffffff;
-  border: 1px solid var(--line);
   flex: 0 0 auto;
 }
-:root[data-theme="dark"] .brand-mark {
-  background: #fdf6ef;
-  border-color: rgba(255, 255, 255, 0.2);
-}
 .brand-mark img {
-  width: 96%;
-  height: 96%;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   display: block;
 }
@@ -1023,13 +1012,18 @@ main {
   color: var(--text);
   background: var(--surface);
 }
+/* Sheet dipakai semua halaman dan dirender di luar halaman (portal), jadi
+   gayanya tidak bisa diambil dari lingkup beranda. Sejak redesign portal
+   statistik (2026-10): status aktif datar — tinta biru tua di atas bidang
+   biru muda dengan penanda 1px, tanpa gradien atau pendar; "Ruang kerja"
+   setinta dengan item lain. */
 .nav-sheet-nav a.active {
-  color: var(--on-brand);
-  background: linear-gradient(135deg, var(--series-1), var(--brand-strong));
-  box-shadow: var(--e-brand);
+  color: #0b3d5c;
+  background: #e8f4fb;
+  box-shadow: inset 0 0 0 1px #b9dcf0;
 }
 .nav-sheet-nav .nav-auth {
-  color: var(--brand);
+  color: var(--text-2);
 }
 .nav-sheet-nav .nav-auth.is-out {
   color: var(--danger);
@@ -6743,9 +6737,8 @@ input[type="file"]::file-selector-button {
   overflow: hidden;
 }
 .brand-mark img {
-  width: 96%;
-  height: 96%;
-  filter: drop-shadow(0 4px 8px rgba(94, 46, 54, 0.2));
+  width: 100%;
+  height: 100%;
 }
 .brand-name b {
   color: var(--brand-strong);

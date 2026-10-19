@@ -198,7 +198,7 @@ export default function AdminPage() {
           <div className="login-head">
             <img
               className="login-logo"
-              src="/logo-sebatik-monitoring.png"
+              src="/logo-sebatik.svg"
               alt="Logo SEBATIK"
             />
             <h1>Masuk ke SEBATIK</h1>
