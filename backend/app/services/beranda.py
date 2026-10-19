@@ -28,6 +28,19 @@ SOROTAN_MAKRO = ("ISV-001", "IUP-050", "ISV-004", "ISV-005", "IUP-028")
 
 PESAN_TANPA_DATA = "Data belum tersedia pada tahun dipilih"
 
+# Tahun berjalan biasanya baru terisi segelintir indikator. Bila dipakai sebagai
+# bawaan, beranda dibuka pada dasbor yang nyaris kosong dan grafik tren tampak
+# anjlok. Ambang relatif terhadap tahun terlengkap, bukan persentase mutlak,
+# supaya tetap bermakna walau cakupan master bertambah atau berkurang.
+AMBANG_TAHUN_BAWAAN = 0.5
+
+
+def pilih_tahun_bawaan(ketersediaan: list[dict[str, Any]]) -> int:
+    """Tahun terakhir yang terisinya minimal separuh tahun terlengkap."""
+    terlengkap = max(int(baris["terisi"]) for baris in ketersediaan)
+    memadai = [baris["tahun"] for baris in ketersediaan if int(baris["terisi"]) >= terlengkap * AMBANG_TAHUN_BAWAAN]
+    return int(max(memadai))
+
 
 def urutkan_makro(daftar: list[Indikator]) -> list[Indikator]:
     """Lima sorotan lebih dulu, sisanya mengikuti urutan dari repository."""
@@ -113,7 +126,8 @@ def susun(session: Session, *, tahun: int | None, wilayah_kode: str = KODE_PROVI
         }
 
     tahun_tersedia = sorted(set(tahun_asli) | set(range(2021, 2026)))
-    dipilih = tahun if tahun in tahun_tersedia else max(tahun_tersedia)
+    ketersediaan = svc_ketersediaan.ketersediaan_tahunan(session, tahun_tersedia, wilayah_kode)
+    dipilih = tahun if tahun in tahun_tersedia else pilih_tahun_bawaan(ketersediaan)
     return {
         "tahun": dipilih,
         "wilayah_kode": wilayah_kode,
@@ -126,7 +140,7 @@ def susun(session: Session, *, tahun: int | None, wilayah_kode: str = KODE_PROVI
             _kartu_visi(session, indikator, wilayah_kode, dipilih)
             for indikator in repo_indikator.daftar_sasaran_visi(session)
         ],
-        "ketersediaan_tahunan": svc_ketersediaan.ketersediaan_tahunan(session, tahun_tersedia, wilayah_kode),
+        "ketersediaan_tahunan": ketersediaan,
         "ketersediaan_kelompok": svc_ketersediaan.ketersediaan_kelompok(session),
         "status_data": STATUS_HANYA_TERVERIFIKASI,
     }
