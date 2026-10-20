@@ -3543,11 +3543,10 @@ input[type="file"]::file-selector-button {
   stroke-width: 2.4;
 }
 .kaltara-map path.active {
-  fill: var(--series-2);
-  stroke: var(--surface);
+  stroke: var(--bx-blue-ink);
   stroke-width: 2.8;
   filter: drop-shadow(
-    0 4px 12px color-mix(in srgb, var(--series-2) 45%, transparent)
+    0 4px 12px color-mix(in srgb, var(--bx-blue-ink) 45%, transparent)
   );
 }
 /* Kotak biru yang muncul saat wilayah diklik adalah cincin fokus bawaan

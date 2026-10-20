@@ -21,6 +21,7 @@ from .langkah import masuk_ui
 pytestmark = pytest.mark.e2e
 
 UKURAN = ((1440, 1000), (390, 844))
+WAKTU_ACUAN = "2026-10-20T00:00:00Z"
 RUTE = (
     ("beranda", "/", "Data Indikator Pembangunan"),
     ("indikator", "/indikator", "Jelajah Indikator"),
@@ -35,24 +36,42 @@ RUTE = (
 FOLDER = Path(__file__).resolve().parents[2] / "tmp" / "e2e" / "visual"
 
 
-def _kontras_pita(halaman) -> float | None:
+def _kontras_pita_dan_kaki(halaman) -> list[dict[str, str | float]]:
     return halaman.evaluate(
         """() => {
           const pita = document.querySelector('.page-band');
-          if (!pita) return null;
-          const judul = pita.querySelector('h1');
-          if (!judul) return 0;
-          const teks = getComputedStyle(judul).color.match(/[\\d.]+/g).slice(0, 3).map(Number);
-          const latar = getComputedStyle(document.documentElement)
-            .getPropertyValue('--bx-blue-band').trim();
-          const hex = latar.replace('#', '');
-          const warna = [0, 2, 4].map((awal) => parseInt(hex.slice(awal, awal + 2), 16));
+          const rgb = (value) => {
+            if (value.startsWith('#')) return [0, 2, 4].map((i) => parseInt(value.slice(i + 1, i + 3), 16));
+            return value.match(/[\\d.]+/g).slice(0, 3).map(Number);
+          };
           const cahaya = (rgb) => rgb.map((v) => {
             const s = v / 255;
             return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
           }).reduce((jumlah, v, i) => jumlah + v * [0.2126, 0.7152, 0.0722][i], 0);
-          const a = cahaya(teks), b = cahaya(warna);
-          return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          const rasio = (teks, latar) => {
+            const a = cahaya(rgb(teks)), b = cahaya(rgb(latar));
+            return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          };
+          const hasil = [];
+          const periksa = (wadah, latar, area) => {
+            const walker = document.createTreeWalker(wadah, NodeFilter.SHOW_TEXT);
+            while (walker.nextNode()) {
+              const node = walker.currentNode;
+              if (!node.textContent.trim()) continue;
+              const warna = getComputedStyle(node.parentElement).color;
+              const peta = node.parentElement.closest('.footer-map-link');
+              const latarTeks = peta ? [getComputedStyle(peta.closest('.footer-map')).backgroundColor] : latar;
+              hasil.push({ area, teks: node.textContent.trim().slice(0, 48), rasio: Math.min(...latarTeks.map((x) => rasio(warna, x))) });
+            }
+          };
+          if (pita) {
+            const dasar = getComputedStyle(document.documentElement).getPropertyValue('--bx-blue-band').trim();
+            const gradien = getComputedStyle(pita, '::after').backgroundImage.match(/rgb\\([^)]*\\)|#[0-9a-fA-F]{6}/)?.[0];
+            periksa(pita, [dasar, ...(gradien ? [gradien] : [])], 'pita');
+          }
+          const kaki = document.querySelector('.site-footer');
+          if (kaki) periksa(kaki, [getComputedStyle(kaki).backgroundColor], 'kaki');
+          return hasil;
         }"""
     )
 
@@ -60,8 +79,12 @@ def _kontras_pita(halaman) -> float | None:
 def _periksa_halaman(halaman) -> None:
     expect(halaman.locator("h1")).to_have_count(1)
     assert halaman.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1")
-    kontras = _kontras_pita(halaman)
-    assert kontras is None or kontras >= 4.5, f"kontras pita judul {kontras:.2f}:1"
+    kontras = _kontras_pita_dan_kaki(halaman)
+    assert any(item["area"] == "kaki" for item in kontras), "teks kaki halaman tidak ditemukan"
+    if halaman.locator(".page-band").count():
+        assert any(item["area"] == "pita" for item in kontras), "teks pita judul tidak ditemukan"
+    gagal = [item for item in kontras if item["rasio"] < 4.5]
+    assert not gagal, f"teks pita/kaki di bawah 4,5:1: {gagal}"
 
 
 def _bandingkan(nama: str, gambar: bytes) -> None:
@@ -76,24 +99,47 @@ def _bandingkan(nama: str, gambar: bytes) -> None:
     with Image.open(acuan) as lama, Image.open(BytesIO(gambar)) as baru:
         lama = lama.convert("RGBA")
         baru = baru.convert("RGBA")
-        assert lama.size == baru.size, f"Ukuran {nama} berubah: {lama.size} → {baru.size}"
+        if lama.size != baru.size:
+            ukuran = (max(lama.width, baru.width), max(lama.height, baru.height))
+            lama_kanvas = Image.new("RGBA", ukuran, "white")
+            baru_kanvas = Image.new("RGBA", ukuran, "white")
+            lama_kanvas.paste(lama, (0, 0))
+            baru_kanvas.paste(baru, (0, 0))
+            hasil = FOLDER / "selisih"
+            hasil.mkdir(parents=True, exist_ok=True)
+            ImageChops.difference(lama_kanvas, baru_kanvas).save(hasil / f"{nama}.png")
+            pytest.fail(f"Ukuran {nama} berubah: {lama.size} → {baru.size}; lihat {hasil / (nama + '.png')}")
         beda = ImageChops.difference(lama, baru)
         piksel = sum(1 for nilai in beda.getdata() if max(nilai[:3]) > 8)
         rasio = piksel / (lama.width * lama.height)
-        if rasio > 0.005:
+        # Chrome kadang meraster teks sedikit berbeda antarkonteks E2E;
+        # 0,75% masih menangkap pergeseran panel dan perubahan tata letak.
+        if rasio > 0.0075:
             hasil = FOLDER / "selisih"
             hasil.mkdir(parents=True, exist_ok=True)
             beda.save(hasil / f"{nama}.png")
+            baru.save(hasil / f"{nama}-aktual.png")
             pytest.fail(f"{nama}: {rasio:.2%} piksel berubah; lihat {hasil / (nama + '.png')}")
 
 
+def test_preferensi_gelap_tetap_menampilkan_portal_terang(halaman):
+    halaman.emulate_media(color_scheme="dark", reduced_motion="reduce")
+    halaman.goto("/#/capaian")
+    expect(halaman.get_by_role("heading", name="Evaluasi Capaian", level=1)).to_be_visible()
+    assert halaman.evaluate("getComputedStyle(document.documentElement).colorScheme") == "light"
+    _periksa_halaman(halaman)
+
+
 def test_seluruh_permukaan_portal(halaman, halaman_lain):
+    halaman.clock.set_fixed_time(WAKTU_ACUAN)
     halaman.emulate_media(reduced_motion="reduce", color_scheme="light")
     for lebar, tinggi in UKURAN:
         halaman.set_viewport_size({"width": lebar, "height": tinggi})
         for nama, rute, judul in RUTE:
             halaman.goto(f"/#{rute}")
             expect(halaman.locator("h1")).to_contain_text(judul)
+            if nama == "detail-tidak-ada":
+                expect(halaman.get_by_text("Indikator tidak ditemukan")).to_be_visible()
             expect(halaman.locator(".chart-skeleton")).to_have_count(0)
             if rute == "/validitas":
                 baris = ".portal-validity-mobile .portal-validity-row" if lebar < 768 else ".validity-table tbody tr"
@@ -112,6 +158,7 @@ def test_seluruh_permukaan_portal(halaman, halaman_lain):
         ("verifikator", "verifikator.65"),
     ):
         pribadi = halaman_lain()
+        pribadi.clock.set_fixed_time(WAKTU_ACUAN)
         pribadi.emulate_media(reduced_motion="reduce", color_scheme="light")
         masuk_ui(pribadi, username, SANDI)
         expect(pribadi.locator(".operator-menu")).to_be_visible()

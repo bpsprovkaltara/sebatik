@@ -90,6 +90,11 @@ describe("Analitik Lanjutan", () => {
   it("menyembunyikan Pearson untuk kurang dari empat tahun dan menjaga URL awal", async () => {
     await renderAt("/analitik?indikator=SALAH&foo=x");
     expect(container.querySelector("h1").textContent).toBe("Analitik Lanjutan");
+    expect(
+      container.querySelector(
+        "nav[aria-label='Remah roti'] [aria-current='page']",
+      ).textContent,
+    ).toBe("Analitik Lanjutan");
     expect(container.querySelector("[data-location]").textContent).toBe(
       "?indikator=SALAH&foo=x",
     );
@@ -116,5 +121,20 @@ describe("Analitik Lanjutan", () => {
     expect(container.querySelector("[data-location]").textContent).toBe(
       "?indikator=ISV-002",
     );
+  });
+
+  it("tidak menilai selisih sebagai perbaikan sebelum arah baik diverifikasi", async () => {
+    endpoints.capaian.mockResolvedValue({
+      data: [{ ...cards[0], arah_baik_terverifikasi: false }, cards[1]],
+    });
+    endpoints.selisihTahunan.mockResolvedValue({
+      arah_baik: "NAIK",
+      data: [{ tahun: 2025, selisih: 5, membaik: true }],
+    });
+    await renderAt("/analitik");
+    expect(
+      container.querySelector("[aria-label='Tren dan Selisih Tahunan']")
+        .textContent,
+    ).toContain("Perubahan ditampilkan netral");
   });
 });

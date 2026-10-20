@@ -28,7 +28,7 @@ describe("panel visualisasi", () => {
           tableLabel="Lihat data tren"
           table={{
             columns: [
-              { key: "tahun", label: "Tahun" },
+              { key: "tahun", label: "Tahun", numeric: true },
               { key: "realisasi", label: "Realisasi" },
               { key: "target", label: "Target" },
             ],
@@ -47,6 +47,12 @@ describe("panel visualisasi", () => {
     expect(container.querySelector("table").textContent).toContain(
       "20250Belum tersedia",
     );
+    expect(
+      container.querySelector("tbody th").classList.contains("viz-numeric"),
+    ).toBe(true);
+    expect(
+      container.querySelector("thead th").classList.contains("viz-numeric"),
+    ).toBe(true);
   });
 
   it("kontrol grafik seluler mengubah status ekspansi", () => {

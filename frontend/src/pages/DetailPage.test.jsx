@@ -19,7 +19,8 @@ const item = {
   nama_indikator: "Indikator Uji",
   kategori: "ISV",
   kelompok: "Sasaran Visi",
-  arah_baik: null,
+  arah_baik: "NAIK",
+  arah_baik_terverifikasi: false,
   satuan: "%",
   nilai_terakhir: 0,
   tahun_terakhir_realisasi: 2025,
@@ -69,17 +70,52 @@ describe("Detail Indikator", () => {
     endpoints.detailIndikator.mockResolvedValue(item);
     await renderAt("ISV-001");
     expect(container.querySelector("h1").textContent).toBe("Indikator Uji");
+    expect(
+      container.querySelector(
+        "nav[aria-label='Remah roti'] [aria-current='page']",
+      ).textContent,
+    ).toBe("Indikator Uji");
     expect(container.querySelector(".detail-latest").textContent).toContain(
       "0%",
     );
     expect(container.querySelector(".detail-latest").textContent).toContain(
       "Target 2025: 10%",
     );
+    expect(container.querySelector(".detail-head").textContent).toContain(
+      "Arah baik: Belum tersedia",
+    );
+  });
+
+  it("menahan status memuat sampai rincian tiba", async () => {
+    endpoints.detailIndikator.mockReturnValue(new Promise(() => {}));
+    await renderAt("ISV-001");
+    expect(
+      container.querySelector("[role='status'][aria-label='Memuat indikator']"),
+    ).not.toBeNull();
+    expect(container.querySelector(".chart-skeleton")).not.toBeNull();
+  });
+
+  it("menuliskan kekosongan angka tanpa mengubahnya menjadi nol", async () => {
+    endpoints.detailIndikator.mockResolvedValue({
+      ...item,
+      nilai_terakhir: null,
+      target_tahun_sama: null,
+      tren: [],
+      nilai: [],
+    });
+    await renderAt("ISV-001");
+    expect(container.querySelector(".detail-latest").textContent).toContain(
+      "Belum tersedia",
+    );
+    expect(
+      container.querySelector(".detail-latest .bx-figure-value").textContent,
+    ).toBe("Belum tersedia");
   });
 
   it("menolak id tidak sah tanpa permintaan API", async () => {
     await renderAt("tidak-sah");
     expect(container.textContent).toContain("Indikator tidak ditemukan");
+    expect(container.querySelector("a[href='#/indikator']")).not.toBeNull();
     expect(endpoints.detailIndikator).not.toHaveBeenCalled();
   });
 

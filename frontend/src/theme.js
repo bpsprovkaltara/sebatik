@@ -1,14 +1,12 @@
+import { CHART_LIGHT } from "./tokens";
+
 /* Semua grafik memakai palet terang portal. */
 export function chartTheme() {
   return {
-    surface: "#FFFFFF",
-    grid: "#DCE3EA",
-    axis: "#5B6875",
-    baseline: "#C3CED8",
-    cursor: "rgba(20,143,204,.10)",
+    ...CHART_LIGHT,
     tooltip: {
-      background: "#FFFFFF",
-      border: "1px solid #DCE3EA",
+      background: CHART_LIGHT.surface,
+      border: `1px solid ${CHART_LIGHT.grid}`,
       borderRadius: 12,
       boxShadow: "0 12px 32px rgba(11,61,92,.14)",
       color: "#17212B",

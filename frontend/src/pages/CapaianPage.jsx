@@ -146,7 +146,7 @@ export default function CapaianPage() {
      masih bisa ditindaklanjuti perencana tahun ini dan membedakan kemajuan
      antarindikator dengan lebih jelas. */
   const progress = detail?.progres_2029;
-  const donutRest = "#DCE3EA";
+  const donutRest = ct.grid;
   const donut = [
     { name: "Progres", value: progress ?? 0, color: seriesColor(0) },
     {
@@ -166,7 +166,7 @@ export default function CapaianPage() {
     }))
     .filter((x) => x.growth !== null);
   const growthColor = seriesColor(0);
-  const targetColor = "#5B6875";
+  const targetColor = ct.axis;
   const previous = detail?.series
     .filter((point) => point.tahun < detail.tahun)
     .at(-1);
@@ -330,7 +330,7 @@ export default function CapaianPage() {
                 }
                 table={{
                   columns: [
-                    { key: "tahun", label: "Tahun" },
+                    { key: "tahun", label: "Tahun", numeric: true },
                     { key: "realisasi", label: "Realisasi" },
                     { key: "target", label: "Target" },
                     { key: "perubahan", label: "Perubahan" },
@@ -538,7 +538,7 @@ export default function CapaianPage() {
             }
             table={{
               columns: [
-                { key: "tahun", label: "Tahun" },
+                { key: "tahun", label: "Tahun", numeric: true },
                 { key: "realisasi", label: "Realisasi" },
                 { key: "target", label: "Target" },
                 { key: "perubahan", label: "Perubahan" },

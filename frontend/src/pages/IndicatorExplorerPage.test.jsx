@@ -118,6 +118,11 @@ describe("Jelajah Indikator", () => {
   it("tidak menulis default atau query tidak sah saat muat awal", async () => {
     await renderAt("/indikator?indikator=SALAH&foo=x");
     expect(container.querySelector("h1").textContent).toBe("Jelajah Indikator");
+    expect(
+      container.querySelector(
+        "nav[aria-label='Remah roti'] [aria-current='page']",
+      ).textContent,
+    ).toBe("Jelajah Indikator");
     expect(endpoints.indikatorExplorerDetail).toHaveBeenCalledWith("ISV-001", {
       tahun: "",
     });
@@ -141,5 +146,17 @@ describe("Jelajah Indikator", () => {
     expect(container.querySelector("[data-location]").textContent).toBe(
       "?indikator=IUP-001&tahun=2024",
     );
+  });
+
+  it("menampilkan arah angka tanpa warna penilaian ketika arah baik belum terverifikasi", async () => {
+    endpoints.indikatorExplorerDetail.mockResolvedValue({
+      ...detail,
+      series: [{ ...detail.series[0], growth: 5 }],
+    });
+    await renderAt("/indikator");
+    const perubahan = container.querySelector(
+      ".series-cards small.growth-flat",
+    );
+    expect(perubahan.textContent).toContain("↑ 5%");
   });
 });

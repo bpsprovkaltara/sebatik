@@ -36,7 +36,6 @@ import { AnalysisNav } from "../components/layout/AnalysisNav";
 import { PortalNotice } from "../components/layout/PortalNotice";
 import { KaltaraMap } from "../components/maps/KaltaraMap";
 import {
-  growthTone,
   keteranganSatuan,
   stripUnit,
   tanpaRilisTercatat,
@@ -212,7 +211,7 @@ export default function InsightPage() {
                 </strong>
                 <b>{stripUnit(x.nama_indikator)}</b>
                 <small>{keteranganSatuan(x.satuan)}</small>
-                <small className={growthTone(x.perubahan)}>
+                <small className="growth-flat">
                   {x.perubahan === null || x.perubahan === undefined
                     ? teksPerbandingan(x)
                     : `${x.perubahan > 0 ? "↑" : x.perubahan < 0 ? "↓" : "—"} ${teksPerbandingan(x)}`}
@@ -274,7 +273,7 @@ export default function InsightPage() {
                               </i>
                             )}
                           </b>
-                          <small className={growthTone(x.growth)}>
+                          <small className="growth-flat">
                             {x.growth === null
                               ? "—"
                               : `${x.growth > 0 ? "↑" : x.growth < 0 ? "↓" : "—"} ${Math.abs(x.growth)}%`}
@@ -291,7 +290,7 @@ export default function InsightPage() {
                     }}
                     table={{
                       columns: [
-                        { key: "tahun", label: "Tahun" },
+                        { key: "tahun", label: "Tahun", numeric: true },
                         { key: "nilai", label: "Nilai Provinsi" },
                       ],
                       rows: data.series.map((point) => ({
@@ -437,7 +436,7 @@ export default function InsightPage() {
                       point.nilai_teks,
                       data.indikator_aktif.satuan,
                     ),
-                    tahun: point.tahun ?? data.indikator_aktif.tahun,
+                    tahun: point.tahun,
                   })),
                 }}
               >

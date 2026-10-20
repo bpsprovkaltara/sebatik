@@ -131,6 +131,9 @@ export default function AnalyticsPage() {
   const upColor = capaianColor("TERCAPAI"),
     downColor = capaianColor("PERLU_PERHATIAN");
   const selectedCard = cards.find((item) => item.id_indikator === id);
+  const arahTerverifikasi = Boolean(
+    selectedCard?.arah_baik_terverifikasi && change?.arah_baik,
+  );
   const validParams = () => {
     const params = new URLSearchParams();
     const requested = new URLSearchParams(location.search).get("indikator");
@@ -185,7 +188,7 @@ export default function AnalyticsPage() {
         <VizPanel
           label="Tren dan Selisih Tahunan"
           summary={
-            change?.arah_baik
+            arahTerverifikasi
               ? "Warna menunjukkan perbaikan sesuai arah indikator terverifikasi."
               : "Perubahan ditampilkan netral karena arah indikator belum diverifikasi."
           }
@@ -194,7 +197,7 @@ export default function AnalyticsPage() {
           }}
           table={{
             columns: [
-              { key: "tahun", label: "Tahun" },
+              { key: "tahun", label: "Tahun", numeric: true },
               { key: "selisih", label: "Selisih" },
               { key: "arah", label: "Arah" },
             ],
@@ -202,7 +205,7 @@ export default function AnalyticsPage() {
               key: point.tahun,
               tahun: point.tahun,
               selisih: valueLabel(point.selisih, null, selectedCard?.satuan),
-              arah: !change?.arah_baik
+              arah: !arahTerverifikasi
                 ? "Belum diverifikasi"
                 : point.membaik
                   ? "Membaik"
@@ -245,7 +248,7 @@ export default function AnalyticsPage() {
                 <Cell
                   key={v.tahun}
                   fill={
-                    !change?.arah_baik
+                    !arahTerverifikasi
                       ? seriesColor(0)
                       : v.membaik
                         ? upColor
@@ -353,7 +356,7 @@ export default function AnalyticsPage() {
           collapseChartOnMobile
           table={{
             columns: [
-              { key: "tahun", label: "Tahun" },
+              { key: "tahun", label: "Tahun", numeric: true },
               { key: "x", label: "Indikator X" },
               { key: "y", label: "Indikator Y" },
             ],

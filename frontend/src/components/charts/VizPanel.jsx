@@ -58,8 +58,14 @@ export function VizPanel({
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      {table.columns.map((column) => (
-                        <TableHead key={column.key} scope="col">
+                      {table.columns.map((column, columnIndex) => (
+                        <TableHead
+                          key={column.key}
+                          scope="col"
+                          className={
+                            column.numeric || columnIndex ? "viz-numeric" : ""
+                          }
+                        >
                           {column.label}
                         </TableHead>
                       ))}
@@ -74,7 +80,11 @@ export function VizPanel({
                             <Cell
                               key={column.key}
                               scope={columnIndex === 0 ? "row" : undefined}
-                              className={columnIndex ? "viz-numeric" : ""}
+                              className={
+                                column.numeric || columnIndex
+                                  ? "viz-numeric"
+                                  : ""
+                              }
                             >
                               {isiSel(row[column.key])}
                             </Cell>

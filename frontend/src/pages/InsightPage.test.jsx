@@ -17,7 +17,13 @@ vi.mock("../components/home/CardRail", () => ({
   ),
 }));
 vi.mock("../components/charts/VizPanel", () => ({
-  VizPanel: ({ label }) => <section aria-label={label} />,
+  VizPanel: ({ label, table }) => (
+    <section aria-label={label}>
+      {table?.rows.map((row) => (
+        <output key={row.key}>{row.tahun ?? "Belum tersedia"}</output>
+      ))}
+    </section>
+  ),
 }));
 vi.mock("../components/ui/combobox", () => ({
   Combobox: ({ id, value, options, onChange, ariaLabel }) => (
@@ -137,5 +143,32 @@ describe("Insight Wilayah", () => {
     expect(container.querySelector("[data-location]").textContent).toBe(
       "?indikator=ISV-002&wilayah_kode=6501",
     );
+  });
+
+  it("menampilkan perubahan angka secara netral tanpa arah baik terverifikasi", async () => {
+    endpoints.insight.mockResolvedValue({
+      ...response,
+      indikator_makro: [
+        { ...response.indikator_makro[0], perubahan: 5 },
+        response.indikator_makro[1],
+      ],
+      series: [{ ...response.series[0], growth: 5 }],
+    });
+    await renderAt("/insight");
+    expect(
+      container.querySelector(".macro-selector small.growth-flat").textContent,
+    ).toContain("↑");
+    expect(
+      container.querySelector(".series-cards small.growth-flat").textContent,
+    ).toContain("↑ 5%");
+  });
+
+  it("tidak mengarang tahun untuk wilayah tanpa data", async () => {
+    await renderAt("/insight");
+    expect(
+      container.querySelector(
+        "[aria-label='Perbandingan Kabupaten/Kota'] output",
+      ).textContent,
+    ).toBe("Belum tersedia");
   });
 });

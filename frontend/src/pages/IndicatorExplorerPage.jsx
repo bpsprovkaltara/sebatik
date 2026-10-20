@@ -35,7 +35,6 @@ import {
 import { Shell } from "../components/layout/Shell";
 import { KaltaraMap } from "../components/maps/KaltaraMap";
 import {
-  growthTone,
   indicatorTitle,
   plainValue,
   stripUnit,
@@ -308,7 +307,7 @@ export default function IndicatorExplorerPage() {
                           x.label_periode !== String(x.tahun) && (
                             <small>{x.label_periode}</small>
                           )}
-                        <small className={growthTone(x.growth)}>
+                        <small className="growth-flat">
                           {x.growth === null
                             ? "Growth —"
                             : `${x.growth > 0 ? "↑" : x.growth < 0 ? "↓" : "—"} ${Math.abs(x.growth)}%`}
@@ -336,7 +335,7 @@ export default function IndicatorExplorerPage() {
                   }}
                   table={{
                     columns: [
-                      { key: "tahun", label: "Tahun" },
+                      { key: "tahun", label: "Tahun", numeric: true },
                       { key: "realisasi", label: "Realisasi" },
                       { key: "target", label: "Target" },
                       { key: "perubahan", label: "Perubahan" },
@@ -587,7 +586,7 @@ export default function IndicatorExplorerPage() {
                 }}
                 table={{
                   columns: [
-                    { key: "tahun", label: "Tahun" },
+                    { key: "tahun", label: "Tahun", numeric: true },
                     { key: "realisasi", label: "Realisasi" },
                     { key: "perubahan", label: "Perubahan" },
                   ],

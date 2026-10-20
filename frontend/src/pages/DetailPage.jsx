@@ -159,7 +159,10 @@ export default function DetailPage() {
             {item.id_indikator}
           </span>
           <p>
-            {item.kelompok} · Arah baik {item.arah_baik}
+            {item.kelompok} · Arah baik:{" "}
+            {item.arah_baik_terverifikasi && item.arah_baik
+              ? item.arah_baik
+              : "Belum tersedia"}
           </p>
         </div>
         <CapaianBadge status={item.status_capaian} />
@@ -179,7 +182,7 @@ export default function DetailPage() {
         }}
         table={{
           columns: [
-            { key: "tahun", label: "Tahun" },
+            { key: "tahun", label: "Tahun", numeric: true },
             { key: "realisasi", label: "Realisasi" },
             { key: "target", label: "Target" },
           ],

@@ -22,3 +22,23 @@ debugging bila tidak diperlukan.
 
 Tes yang gagal menyimpan tangkapan layar dan trace ke `tmp/e2e/<nama-tes>/`;
 buka trace dengan `python -m playwright show-trace <berkas.zip>`.
+
+## Regresi visual
+
+Jalankan seluruh tangkapan portal terhadap gambar acuan lokal:
+
+```sh
+SEBATIK_E2E_CDP=auto python -m pytest tests/e2e/test_e2e_visual.py
+```
+
+Saat tampilan baru sudah disetujui, perbarui gambar acuan secara eksplisit:
+
+```sh
+SEBATIK_E2E_CDP=auto SEBATIK_E2E_UPDATE_VISUAL=1 python -m pytest tests/e2e/test_e2e_visual.py
+```
+
+Gambar acuan berada di `tmp/e2e/visual/acuan/` dan selisih yang melampaui
+toleransi 0,75% piksel di `tmp/e2e/visual/selisih/`; keduanya diabaikan Git.
+Tes memakai dunia data segar, ukuran desktop dan ponsel, reduced motion,
+serta waktu tetap agar tahun pada kaki halaman tidak mengubah gambar secara
+tak sengaja.

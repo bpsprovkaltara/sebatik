@@ -84,6 +84,12 @@ export function Combobox({
   const nilai = keString(terkendali ? value : sendiri);
   const terpilih = options.find((x) => keString(x.value) === nilai);
   const mencari = searchable ?? options.length >= SEARCH_FROM;
+  const punyaKosong = options.some((x) => keString(x.value) === "");
+  /* Radix Select melarang SelectItem bernilai kosong. Nilai internal ini
+     dipilih di luar nilai opsi lain; form tetap menerima string kosong. */
+  let penandaKosong = "__pilihan_kosong__";
+  while (options.some((x) => keString(x.value) === penandaKosong))
+    penandaKosong += "_";
 
   const daftar = useMemo(() => saringOpsi(options, kueri), [options, kueri]);
 
@@ -106,11 +112,21 @@ export function Combobox({
   if (!mencari) {
     return (
       <Select
-        value={nilai}
-        onValueChange={pilih}
-        name={name}
+        value={punyaKosong && nilai === "" ? penandaKosong : nilai}
+        onValueChange={(berikut) =>
+          pilih(punyaKosong && berikut === penandaKosong ? "" : berikut)
+        }
+        name={punyaKosong ? undefined : name}
         disabled={disabled || !options.length}
       >
+        {punyaKosong && name && (
+          <input
+            type="hidden"
+            name={name}
+            value={nilai}
+            disabled={disabled || !options.length}
+          />
+        )}
         <SelectTrigger
           id={id}
           aria-label={ariaLabel}
@@ -121,7 +137,10 @@ export function Combobox({
         </SelectTrigger>
         <SelectContent>
           {options.map((opsi) => (
-            <SelectItem key={keString(opsi.value)} value={keString(opsi.value)}>
+            <SelectItem
+              key={keString(opsi.value)}
+              value={keString(opsi.value) || penandaKosong}
+            >
               {opsi.label}
             </SelectItem>
           ))}
