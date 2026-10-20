@@ -140,6 +140,7 @@ export default function AdminPage() {
   useEffect(() => {
     if (token) refresh();
     else {
+      reviewRequest.current += 1;
       setMe(null);
       setSubmissions([]);
       setUsers([]);
@@ -201,6 +202,7 @@ export default function AdminPage() {
   };
 
   const openReview = async (submission, trigger) => {
+    if (decisionPending.current) return;
     reviewTrigger.current = trigger;
     const requestId = ++reviewRequest.current;
     setReview({
@@ -208,13 +210,22 @@ export default function AdminPage() {
       loading: true,
       files: [],
       detail: null,
-      error: "",
+      metadata: null,
+      loadError: "",
+      decisionError: "",
       saving: false,
     });
     try {
-      const [evidenceData, detail] = await Promise.all([
+      const [evidenceData, detail, metadata] = await Promise.all([
         endpoints.buktiUsulan(submission.id),
         endpoints.nilaiSaatIniUsulan(submission.id),
+        // Indikator belum terverifikasi tetap boleh diajukan, tetapi tidak ada di API publik.
+        endpoints
+          .capaianExplorerDetail(submission.id_indikator, {
+            tahun: submission.tahun,
+            wilayah_kode: submission.wilayah_kode,
+          })
+          .catch(() => null),
       ]);
       if (requestId === reviewRequest.current) {
         setReview({
@@ -222,7 +233,9 @@ export default function AdminPage() {
           loading: false,
           files: evidenceData.data || [],
           detail,
-          error: "",
+          metadata,
+          loadError: "",
+          decisionError: "",
           saving: false,
         });
       }
@@ -233,7 +246,9 @@ export default function AdminPage() {
           loading: false,
           files: [],
           detail: null,
-          error: "Nilai dan bukti belum dapat dimuat.",
+          metadata: null,
+          loadError: "Nilai dan bukti belum dapat dimuat.",
+          decisionError: "",
           saving: false,
         });
       }
@@ -247,14 +262,23 @@ export default function AdminPage() {
   };
 
   const decide = async (decision, reason) => {
-    if (!review || review.loading || review.error || decisionPending.current)
+    if (
+      !review ||
+      review.loading ||
+      review.loadError ||
+      decisionPending.current
+    )
       return;
+    if (decision !== "DISETUJUI" && decision !== "DITOLAK") return;
+    if (decision === "DITOLAK" && !reason.trim()) return;
     decisionPending.current = true;
     const submission = review.submission;
     const body = new FormData();
     body.set("keputusan", decision);
     if (reason) body.set("alasan", reason);
-    setReview((current) => current && { ...current, saving: true });
+    setReview(
+      (current) => current && { ...current, saving: true, decisionError: "" },
+    );
     try {
       const result = await endpoints.verifikasiUsulan(submission.id, body);
       notifyOk(`Usulan ${result.status.toLowerCase()}.`);
@@ -262,7 +286,14 @@ export default function AdminPage() {
       refresh();
     } catch (error) {
       notify(error.message);
-      setReview((current) => current && { ...current, saving: false });
+      setReview(
+        (current) =>
+          current && {
+            ...current,
+            saving: false,
+            decisionError: error.message || "Keputusan belum dapat disimpan.",
+          },
+      );
     } finally {
       decisionPending.current = false;
     }
@@ -977,8 +1008,7 @@ export default function AdminPage() {
           <SubmissionTable
             rows={submissions}
             canDecide={me?.peran === "VERIFIKATOR"}
-            onEvidence={loadEvidence}
-            onReview={openReview}
+            onReview={me?.peran === "VERIFIKATOR" ? openReview : loadEvidence}
           />
         </Panel>
       )}
@@ -992,7 +1022,7 @@ export default function AdminPage() {
           >
             <SubmissionTable
               rows={submissions}
-              onEvidence={loadEvidence}
+              onReview={loadEvidence}
               onCorrect={(row) => {
                 setDraft({
                   id_indikator: row.id_indikator,
@@ -1112,12 +1142,15 @@ export default function AdminPage() {
         />
       )}
       <SubmissionReviewDialog
-        submission={review?.submission}
-        files={review?.files}
-        detail={review?.detail}
+        review={review}
         loading={review?.loading}
-        error={review?.error}
+        loadError={review?.loadError}
+        decisionError={review?.decisionError}
+        canDecide={me?.peran === "VERIFIKATOR"}
         saving={review?.saving}
+        onRetryLoad={() =>
+          review && openReview(review.submission, reviewTrigger.current)
+        }
         onClose={closeReview}
         onRestoreFocus={() => {
           const target = reviewTrigger.current?.isConnected
@@ -1125,20 +1158,25 @@ export default function AdminPage() {
             : document.querySelector('.operator-menu [aria-current="page"]');
           target?.focus();
         }}
-        onDecision={decide}
-        onEvidence={async (file) => {
+        onApprove={() => decide("DISETUJUI", "")}
+        onReject={(reason) => decide("DITOLAK", reason)}
+        onOpenEvidence={async (file) => {
           if (!review) return;
-          const response = await endpoints.berkasBukti(
-            review.submission.id,
-            file.id,
-          );
-          if (!response.ok) {
+          try {
+            const response = await endpoints.berkasBukti(
+              review.submission.id,
+              file.id,
+            );
+            if (!response.ok) {
+              notify("File bukti tidak dapat dibuka.");
+              return;
+            }
+            const url = URL.createObjectURL(await response.blob());
+            window.open(url, "_blank", "noopener,noreferrer");
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+          } catch {
             notify("File bukti tidak dapat dibuka.");
-            return;
           }
-          const url = URL.createObjectURL(await response.blob());
-          window.open(url, "_blank", "noopener,noreferrer");
-          setTimeout(() => URL.revokeObjectURL(url), 60000);
         }}
       />
     </Shell>

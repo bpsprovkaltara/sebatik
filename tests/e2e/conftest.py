@@ -1,8 +1,7 @@
-"""Harness E2E lokal: server uji di thread + Chrome pengguna lewat CDP.
+"""Harness E2E lokal: server uji di thread dan browser pilihan penguji.
 
-Tidak pernah menjalankan engine browser sendiri (Mac 8 GB): Playwright hanya
-menempel ke Chrome yang sudah terbuka, membuka context terpisah per tes, lalu
-memutus koneksinya. `browser.close()` sengaja tidak pernah dipanggil.
+Mode ``chromium-headless`` menjalankan browser terisolasi. Mode CDP lama tetap
+tersedia untuk sesi yang secara eksplisit memilih Chrome pengguna.
 """
 
 from __future__ import annotations
@@ -21,7 +20,8 @@ import pytest
 from skenario.dunia import REPO_ROOT, Dunia, bangun_templat, dunia_segar
 
 ALAMAT_CDP = os.environ.get("SEBATIK_E2E_CDP", "").strip()
-if not ALAMAT_CDP:
+BROWSER_E2E = os.environ.get("SEBATIK_E2E_BROWSER", "").strip()
+if not ALAMAT_CDP and BROWSER_E2E != "chromium-headless":
     # CI tidak pernah mengisi variabel ini; tanpa browser, folder ini tidak dikoleksi.
     collect_ignore_glob = ["test_*.py"]
 
@@ -95,19 +95,24 @@ def server(templat_db: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
 def browser() -> Iterator[Any]:
     sync_api = pytest.importorskip("playwright.sync_api")
     pw = sync_api.sync_playwright().start()
+    koneksi = None
     try:
-        try:
-            koneksi = pw.chromium.connect_over_cdp(alamat_cdp(ALAMAT_CDP), timeout=90_000)
-        except sync_api.Error as kesalahan:
-            pytest.fail(
-                "Koneksi CDP Chrome gagal. Saat tes dimulai, buka jendela Chrome dan "
-                "terima dialog 'Allow remote debugging?' untuk koneksi ini. "
-                f"Detail: {str(kesalahan).splitlines()[0]}",
-                pytrace=False,
-            )
+        if BROWSER_E2E == "chromium-headless":
+            koneksi = pw.chromium.launch(headless=True)
+        else:
+            try:
+                koneksi = pw.chromium.connect_over_cdp(alamat_cdp(ALAMAT_CDP), timeout=90_000)
+            except sync_api.Error as kesalahan:
+                pytest.fail(
+                    "Koneksi CDP Chrome gagal. Saat tes dimulai, buka jendela Chrome dan "
+                    "terima dialog 'Allow remote debugging?' untuk koneksi ini. "
+                    f"Detail: {str(kesalahan).splitlines()[0]}",
+                    pytrace=False,
+                )
         yield koneksi
     finally:
-        # Memutus koneksi Playwright saja; Chrome pengguna tetap terbuka.
+        if BROWSER_E2E == "chromium-headless" and koneksi is not None:
+            koneksi.close()
         pw.stop()
 
 

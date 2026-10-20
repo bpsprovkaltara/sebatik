@@ -5,7 +5,6 @@ import { dateText, fmt } from "../../lib/format";
 export function SubmissionTable({
   rows,
   canDecide = false,
-  onEvidence,
   onReview,
   onCorrect,
 }) {
@@ -36,24 +35,24 @@ export function SubmissionTable({
                 <small>{row.pengusul}</small>
               </td>
               <td>
-                <b>{fmt.format(row.nilai)}</b>
+                <b>{row.nilai == null ? "—" : fmt.format(row.nilai)}</b>
                 <small>
                   {row.tahun} · {row.sumber}
                 </small>
               </td>
               <td>
-                <button
-                  type="button"
-                  className="evidence-button"
-                  onClick={(event) =>
-                    canDecide
-                      ? onReview(row, event.currentTarget)
-                      : onEvidence(row)
-                  }
-                >
-                  <Eye size={14} />
-                  {row.jumlah_bukti} file
-                </button>
+                {canDecide ? (
+                  <span>{row.jumlah_bukti} file</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="evidence-button"
+                    onClick={(event) => onReview(row, event.currentTarget)}
+                  >
+                    <Eye size={14} aria-hidden="true" />
+                    Lihat {row.jumlah_bukti} file
+                  </button>
+                )}
               </td>
               <td>
                 <span

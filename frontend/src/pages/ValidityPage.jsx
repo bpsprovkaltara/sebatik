@@ -237,7 +237,9 @@ export default function ValidityPage() {
             {(data?.data || []).map((row) => (
               <Card className="portal-validity-row" key={row.id_indikator}>
                 <CardHeader>
-                  <CardTitle>{row.nama_indikator}</CardTitle>
+                  <CardTitle className="portal-validity-name">
+                    {row.nama_indikator}
+                  </CardTitle>
                   <small>{row.id_indikator}</small>
                 </CardHeader>
                 <CardContent>

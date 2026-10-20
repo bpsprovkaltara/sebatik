@@ -57,6 +57,14 @@ async function render(element) {
 
 beforeEach(() => {
   setToken("token-uji");
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
 });
 
 afterEach(() => {
@@ -65,7 +73,35 @@ afterEach(() => {
   root = undefined;
   clearToken();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
+
+const usulanTinjauan = (id) => ({
+  id,
+  id_indikator: "ISV-001",
+  wilayah_kode: "65",
+  wilayah: "Kalimantan Utara",
+  pengusul: "Operator",
+  tahun: 2025,
+  jenis: "realisasi",
+  periode: null,
+  nilai: 8,
+  sumber: "BPS",
+  jumlah_bukti: 1,
+  status: "MENUNGGU_VERIFIKASI",
+});
+
+function siapkanVerifikator(rows) {
+  vi.spyOn(endpoints, "profilSaya").mockResolvedValue({
+    peran: "VERIFIKATOR",
+    nama: "Verifikator",
+    wilayah_kode: "65",
+    harus_ganti_password: false,
+  });
+  vi.spyOn(endpoints, "wilayah").mockResolvedValue({ data: [] });
+  vi.spyOn(endpoints, "capaianExplorer").mockResolvedValue({ indikator: [] });
+  vi.spyOn(endpoints, "daftarUsulan").mockResolvedValue({ data: rows });
+}
 
 /* Akun yang masih menyandang bendera ditolak 403 di seluruh rute istimewa.
    Ruang kerja tidak boleh dirender — bukan hanya karena tampilannya kosong,
@@ -116,6 +152,119 @@ describe("gerbang wajib ganti sandi", () => {
       el.querySelector('a[href="#/masuk?bagian=import-massal"]'),
     ).toBeTruthy();
     expect(el.querySelector("#import-massal")).toBeTruthy();
+  });
+});
+
+describe("keputusan verifikator", () => {
+  it("tetap dapat meninjau indikator yang belum tersedia pada API publik", async () => {
+    siapkanVerifikator([usulanTinjauan(1)]);
+    vi.spyOn(endpoints, "buktiUsulan").mockResolvedValue({ data: [] });
+    vi.spyOn(endpoints, "nilaiSaatIniUsulan").mockResolvedValue({
+      nilai: null,
+      nilai_teks: null,
+    });
+    vi.spyOn(endpoints, "capaianExplorerDetail").mockRejectedValue(
+      new Error("Tidak ditemukan"),
+    );
+
+    const el = await render(<AdminPage />);
+    await act(async () =>
+      el.querySelector('[data-uji="tinjau-usulan"]').click(),
+    );
+    const dialog = document.querySelector('[role="dialog"]');
+    expect(dialog.textContent).toContain("Belum ada nilai");
+    expect(dialog.textContent).toContain("Belum tercatat");
+    expect(
+      [...dialog.querySelectorAll("button")].find(
+        (node) => node.textContent === "Setujui usulan",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("mengabaikan muatan tinjauan yang datang setelah usulan lain dibuka", async () => {
+    siapkanVerifikator([usulanTinjauan(1), usulanTinjauan(2)]);
+    let selesaikanPertama;
+    vi.spyOn(endpoints, "buktiUsulan").mockResolvedValue({ data: [] });
+    vi.spyOn(endpoints, "nilaiSaatIniUsulan").mockImplementation((id) =>
+      id === 1
+        ? new Promise((resolve) => {
+            selesaikanPertama = resolve;
+          })
+        : Promise.resolve({ nilai: 2, nilai_teks: null }),
+    );
+    vi.spyOn(endpoints, "capaianExplorerDetail").mockResolvedValue({
+      satuan: "Persen",
+      periodisitas: "TAHUNAN",
+    });
+
+    const el = await render(<AdminPage />);
+    expect(
+      el.querySelector('[data-uji="usulan-1"] .evidence-button'),
+    ).toBeNull();
+    expect(
+      el.querySelectorAll('[data-uji="usulan-1"] [data-uji="tinjau-usulan"]'),
+    ).toHaveLength(1);
+    act(() =>
+      el
+        .querySelector('[data-uji="usulan-1"] [data-uji="tinjau-usulan"]')
+        .click(),
+    );
+    await act(async () =>
+      el
+        .querySelector('[data-uji="usulan-2"] [data-uji="tinjau-usulan"]')
+        .click(),
+    );
+    expect(document.querySelector('[role="dialog"]').textContent).toContain(
+      "Tinjau usulan #2",
+    );
+    expect(document.querySelector('[role="dialog"]').textContent).toContain(
+      "Nilai saat ini2",
+    );
+
+    await act(async () => selesaikanPertama({ nilai: 1, nilai_teks: null }));
+    expect(document.querySelector('[role="dialog"]').textContent).toContain(
+      "Tinjau usulan #2",
+    );
+    expect(document.querySelector('[role="dialog"]').textContent).not.toContain(
+      "Nilai saat ini1",
+    );
+  });
+
+  it("mengirim satu keputusan meskipun tombol ditekan dua kali", async () => {
+    siapkanVerifikator([usulanTinjauan(1)]);
+    vi.spyOn(endpoints, "buktiUsulan").mockResolvedValue({ data: [] });
+    vi.spyOn(endpoints, "nilaiSaatIniUsulan").mockResolvedValue({
+      nilai: 0,
+      nilai_teks: null,
+    });
+    vi.spyOn(endpoints, "capaianExplorerDetail").mockResolvedValue({
+      satuan: "Persen",
+    });
+    let selesaikanKeputusan;
+    const putuskan = vi.spyOn(endpoints, "verifikasiUsulan").mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          selesaikanKeputusan = resolve;
+        }),
+    );
+
+    const el = await render(<AdminPage />);
+    await act(async () =>
+      el.querySelector('[data-uji="tinjau-usulan"]').click(),
+    );
+    const dialog = document.querySelector('[role="dialog"]');
+    expect(dialog.textContent).toContain("Nilai saat ini0");
+    act(() => dialog.querySelector('[role="checkbox"]').click());
+    const tombol = [...dialog.querySelectorAll("button")].find(
+      (node) => node.textContent === "Setujui usulan",
+    );
+    act(() => {
+      tombol.click();
+      tombol.click();
+    });
+    expect(putuskan).toHaveBeenCalledTimes(1);
+    expect(dialog.textContent).toContain("Menyimpan…");
+    await act(async () => selesaikanKeputusan({ status: "DISETUJUI" }));
   });
 });
 

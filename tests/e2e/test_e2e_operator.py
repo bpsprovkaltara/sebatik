@@ -58,6 +58,19 @@ def test_usulan_operator_disetujui_verifikator_sampai_angka_publik(halaman, hala
     masuk_ui(verifikator, "verifikator.65", SANDI)
     verifikator.locator(f'[data-uji="usulan-{usulan_id}"] [data-uji="tinjau-usulan"]').click()
     dialog = verifikator.get_by_role("dialog", name=f"Tinjau usulan #{usulan_id}")
+    expect(dialog.get_by_text("Nilai saat ini")).to_be_visible()
+    expect(dialog.get_by_text("123,45")).to_be_visible()
+    verifikator.evaluate("""() => {
+        const buka = window.open;
+        window.open = function(url, ...opsi) {
+            window.__urlBuktiDibuka = url;
+            return buka.call(this, url, ...opsi);
+        };
+    }""")
+    with verifikator.expect_popup() as popup:
+        dialog.get_by_role("button", name="bukti.pdf").click()
+    assert verifikator.evaluate("window.__urlBuktiDibuka").startswith("blob:")
+    popup.value.close()
     dialog.get_by_role("checkbox").check()
     dialog.get_by_role("button", name="Setujui usulan").click()
     expect(verifikator.locator('[data-uji="pesan"]')).to_contain_text("Usulan disetujui")
@@ -84,11 +97,22 @@ def test_batch_massal_ditolak_terlihat_operator_beserta_alasan(halaman, halaman_
     kabar = halaman.locator('[data-uji="kabar-massal"]')
     expect(kabar).to_contain_text("menunggu verifikasi")
     batch_id = id_dari(kabar.inner_text())
+    assert halaman.locator('[data-uji="lihat-batch"]').count() == 0
 
     verifikator = halaman_lain()
+    verifikator.set_viewport_size({"width": 320, "height": 844})
     masuk_ui(verifikator, "verifikator.65", SANDI)
     verifikator.locator(f'[data-uji="batch-{batch_id}"] [data-uji="lihat-batch"]').click()
     dialog = verifikator.get_by_role("dialog", name=f"Pratinjau batch #{batch_id}")
+    expect(dialog.locator('[data-uji="ringkasan-massal"]')).to_contain_text("NILAI VALID")
+    expect(dialog.locator('[data-uji="ringkasan-massal"]')).to_contain_text("POTENSI KONFLIK")
+    expect(dialog.get_by_role("button", name="bukti.pdf")).to_be_visible()
+    assert verifikator.get_by_role("dialog").count() == 1
+    assert verifikator.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    with verifikator.expect_popup() as popup:
+        dialog.get_by_role("button", name="bukti.pdf").click()
+    popup.value.close()
+    assert verifikator.get_by_role("dialog").count() == 1
     dialog.get_by_role("radio", name="Tolak").check()
     dialog.get_by_role("textbox", name="Alasan penolakan").fill("Angka belum final")
     verifikator.locator('[data-uji="tombol-tolak-massal"]').click()

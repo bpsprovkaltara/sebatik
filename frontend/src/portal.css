@@ -132,6 +132,10 @@ body {
 .portal-validity-mobile {
   display: none;
 }
+.portal-validity-name {
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
 .portal-validity-row dl {
   display: grid;
   gap: 12px;

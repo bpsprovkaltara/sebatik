@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Download, FileSpreadsheet, Upload } from "lucide-react";
 import { EmptyState } from "../ui/async-state";
+import { Alert, AlertDescription } from "../ui/alert";
+import { Button } from "../ui/button";
 import { Panel } from "../layout/Panel";
 import {
   Dialog,
@@ -11,6 +13,7 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 import { Checkbox } from "../ui/checkbox";
+import { ScrollArea } from "../ui/scroll-area";
 import {
   berkasBuktiMassal,
   buktiUsulanMassal,
@@ -109,7 +112,7 @@ function TabelDiff({ baris, uji }) {
   );
 }
 
-function RingkasanDiff({ ringkasan }) {
+function RingkasanDiff({ ringkasan, konflik }) {
   if (!ringkasan) return null;
   return (
     <div className="role-counts" data-uji="ringkasan-massal">
@@ -119,7 +122,7 @@ function RingkasanDiff({ ringkasan }) {
       </div>
       <div>
         <b>{ringkasan.nilai}</b>
-        <span>NILAI DIBACA</span>
+        <span>NILAI VALID</span>
       </div>
       <div>
         <b>{ringkasan.berubah}</b>
@@ -128,6 +131,10 @@ function RingkasanDiff({ ringkasan }) {
       <div>
         <b>{ringkasan.ketersediaan}</b>
         <span>KETERSEDIAAN</span>
+      </div>
+      <div>
+        <b>{konflik}</b>
+        <span>POTENSI KONFLIK</span>
       </div>
     </div>
   );
@@ -141,6 +148,7 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
   const [keputusan, setKeputusan] = useState("DISETUJUI");
   const [mengakui, setMengakui] = useState(false);
   const [alasan, setAlasan] = useState("");
+  const [galatKeputusan, setGalatKeputusan] = useState("");
   const reviewRequest = useRef(0);
   const decisionPending = useRef(false);
   /* Berkas dibaca lewat ref, bukan `new FormData(form)`: input file yang
@@ -157,7 +165,8 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
   const operatorProvinsi =
     peran === "OPERATOR" && me?.wilayah_kode === KODE_PROVINSI;
   const bolehUnggah = peran === "OPERATOR" && !operatorProvinsi;
-  const bolehMemutus = peran === "VERIFIKATOR";
+  const bolehMemutus =
+    peran === "VERIFIKATOR" && me?.wilayah_kode === KODE_PROVINSI;
 
   const lapor = (teks, nada) => {
     setKabar({ teks, nada });
@@ -228,11 +237,15 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
   };
 
   const bukaDetail = async (baris) => {
+    if (decisionPending.current) return;
     const requestId = ++reviewRequest.current;
     setTerpilih(null);
+    setBukti([]);
     setKeputusan("DISETUJUI");
     setMengakui(false);
     setAlasan("");
+    setGalatKeputusan("");
+    setKabar(null);
     try {
       const [detail, daftar] = await Promise.all([
         detailUsulanMassal(baris.id),
@@ -248,12 +261,23 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
   };
 
   const unduhBukti = async (file) => {
-    const response = await berkasBuktiMassal(terpilih.id, file.id);
-    if (!response.ok) {
+    try {
+      const response = await berkasBuktiMassal(terpilih.id, file.id);
+      if (!response.ok) {
+        lapor("File bukti tidak dapat dibuka.", "warning");
+        return;
+      }
+      bukaBerkas(await response.blob());
+    } catch {
       lapor("File bukti tidak dapat dibuka.", "warning");
-      return;
     }
-    bukaBerkas(await response.blob());
+  };
+
+  const tutupTinjauan = () => {
+    if (sibuk || decisionPending.current) return;
+    reviewRequest.current += 1;
+    setTerpilih(null);
+    setBukti([]);
   };
 
   const putuskan = async (keputusan) => {
@@ -261,6 +285,7 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
     if (keputusan === "DISETUJUI" && !mengakui) return;
     if (keputusan === "DITOLAK" && !alasan.trim()) return;
     decisionPending.current = true;
+    setGalatKeputusan("");
     const body = new FormData();
     body.set("keputusan", keputusan);
     if (keputusan === "DITOLAK") body.set("alasan", alasan.trim());
@@ -273,7 +298,9 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
       await muatRiwayat();
       onSelesai?.();
     } catch (error) {
-      lapor(pesanGalatMassal(error, "Keputusan batch gagal"), "warning");
+      const pesan = pesanGalatMassal(error, "Keputusan batch gagal");
+      setGalatKeputusan(pesan);
+      lapor(pesan, "warning");
     } finally {
       setSibuk(false);
       decisionPending.current = false;
@@ -292,7 +319,9 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
       desc={
         bolehUnggah
           ? "Unduh template wilayah Anda, isi realisasi dan target, lalu unggah bersama bukti pendukung."
-          : "Satu berkas diputuskan sekali: periksa pratinjau perubahan sebelum menyetujui."
+          : bolehMemutus
+            ? "Satu berkas diputuskan sekali: periksa pratinjau perubahan sebelum menyetujui."
+            : "Pemenuhan Data massal hanya tersedia untuk operator kabupaten/kota."
       }
     >
       {kabar && (
@@ -367,10 +396,7 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
       <Dialog
         open={Boolean(terpilih)}
         onOpenChange={(open) => {
-          if (!open && !sibuk) {
-            reviewRequest.current += 1;
-            setTerpilih(null);
-          }
+          if (!open) tutupTinjauan();
         }}
       >
         <DialogContent
@@ -389,11 +415,22 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
             </DialogDescription>
           </DialogHeader>
           {terpilih && (
-            <div
+            <ScrollArea
               className="unggah-diff portal-review-scroll"
               data-uji="pratinjau-massal"
             >
-              <RingkasanDiff ringkasan={terpilih.diff?.ringkasan} />
+              <RingkasanDiff
+                ringkasan={terpilih.diff?.ringkasan}
+                konflik={
+                  terpilih.diff?.nilai_berubah?.filter((baris) =>
+                    baris.asal?.startsWith("usulan#"),
+                  ).length || 0
+                }
+              />
+              <p className="form-hint">
+                Potensi konflik adalah nilai berubah yang sebelumnya berasal
+                dari usulan lain. Periksa asalnya sebelum memutus berkas.
+              </p>
 
               {terpilih.diff?.nilai_berubah?.length > 0 && (
                 <>
@@ -414,7 +451,7 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
                 </>
               )}
 
-              {bukti.length > 0 && (
+              {bukti.length > 0 ? (
                 <div className="row-actions" data-uji="bukti-massal">
                   {bukti.map((file) => (
                     <button
@@ -427,6 +464,8 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
                     </button>
                   ))}
                 </div>
+              ) : (
+                <p>Belum ada bukti pendukung.</p>
               )}
 
               {bolehMemutus && terpilih.status === "MENUNGGU_VERIFIKASI" && (
@@ -472,18 +511,24 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
                   )}
                 </>
               )}
-            </div>
+            </ScrollArea>
+          )}
+          {galatKeputusan && (
+            <Alert variant="destructive" role="alert">
+              <AlertDescription>{galatKeputusan}</AlertDescription>
+            </Alert>
           )}
           <DialogFooter className="portal-review-actions">
-            <button
+            <Button
               type="button"
-              onClick={() => setTerpilih(null)}
+              variant="outline"
+              onClick={tutupTinjauan}
               disabled={sibuk}
             >
               Tutup
-            </button>
+            </Button>
             {bolehMemutus && terpilih?.status === "MENUNGGU_VERIFIKASI" && (
-              <button
+              <Button
                 type="button"
                 data-uji={
                   keputusan === "DISETUJUI"
@@ -501,7 +546,7 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
                   : keputusan === "DISETUJUI"
                     ? "Setujui seluruh berkas"
                     : "Tolak berkas"}
-              </button>
+              </Button>
             )}
           </DialogFooter>
         </DialogContent>
@@ -520,7 +565,7 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
                 <th>Diunggah</th>
                 <th>Isi</th>
                 <th>Status</th>
-                <th>Aksi</th>
+                {bolehMemutus && <th>Aksi</th>}
               </tr>
             </thead>
             <tbody>
@@ -550,15 +595,17 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
                       <small>Alasan: {baris.alasan_penolakan}</small>
                     )}
                   </td>
-                  <td>
-                    <button
-                      type="button"
-                      data-uji="lihat-batch"
-                      onClick={() => bukaDetail(baris)}
-                    >
-                      Lihat pratinjau
-                    </button>
-                  </td>
+                  {bolehMemutus && (
+                    <td>
+                      <button
+                        type="button"
+                        data-uji="lihat-batch"
+                        onClick={() => bukaDetail(baris)}
+                      >
+                        Lihat pratinjau
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

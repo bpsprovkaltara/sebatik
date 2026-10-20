@@ -1,24 +1,22 @@
 # Uji E2E Lokal
 
-E2E menyetir Chrome lewat CDP; tidak menjalankan engine browser kedua dari
-unduhan Playwright (Mac 8 GB). Tidak dijalankan CI. Setiap tes mendapat server
-uji dan basis data segarnya sendiri, serta context browser terpisah.
+E2E lokal memakai Chromium headless dengan profil terisolasi. Tidak dijalankan
+CI. Setiap tes mendapat server uji dan basis data segarnya sendiri, serta
+context browser terpisah.
 
-1. `pip install -r requirements-e2e.txt` — **jangan** jalankan `playwright install`.
+1. `pip install -r requirements-e2e.txt` dan
+   `PLAYWRIGHT_SKIP_BROWSER_GC=1 python -m playwright install chromium` bila
+   Chromium Playwright belum tersedia. Variabel tersebut menjaga cache build
+   browser yang mungkin dipakai proyek lain.
 2. `cd frontend && pnpm build && cd ..` — server uji menyajikan `frontend/dist`.
-3. Pada Chrome yang sudah berjalan, buka `chrome://inspect/#remote-debugging`
-   dan aktifkan remote debugging. Jalankan
-   `SEBATIK_E2E_CDP=auto python -m pytest tests/e2e -v`.
-4. Biarkan Chrome di depan saat koneksi dimulai. Jika Chrome menampilkan dialog
-   **Allow remote debugging?**, klik **Allow** sebelum batas 90 detik. Izin
-   dapat diminta lagi saat proses pytest berikutnya menyambung. Jika tidak
-   diterima, seluruh tes berhenti pada setup dengan pesan koneksi CDP gagal;
-   ini belum menunjukkan kegagalan UI.
+3. Jalankan `SEBATIK_E2E_BROWSER=chromium-headless python -m pytest tests/e2e -v`.
 
-Mode `auto` membaca port dan path WebSocket dari `DevToolsActivePort` pada
-profil Chrome yang aktif. Respons HTTP 404 dari `/json/version` pada mode ini
-tidak dipakai sebagai pemeriksaan kesiapan. Setelah pengujian, matikan remote
-debugging bila tidak diperlukan.
+Mode CDP ke Chrome pengguna tetap tersedia hanya bila diminta eksplisit:
+aktifkan remote debugging di `chrome://inspect/#remote-debugging`, lalu jalankan
+`SEBATIK_E2E_CDP=auto python -m pytest tests/e2e -v`. Terima dialog **Allow
+remote debugging?** saat koneksi dimulai. Mode `auto` membaca port dan path
+WebSocket dari `DevToolsActivePort` pada profil Chrome aktif. Matikan remote
+debugging setelahnya.
 
 Tes yang gagal menyimpan tangkapan layar dan trace ke `tmp/e2e/<nama-tes>/`;
 buka trace dengan `python -m playwright show-trace <berkas.zip>`.
@@ -28,13 +26,13 @@ buka trace dengan `python -m playwright show-trace <berkas.zip>`.
 Jalankan seluruh tangkapan portal terhadap gambar acuan lokal:
 
 ```sh
-SEBATIK_E2E_CDP=auto python -m pytest tests/e2e/test_e2e_visual.py
+SEBATIK_E2E_BROWSER=chromium-headless python -m pytest tests/e2e/test_e2e_visual.py
 ```
 
 Saat tampilan baru sudah disetujui, perbarui gambar acuan secara eksplisit:
 
 ```sh
-SEBATIK_E2E_CDP=auto SEBATIK_E2E_UPDATE_VISUAL=1 python -m pytest tests/e2e/test_e2e_visual.py
+SEBATIK_E2E_BROWSER=chromium-headless SEBATIK_E2E_UPDATE_VISUAL=1 python -m pytest tests/e2e/test_e2e_visual.py
 ```
 
 Gambar acuan berada di `tmp/e2e/visual/acuan/` dan selisih yang melampaui

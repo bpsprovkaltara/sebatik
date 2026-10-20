@@ -99,7 +99,7 @@ Seri tiket redesign UI/UX berjalan dari `.scratch/sebatik-ui-ux/issues/NN-*.md` 
 
 Cari konteks sebelum edit; bila .codegraph ada gunakan CodeGraph dengan projectPath sebelum rg. Saat ini tidak ada index; jangan membuat tanpa keputusan pemilik. Gunakan rtk untuk output rutin/context-mode untuk keluaran besar. Komentar dan commit Indonesia, alasan lebih berguna daripada pengulangan kode. Backend from __future__ import annotations, Mapped, fungsi Indonesia pada modul baru; tabel/kolom snake_case dan enum models/enums.py. Frontend fungsi tanpa class, halaman memakai api/endpoints.js.
 
-Browser agent mengikuti ../../AGENTS.md: Chrome yang sudah berjalan dengan extension, satu agent browser; jangan spawn Chromium sebagai fallback. Prosedur CDP developer historis di dokumen E2E tidak membatalkan aturan workspace. Saat handoff panggil annotator review_changes dan tangani request_changes/reject.
+Browser E2E lokal memakai Chromium headless dengan profil terisolasi (`SEBATIK_E2E_BROWSER=chromium-headless`); instruksi dan perintahnya di docs/pengujian/e2e-lokal.md. Akses Chrome pengguna lewat extension/CDP hanya bila diminta eksplisit. Satu agent browser pada satu waktu. Saat handoff panggil annotator review_changes dan tangani request_changes/reject.
 
 ## Verifikasi
 

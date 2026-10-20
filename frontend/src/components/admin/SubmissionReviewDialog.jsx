@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, Eye } from "lucide-react";
 import { Alert, AlertDescription } from "../ui/alert";
+import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import {
   Dialog,
@@ -13,23 +14,39 @@ import {
 import { ScrollArea } from "../ui/scroll-area";
 import { fmt } from "../../lib/format";
 
-export function nilaiSaatIni(detail, usulan) {
-  if (!detail || !usulan) return null;
-  return detail.nilai ?? detail.nilai_teks ?? null;
+export function nilaiSaatIni(detail) {
+  if (!detail) return null;
+  const nilai = detail.nilai ?? detail.nilai_teks;
+  return nilai === "" ? null : (nilai ?? null);
+}
+
+function labelPeriode(submission, metadata) {
+  if (submission.periode == null) return `Tahun ${submission.tahun}`;
+  const jenis =
+    {
+      SEMESTERAN: "Semester",
+      TRIWULANAN: "Triwulan",
+      BULANAN: "Bulan",
+    }[metadata?.periodisitas] || "Periode";
+  return `${jenis} ${submission.periode} · ${submission.tahun}`;
 }
 
 export function SubmissionReviewDialog({
-  submission,
-  detail,
-  files = [],
+  review,
   loading,
-  error,
+  loadError,
+  decisionError,
+  canDecide,
   saving,
+  onRetryLoad,
   onClose,
   onRestoreFocus,
-  onDecision,
-  onEvidence,
+  onOpenEvidence,
+  onApprove,
+  onReject,
 }) {
+  const submission = review?.submission;
+  const files = review?.files || [];
   const [acknowledged, setAcknowledged] = useState(false);
   const [reason, setReason] = useState("");
   const [decision, setDecision] = useState("DISETUJUI");
@@ -38,13 +55,14 @@ export function SubmissionReviewDialog({
     setReason("");
     setDecision("DISETUJUI");
   }, [submission?.id]);
-  const current = submission ? nilaiSaatIni(detail, submission) : null;
+  const current = nilaiSaatIni(review?.detail);
   const submit = (event) => {
     event.preventDefault();
-    if (saving || loading || error) return;
+    if (!canDecide || saving || loading || loadError) return;
     if (decision === "DISETUJUI" && !acknowledged) return;
     if (decision === "DITOLAK" && !reason.trim()) return;
-    onDecision(decision, reason.trim());
+    if (decision === "DISETUJUI") onApprove();
+    else onReject(reason.trim());
   };
 
   return (
@@ -76,10 +94,13 @@ export function SubmissionReviewDialog({
         </DialogHeader>
         {loading ? (
           <p role="status">Memuat nilai dan bukti…</p>
-        ) : error ? (
+        ) : loadError ? (
           <Alert variant="destructive">
             <AlertTriangle size={16} />
-            <AlertDescription>{error}</AlertDescription>
+            <AlertDescription>{loadError}</AlertDescription>
+            <Button type="button" variant="outline" onClick={onRetryLoad}>
+              Coba lagi
+            </Button>
           </Alert>
         ) : (
           submission && (
@@ -99,8 +120,7 @@ export function SubmissionReviewDialog({
                   <div>
                     <dt>Nilai usulan</dt>
                     <dd>
-                      {submission.nilai === null ||
-                      submission.nilai === undefined
+                      {submission.nilai == null
                         ? "—"
                         : fmt.format(submission.nilai)}
                     </dd>
@@ -108,11 +128,13 @@ export function SubmissionReviewDialog({
                   <div>
                     <dt>Jenis dan periode</dt>
                     <dd>
-                      {submission.jenis} · {submission.tahun}
-                      {submission.periode != null
-                        ? ` · periode ${submission.periode}`
-                        : ""}
+                      {submission.jenis} ·{" "}
+                      {labelPeriode(submission, review?.metadata)}
                     </dd>
+                  </div>
+                  <div>
+                    <dt>Satuan</dt>
+                    <dd>{review?.metadata?.satuan || "Belum tercatat"}</dd>
                   </div>
                   <div>
                     <dt>Sumber</dt>
@@ -126,7 +148,7 @@ export function SubmissionReviewDialog({
                       className="evidence-file"
                       type="button"
                       key={file.id}
-                      onClick={() => onEvidence(file)}
+                      onClick={() => onOpenEvidence(file)}
                     >
                       <Eye size={16} aria-hidden="true" /> {file.nama_file}
                     </button>
@@ -134,65 +156,83 @@ export function SubmissionReviewDialog({
                 ) : (
                   <p>Belum ada bukti pendukung.</p>
                 )}
-                <fieldset className="portal-review-decision">
-                  <legend>Keputusan</legend>
-                  <label>
-                    <input
-                      type="radio"
-                      name="keputusan"
-                      checked={decision === "DISETUJUI"}
-                      onChange={() => setDecision("DISETUJUI")}
-                    />{" "}
-                    Setujui
-                  </label>
-                  <label>
-                    <input
-                      type="radio"
-                      name="keputusan"
-                      checked={decision === "DITOLAK"}
-                      onChange={() => setDecision("DITOLAK")}
-                    />{" "}
-                    Tolak
-                  </label>
-                </fieldset>
-                {decision === "DISETUJUI" ? (
-                  <label className="portal-review-ack">
-                    <Checkbox
-                      checked={acknowledged}
-                      onCheckedChange={(value) =>
-                        setAcknowledged(value === true)
-                      }
-                    />{" "}
-                    Saya telah memeriksa nilai dan bukti pendukung.
-                  </label>
-                ) : (
-                  <label className="portal-review-reason">
-                    Alasan penolakan
-                    <textarea
-                      value={reason}
-                      onChange={(event) => setReason(event.target.value)}
-                      required
-                    />
-                  </label>
+                {canDecide && (
+                  <fieldset className="portal-review-decision">
+                    <legend>Keputusan</legend>
+                    <label>
+                      <input
+                        type="radio"
+                        name="keputusan"
+                        checked={decision === "DISETUJUI"}
+                        onChange={() => setDecision("DISETUJUI")}
+                      />{" "}
+                      Setujui
+                    </label>
+                    <label>
+                      <input
+                        type="radio"
+                        name="keputusan"
+                        checked={decision === "DITOLAK"}
+                        onChange={() => setDecision("DITOLAK")}
+                      />{" "}
+                      Tolak
+                    </label>
+                  </fieldset>
                 )}
+                {canDecide &&
+                  (decision === "DISETUJUI" ? (
+                    <label className="portal-review-ack">
+                      <Checkbox
+                        checked={acknowledged}
+                        onCheckedChange={(value) =>
+                          setAcknowledged(value === true)
+                        }
+                      />{" "}
+                      Saya telah memeriksa nilai dan bukti pendukung.
+                    </label>
+                  ) : (
+                    <label className="portal-review-reason">
+                      Alasan penolakan
+                      <textarea
+                        value={reason}
+                        onChange={(event) => setReason(event.target.value)}
+                        required
+                      />
+                    </label>
+                  ))}
               </ScrollArea>
+              {decisionError && (
+                <Alert variant="destructive" role="alert">
+                  <AlertTriangle size={16} />
+                  <AlertDescription>{decisionError}</AlertDescription>
+                </Alert>
+              )}
               <DialogFooter className="portal-review-actions">
-                <button type="button" onClick={onClose} disabled={saving}>
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={
-                    saving ||
-                    (decision === "DISETUJUI" ? !acknowledged : !reason.trim())
-                  }
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={onClose}
+                  disabled={saving}
                 >
-                  {saving
-                    ? "Menyimpan…"
-                    : decision === "DISETUJUI"
-                      ? "Setujui usulan"
-                      : "Tolak usulan"}
-                </button>
+                  Batal
+                </Button>
+                {canDecide && (
+                  <Button
+                    type="submit"
+                    disabled={
+                      saving ||
+                      (decision === "DISETUJUI"
+                        ? !acknowledged
+                        : !reason.trim())
+                    }
+                  >
+                    {saving
+                      ? "Menyimpan…"
+                      : decision === "DISETUJUI"
+                        ? "Setujui usulan"
+                        : "Tolak usulan"}
+                  </Button>
+                )}
               </DialogFooter>
             </form>
           )

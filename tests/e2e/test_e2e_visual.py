@@ -130,6 +130,21 @@ def test_preferensi_gelap_tetap_menampilkan_portal_terang(halaman):
     _periksa_halaman(halaman)
 
 
+def test_mutu_data_ponsel_320_tanpa_luapan(halaman):
+    halaman.set_viewport_size({"width": 320, "height": 844})
+    halaman.goto("/#/validitas")
+    expect(halaman.locator(".portal-validity-row").first).to_be_visible()
+    _periksa_halaman(halaman)
+
+    bidang = halaman.locator(".portal-search-field").bounding_box()
+    baris = halaman.locator(".portal-validity-toolbar").bounding_box()
+    assert bidang is not None and baris is not None
+    assert abs(bidang["width"] - baris["width"]) <= 1
+    for selector in ("#validitas-wilayah", "#validitas-cari"):
+        kontrol = halaman.locator(selector).bounding_box()
+        assert kontrol is not None and 44 <= kontrol["height"] <= 64, selector
+
+
 def test_seluruh_permukaan_portal(halaman, halaman_lain):
     halaman.clock.set_fixed_time(WAKTU_ACUAN)
     halaman.emulate_media(reduced_motion="reduce", color_scheme="light")

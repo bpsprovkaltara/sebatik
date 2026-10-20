@@ -81,8 +81,16 @@ describe("Mutu Data", () => {
     );
     const mobile = container.querySelector(".portal-validity-mobile");
     expect(mobile.querySelectorAll("dt")).toHaveLength(5);
+    expect(mobile.querySelector(".portal-validity-name").textContent).toBe(
+      "Indikator Uji",
+    );
     expect(mobile.textContent).toContain("ISV-001");
+    expect(mobile.textContent).toContain("BPS");
     expect(mobile.textContent).toContain("Belum diverifikasi");
+    expect(mobile.textContent).toContain("Belum ada pembaruan");
     expect(mobile.textContent).toContain("BELUM TERSEDIA");
+    expect(
+      mobile.querySelector("button[aria-label='Lihat metadata Indikator Uji']"),
+    ).not.toBeNull();
   });
 });
