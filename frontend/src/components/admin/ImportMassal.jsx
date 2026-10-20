@@ -1,6 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Download, FileSpreadsheet, Upload } from "lucide-react";
-import { EmptyState, Panel } from "../../ui";
+import { EmptyState } from "../ui/async-state";
+import { Panel } from "../layout/Panel";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog";
+import { Checkbox } from "../ui/checkbox";
 import {
   berkasBuktiMassal,
   buktiUsulanMassal,
@@ -128,6 +138,11 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
   const [terpilih, setTerpilih] = useState(null);
   const [bukti, setBukti] = useState([]);
   const [sibuk, setSibuk] = useState(false);
+  const [keputusan, setKeputusan] = useState("DISETUJUI");
+  const [mengakui, setMengakui] = useState(false);
+  const [alasan, setAlasan] = useState("");
+  const reviewRequest = useRef(0);
+  const decisionPending = useRef(false);
   /* Berkas dibaca lewat ref, bukan `new FormData(form)`: input file yang
      `required` membuat submit programatik gagal validasi, dan FormData tidak
      membaca daftar berkas yang dipalsukan di tes. */
@@ -213,13 +228,20 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
   };
 
   const bukaDetail = async (baris) => {
+    const requestId = ++reviewRequest.current;
+    setTerpilih(null);
+    setKeputusan("DISETUJUI");
+    setMengakui(false);
+    setAlasan("");
     try {
       const [detail, daftar] = await Promise.all([
         detailUsulanMassal(baris.id),
         buktiUsulanMassal(baris.id),
       ]);
-      setTerpilih(detail);
-      setBukti(daftar.data || []);
+      if (requestId === reviewRequest.current) {
+        setTerpilih(detail);
+        setBukti(daftar.data || []);
+      }
     } catch (error) {
       lapor(pesanGalatMassal(error, "Pratinjau batch gagal dimuat"), "warning");
     }
@@ -235,14 +257,13 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
   };
 
   const putuskan = async (keputusan) => {
-    let alasan = null;
-    if (keputusan === "DITOLAK") {
-      alasan = prompt("Tuliskan alasan penolakan");
-      if (!alasan) return;
-    }
+    if (!terpilih || sibuk || decisionPending.current) return;
+    if (keputusan === "DISETUJUI" && !mengakui) return;
+    if (keputusan === "DITOLAK" && !alasan.trim()) return;
+    decisionPending.current = true;
     const body = new FormData();
     body.set("keputusan", keputusan);
-    if (alasan) body.set("alasan", alasan);
+    if (keputusan === "DITOLAK") body.set("alasan", alasan.trim());
     setSibuk(true);
     try {
       const hasil = await verifikasiUsulanMassal(terpilih.id, body);
@@ -255,6 +276,7 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
       lapor(pesanGalatMassal(error, "Keputusan batch gagal"), "warning");
     } finally {
       setSibuk(false);
+      decisionPending.current = false;
     }
   };
 
@@ -342,49 +364,117 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
         </>
       )}
 
-      {terpilih && (
-        <div className="unggah-diff" data-uji="pratinjau-massal">
-          <h4>
-            Batch #{terpilih.id} · {terpilih.nama_file_asli} · wilayah{" "}
-            {terpilih.wilayah_kode}
-          </h4>
-          <RingkasanDiff ringkasan={terpilih.diff?.ringkasan} />
+      <Dialog
+        open={Boolean(terpilih)}
+        onOpenChange={(open) => {
+          if (!open && !sibuk) {
+            reviewRequest.current += 1;
+            setTerpilih(null);
+          }
+        }}
+      >
+        <DialogContent
+          className="portal-review-dialog !max-w-[900px]"
+          onEscapeKeyDown={(event) => {
+            if (sibuk) event.preventDefault();
+          }}
+          onInteractOutside={(event) => {
+            if (sibuk) event.preventDefault();
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>Pratinjau batch #{terpilih?.id}</DialogTitle>
+            <DialogDescription>
+              {terpilih?.nama_file_asli} · wilayah {terpilih?.wilayah_kode}
+            </DialogDescription>
+          </DialogHeader>
+          {terpilih && (
+            <div
+              className="unggah-diff portal-review-scroll"
+              data-uji="pratinjau-massal"
+            >
+              <RingkasanDiff ringkasan={terpilih.diff?.ringkasan} />
 
-          {terpilih.diff?.nilai_berubah?.length > 0 && (
-            <>
-              <h4>Nilai yang akan berubah</h4>
-              <TabelDiff
-                baris={terpilih.diff.nilai_berubah}
-                uji="tabel-massal-berubah"
-              />
-            </>
-          )}
-          {terpilih.diff?.nilai_baru?.length > 0 && (
-            <>
-              <h4>Nilai baru</h4>
-              <TabelDiff
-                baris={terpilih.diff.nilai_baru}
-                uji="tabel-massal-baru"
-              />
-            </>
-          )}
+              {terpilih.diff?.nilai_berubah?.length > 0 && (
+                <>
+                  <h4>Nilai yang akan berubah</h4>
+                  <TabelDiff
+                    baris={terpilih.diff.nilai_berubah}
+                    uji="tabel-massal-berubah"
+                  />
+                </>
+              )}
+              {terpilih.diff?.nilai_baru?.length > 0 && (
+                <>
+                  <h4>Nilai baru</h4>
+                  <TabelDiff
+                    baris={terpilih.diff.nilai_baru}
+                    uji="tabel-massal-baru"
+                  />
+                </>
+              )}
 
-          {bukti.length > 0 && (
-            <div className="row-actions" data-uji="bukti-massal">
-              {bukti.map((file) => (
-                <button
-                  className="evidence-file"
-                  key={file.id}
-                  type="button"
-                  onClick={() => unduhBukti(file)}
-                >
-                  {file.nama_file}
-                </button>
-              ))}
+              {bukti.length > 0 && (
+                <div className="row-actions" data-uji="bukti-massal">
+                  {bukti.map((file) => (
+                    <button
+                      className="evidence-file"
+                      key={file.id}
+                      type="button"
+                      onClick={() => unduhBukti(file)}
+                    >
+                      {file.nama_file}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {bolehMemutus && terpilih.status === "MENUNGGU_VERIFIKASI" && (
+                <>
+                  <fieldset className="portal-review-decision">
+                    <legend>Keputusan</legend>
+                    <label>
+                      <input
+                        type="radio"
+                        name="keputusan-massal"
+                        checked={keputusan === "DISETUJUI"}
+                        onChange={() => setKeputusan("DISETUJUI")}
+                      />{" "}
+                      Setujui
+                    </label>
+                    <label>
+                      <input
+                        type="radio"
+                        name="keputusan-massal"
+                        checked={keputusan === "DITOLAK"}
+                        onChange={() => setKeputusan("DITOLAK")}
+                      />{" "}
+                      Tolak
+                    </label>
+                  </fieldset>
+                  {keputusan === "DISETUJUI" ? (
+                    <label className="portal-review-ack">
+                      <Checkbox
+                        checked={mengakui}
+                        onCheckedChange={(value) => setMengakui(value === true)}
+                      />{" "}
+                      Saya telah memeriksa diff dan bukti seluruh berkas.
+                    </label>
+                  ) : (
+                    <label className="portal-review-reason">
+                      Alasan penolakan
+                      <textarea
+                        value={alasan}
+                        onChange={(event) => setAlasan(event.target.value)}
+                        required
+                      />
+                    </label>
+                  )}
+                </>
+              )}
             </div>
           )}
-
-          <div className="row-actions">
+          <DialogFooter className="portal-review-actions">
             <button
               type="button"
               onClick={() => setTerpilih(null)}
@@ -392,31 +482,30 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
             >
               Tutup
             </button>
-            {bolehMemutus && terpilih.status === "MENUNGGU_VERIFIKASI" && (
-              <>
-                <button
-                  type="button"
-                  className="approve"
-                  data-uji="tombol-setujui-massal"
-                  onClick={() => putuskan("DISETUJUI")}
-                  disabled={sibuk}
-                >
-                  Setujui seluruh berkas
-                </button>
-                <button
-                  type="button"
-                  className="reject"
-                  data-uji="tombol-tolak-massal"
-                  onClick={() => putuskan("DITOLAK")}
-                  disabled={sibuk}
-                >
-                  Tolak
-                </button>
-              </>
+            {bolehMemutus && terpilih?.status === "MENUNGGU_VERIFIKASI" && (
+              <button
+                type="button"
+                data-uji={
+                  keputusan === "DISETUJUI"
+                    ? "tombol-setujui-massal"
+                    : "tombol-tolak-massal"
+                }
+                onClick={() => putuskan(keputusan)}
+                disabled={
+                  sibuk ||
+                  (keputusan === "DISETUJUI" ? !mengakui : !alasan.trim())
+                }
+              >
+                {sibuk
+                  ? "Menyimpan…"
+                  : keputusan === "DISETUJUI"
+                    ? "Setujui seluruh berkas"
+                    : "Tolak berkas"}
+              </button>
             )}
-          </div>
-        </div>
-      )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <h4 className="unggah-riwayat">
         {bolehMemutus ? "Antrean batch" : "Riwayat batch"}

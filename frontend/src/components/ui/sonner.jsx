@@ -1,15 +1,9 @@
 import { Toaster as Sonner } from "sonner";
 
-import { useThemeContext } from "@/context/ThemeContext";
-
-/* Registry sonner aslinya membaca tema dari next-themes; SEBATIK menyimpan
-   tema pada ThemeContext (data-theme), jadi sumbernya dialihkan ke sana. */
 const Toaster = ({ ...props }) => {
-  const { tema } = useThemeContext();
-
   return (
     <Sonner
-      theme={tema}
+      theme="light"
       className="toaster group"
       toastOptions={{
         classNames: {

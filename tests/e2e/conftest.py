@@ -96,7 +96,16 @@ def browser() -> Iterator[Any]:
     sync_api = pytest.importorskip("playwright.sync_api")
     pw = sync_api.sync_playwright().start()
     try:
-        yield pw.chromium.connect_over_cdp(alamat_cdp(ALAMAT_CDP))
+        try:
+            koneksi = pw.chromium.connect_over_cdp(alamat_cdp(ALAMAT_CDP), timeout=90_000)
+        except sync_api.Error as kesalahan:
+            pytest.fail(
+                "Koneksi CDP Chrome gagal. Saat tes dimulai, buka jendela Chrome dan "
+                "terima dialog 'Allow remote debugging?' untuk koneksi ini. "
+                f"Detail: {str(kesalahan).splitlines()[0]}",
+                pytrace=False,
+            )
+        yield koneksi
     finally:
         # Memutus koneksi Playwright saja; Chrome pengguna tetap terbuka.
         pw.stop()

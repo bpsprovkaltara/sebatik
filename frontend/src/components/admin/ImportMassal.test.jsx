@@ -230,21 +230,29 @@ describe("ImportMassal — verifikator", () => {
     );
     await act(async () => tombol.click());
 
-    expect(wadah.querySelector('[data-uji="pratinjau-massal"]')).toBeTruthy();
     expect(
-      wadah.querySelector('[data-uji="tabel-massal-berubah"]'),
+      document.querySelector('[data-uji="pratinjau-massal"]'),
     ).toBeTruthy();
-    expect(wadah.querySelector('[data-uji="tabel-massal-baru"]')).toBeTruthy();
-    expect(wadah.textContent).toContain("usulan#12");
-    expect(wadah.textContent).toContain("surat.pdf");
+    expect(
+      document.querySelector('[data-uji="tabel-massal-berubah"]'),
+    ).toBeTruthy();
+    expect(
+      document.querySelector('[data-uji="tabel-massal-baru"]'),
+    ).toBeTruthy();
+    expect(document.body.textContent).toContain("usulan#12");
+    expect(document.body.textContent).toContain("surat.pdf");
     /* Baris yang benar-benar baru tidak boleh diklaim berasal dari master/ETL. */
-    const barisBaru = wadah.querySelector(
+    const barisBaru = document.querySelector(
       '[data-uji="tabel-massal-baru"] tbody tr',
     );
     expect(barisBaru.textContent).not.toContain("master/ETL");
 
+    expect(
+      document.querySelector('[data-uji="tombol-setujui-massal"]').disabled,
+    ).toBe(true);
+    await act(async () => document.querySelector('[role="checkbox"]').click());
     await act(async () =>
-      wadah.querySelector('[data-uji="tombol-setujui-massal"]').click(),
+      document.querySelector('[data-uji="tombol-setujui-massal"]').click(),
     );
     expect(putuskan).toHaveBeenCalledTimes(1);
     expect(putuskan.mock.calls[0][0]).toBe(3);
@@ -260,10 +268,6 @@ describe("ImportMassal — verifikator", () => {
     const putuskan = vi
       .spyOn(endpoints, "verifikasiUsulanMassal")
       .mockResolvedValue({ status: "DITOLAK" });
-    vi.stubGlobal(
-      "prompt",
-      vi.fn().mockReturnValueOnce("").mockReturnValueOnce("angka tidak cocok"),
-    );
     render(<ImportMassal me={VERIFIKATOR} />);
     await act(async () => {});
 
@@ -272,16 +276,25 @@ describe("ImportMassal — verifikator", () => {
     );
     await act(async () => tombol.click());
 
-    await act(async () =>
-      wadah.querySelector('[data-uji="tombol-tolak-massal"]').click(),
-    );
+    const radios = document.querySelectorAll('input[name="keputusan-massal"]');
+    await act(async () => radios[1].click());
+    expect(
+      document.querySelector('[data-uji="tombol-tolak-massal"]').disabled,
+    ).toBe(true);
     expect(putuskan).not.toHaveBeenCalled();
 
+    await act(async () => {
+      const textarea = document.querySelector(".portal-review-reason textarea");
+      Object.getOwnPropertyDescriptor(
+        HTMLTextAreaElement.prototype,
+        "value",
+      ).set.call(textarea, "angka tidak cocok");
+      textarea.dispatchEvent(new Event("input", { bubbles: true }));
+    });
     await act(async () =>
-      wadah.querySelector('[data-uji="tombol-tolak-massal"]').click(),
+      document.querySelector('[data-uji="tombol-tolak-massal"]').click(),
     );
     expect(putuskan).toHaveBeenCalledTimes(1);
     expect(putuskan.mock.calls[0][1].get("alasan")).toBe("angka tidak cocok");
-    vi.unstubAllGlobals();
   });
 });

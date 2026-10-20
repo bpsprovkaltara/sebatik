@@ -111,11 +111,12 @@ Semua ADMIN. Multipart file .xlsx, maksimal default 30 MiB, format/signature dip
 |---|---|---|
 | GET | `/api/v1/admin/usulan` | DaftarUsulanResponse |
 | GET | `/api/v1/admin/usulan/{usulan_id}/bukti` | DaftarBuktiResponse |
+| GET | `/api/v1/admin/usulan/{usulan_id}/nilai-saat-ini` | NilaiSaatIniResponse |
 | GET | `/api/v1/admin/usulan/{usulan_id}/bukti/{bukti_id}` | unduhan |
 | POST | `/api/v1/admin/usulan/{usulan_id}/verifikasi` | StatusResponse |
 | POST | `/api/v1/admin/usulan` | UsulanDibuatResponse |
 
-POST multipart: id_indikator, tahun, jenis realisasi/target, nilai, sumber, opsional periode/catatan/wilayah_kode, list bukti. ADMIN/OPERATOR boleh mengusulkan; operator tidak memilih wilayah lain. Bukti wajib, default maksimum 10 MiB per berkas; format PDF/JPEG/PNG/XLSX diverifikasi service. Angka/tahun/periode diperiksa sesuai periodisitas. GET/bukti untuk ADMIN/OPERATOR/VERIFIKATOR dengan akses objek; operator hanya miliknya. Verifikasi hanya VERIFIKATOR berwilayah 65, form status DISETUJUI/DITOLAK dan alasan penolakan, tidak diri sendiri; status/audit/satu fakta dalam satu transaksi.
+POST multipart: id_indikator, tahun, jenis realisasi/target, nilai, sumber, opsional periode/catatan/wilayah_kode, list bukti. ADMIN/OPERATOR boleh mengusulkan; operator tidak memilih wilayah lain. Bukti wajib, default maksimum 10 MiB per berkas; format PDF/JPEG/PNG/XLSX diverifikasi service. Angka/tahun/periode diperiksa sesuai periodisitas. GET/bukti untuk ADMIN/OPERATOR/VERIFIKATOR dengan akses objek; operator hanya miliknya. GET/nilai-saat-ini khusus VERIFIKATOR provinsi mengembalikan `nilai` dan `nilai_teks` dari fakta disetujui pada indikator, wilayah, tahun, jenis, dan periode yang sama persis; keduanya NULL bila belum ada. Verifikasi hanya VERIFIKATOR berwilayah 65, form status DISETUJUI/DITOLAK dan alasan penolakan, tidak diri sendiri; status/audit/satu fakta dalam satu transaksi.
 
 ## Usulan massal
 

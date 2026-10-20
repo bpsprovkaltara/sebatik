@@ -11,7 +11,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRoot } from "react-dom/client";
 import { act } from "react";
-import { Panel } from "./ui";
+import { Panel } from "./components/layout/Panel";
 import { SECTION_REVEAL } from "./components/motion/Reveal";
 
 let observed;

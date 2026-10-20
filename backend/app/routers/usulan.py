@@ -11,11 +11,12 @@ from sqlalchemy.orm import Session
 from ..deps import get_session, id_terautentikasi, wajib_peran
 from ..models import Peran, StatusVerifikasi
 from ..repositories import indikator as repo_indikator
+from ..repositories import nilai as repo_nilai
 from ..repositories import tata_kelola as repo_tata_kelola
 from ..repositories import wilayah as repo_wilayah
 from ..repositories.pengguna import ProfilPengguna
 from ..schemas.umum import StatusResponse
-from ..schemas.usulan import DaftarBuktiResponse, DaftarUsulanResponse, UsulanDibuatResponse
+from ..schemas.usulan import DaftarBuktiResponse, DaftarUsulanResponse, NilaiSaatIniResponse, UsulanDibuatResponse
 from ..services import Penolakan
 from ..services import bukti as svc_bukti
 from ..services import periode as svc_periode
@@ -125,6 +126,22 @@ def _usulan_dapat_diakses(session: Session, pengguna: ProfilPengguna, usulan_id:
     if pengguna.peran == Peran.OPERATOR and usulan.pengusul_id != pengguna.id:
         raise HTTPException(403, "Bukti bukan milik usulan Anda")
     return usulan
+
+
+@router.get("/admin/usulan/{usulan_id}/nilai-saat-ini", response_model=NilaiSaatIniResponse)
+def nilai_saat_ini_usulan(
+    usulan_id: int,
+    pengguna: ProfilPengguna = Depends(boleh_memutuskan),
+    session: Session = Depends(get_session),
+) -> dict[str, float | str | None]:
+    """Bandingkan usulan dengan fakta terbit pada kunci yang persis sama."""
+    if pengguna.wilayah_kode != svc_verifikasi.KODE_PROVINSI:
+        raise HTTPException(403, "Hanya verifikator provinsi yang dapat meninjau usulan")
+    usulan = _usulan_dapat_diakses(session, pengguna, usulan_id)
+    nilai = repo_nilai.ambil_tepat(
+        session, usulan.id_indikator, usulan.wilayah_kode, usulan.tahun, usulan.jenis, usulan.periode
+    )
+    return {"nilai": nilai.nilai if nilai else None, "nilai_teks": nilai.nilai_teks if nilai else None}
 
 
 @router.get("/admin/usulan/{usulan_id}/bukti", response_model=DaftarBuktiResponse)

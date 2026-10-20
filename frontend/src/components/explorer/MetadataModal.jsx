@@ -1,7 +1,14 @@
-import { AlertTriangle, Info, X } from "lucide-react";
-import { useEffect } from "react";
+import { AlertTriangle } from "lucide-react";
 import { valueLabel } from "../../lib/format";
 import { ProseText } from "../content/ProseText";
+import { PortalNotice } from "../layout/PortalNotice";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog";
 import { BlockMath } from "react-katex";
 import "katex/dist/katex.min.css";
 
@@ -90,11 +97,6 @@ function FormulaCard({ meta }) {
 }
 
 export function MetadataModal({ item, onClose }) {
-  useEffect(() => {
-    const close = (e) => e.key === "Escape" && onClose();
-    addEventListener("keydown", close);
-    return () => removeEventListener("keydown", close);
-  }, [onClose]);
   if (!item) return null;
   const meta = item.metadata || {};
   const years = [...new Set((item.nilai || []).map((x) => x.tahun))].sort(
@@ -103,33 +105,18 @@ export function MetadataModal({ item, onClose }) {
   const value = (year, kind) =>
     item.nilai.find((x) => x.tahun === year && x.jenis === kind);
   return (
-    <div
-      className="metadata-modal-backdrop"
-      role="presentation"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <section
-        className="metadata-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="metadata-title"
-      >
-        <header>
-          <div>
-            <span>
-              {item.kategori} · {item.id_indikator}
-            </span>
-            <h2 id="metadata-title">{item.nama_indikator}</h2>
-          </div>
-          <button onClick={onClose} aria-label="Tutup metadata">
-            <X size={20} />
-          </button>
-        </header>
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="metadata-modal !max-w-[1040px]">
+        <DialogHeader>
+          <DialogDescription>
+            {item.kategori} · {item.id_indikator}
+          </DialogDescription>
+          <DialogTitle>{item.nama_indikator}</DialogTitle>
+        </DialogHeader>
         {!item.metadata_tersedia && (
-          <div className="notice warning">
-            <Info size={17} />
+          <PortalNotice tone="warning">
             Metadata RPJPD belum tersedia untuk indikator ini.
-          </div>
+          </PortalNotice>
         )}
         <div className="metadata-grid">
           {FIELDS.map(([label, key]) => (
@@ -183,12 +170,12 @@ export function MetadataModal({ item, onClose }) {
             </tbody>
           </table>
           {!years.length && (
-            <p className="empty-inline">
+            <p className="metadata-empty-inline">
               Data angka realisasi dan target belum tersedia.
             </p>
           )}
         </div>
-      </section>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

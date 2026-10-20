@@ -11,7 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import { Database } from "lucide-react";
-import { EmptyState } from "../../ui";
+import { EmptyState } from "../ui/async-state";
 import { TooltipCard } from "../charts/TooltipCard";
 import { fmt } from "../../lib/format";
 

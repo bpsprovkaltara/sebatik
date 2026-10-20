@@ -1,8 +1,7 @@
 /* ============================================================================
    SEBATIK — Teks panjang dari basis data
    ----------------------------------------------------------------------------
-   Helper non-generic: dipindah dari ui.jsx agar barrel itu tinggal primitif
-   generik yang menunggu cutover shadcn. Isi dan perilaku tidak berubah.
+   Menata daftar bernomor yang tersimpan sebagai teks panjang.
    ========================================================================== */
 
 import { enumeratedParts } from "../../lib/format";

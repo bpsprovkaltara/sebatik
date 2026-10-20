@@ -2,9 +2,7 @@ import "./beranda.css";
 import { useEffect, useId, useState } from "react";
 import {
   AlertTriangle,
-  ArrowDown,
   ArrowRight,
-  ArrowUp,
   ChevronRight,
   Compass,
   Flag,
@@ -17,6 +15,7 @@ import * as endpoints from "../api/endpoints";
 import { RUTE, ke } from "../lib/rute";
 import { Combobox } from "@/components/ui/combobox";
 import { CariIndikator } from "../components/home/CariIndikator";
+import { LatestValueCard } from "../components/charts/LatestValueCard";
 import { IlustrasiKaltara } from "../components/home/IlustrasiKaltara";
 import { SiteFooter } from "../components/layout/SiteFooter";
 import { Topbar } from "../components/layout/Topbar";
@@ -25,12 +24,9 @@ import {
   fmt,
   hasNumber,
   keteranganSatuan,
-  labelPerubahan,
   stripUnit,
   tanpaRilisTercatat,
-  teksPerbandingan,
   valueLabel,
-  valueParts,
 } from "../lib/format";
 
 /* Permintaan beranda yang sedang berjalan, per kunci tahun. StrictMode di
@@ -196,7 +192,7 @@ export default function HomePage() {
           <Direktori dimensi={data?.ketersediaan_kelompok || []} />
         </div>
       </main>
-      <SiteFooter office />
+      <SiteFooter />
     </div>
   );
 }
@@ -229,65 +225,9 @@ function AngkaTerbaru({ items, loading, tahun, tahunTersedia, onTahun }) {
       </div>
       <ul className="bx-figure-grid">
         {tampil.map((x) => {
-          const nilai = valueParts(x.nilai, x.nilai_teks, x.satuan);
-          const ada = hasNumber(x.nilai) || Boolean(x.nilai_teks);
-          const naik = x.arah_perubahan === "NAIK",
-            turun = x.arah_perubahan === "TURUN";
           return (
             <li key={x.id_indikator}>
-              <a className="bx-figure" href={keIndikator(x.id_indikator)}>
-                <span
-                  className="bx-figure-name"
-                  title={stripUnit(x.nama_indikator)}
-                >
-                  {stripUnit(x.nama_indikator)}
-                </span>
-                {ada ? (
-                  <span className="bx-figure-value">
-                    {nilai.number}
-                    {nilai.unit && (
-                      <span className="bx-figure-unit">
-                        {nilai.unit === "%" ? "%" : ` ${nilai.unit}`}
-                      </span>
-                    )}
-                  </span>
-                ) : (
-                  <span className="bx-figure-value is-empty">
-                    Belum tersedia
-                  </span>
-                )}
-                {/* Kode, satuan (hanya bila belum tertulis di samping angka),
-                  dan periode. */}
-                <span className="bx-figure-meta">
-                  {[
-                    x.kode.join(" · "),
-                    !(ada && nilai.unit) && keteranganSatuan(x.satuan),
-                    x.label_periode && periode(x.label_periode),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
-                {/* Kartu kosong sudah berkata "Belum tersedia"; baris pembanding
-                  hanya untuk angka yang ada, supaya tidak mengulang kabar yang
-                  sama. */}
-                {ada && (
-                  <span className="bx-figure-change">
-                    {naik && <ArrowUp size={16} aria-label="Naik" />}
-                    {turun && <ArrowDown size={16} aria-label="Turun" />}
-                    {hasNumber(x.perubahan)
-                      ? `${labelPerubahan(x.perubahan, x.satuan)} dibanding ${periode(x.pembanding_label) || "tahun sebelumnya"}`
-                      : teksPerbandingan(x)}
-                  </span>
-                )}
-                {/* Selalu dirender, juga saat target kosong, supaya baris
-                  pembanding di setiap kartu berada di posisi yang sama. */}
-                <span className="bx-figure-target">
-                  Target {x.tahun}:{" "}
-                  {hasNumber(x.target) || x.target_teks
-                    ? valueLabel(x.target, x.target_teks, x.satuan)
-                    : "Belum tersedia"}
-                </span>
-              </a>
+              <LatestValueCard item={x} href={keIndikator(x.id_indikator)} />
             </li>
           );
         })}

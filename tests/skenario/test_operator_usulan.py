@@ -98,6 +98,48 @@ def test_operator_tidak_menjangkau_usulan_operator_lain(operator, operator_lain)
     assert operator.putuskan(milik_lain, "DISETUJUI").status_code == 403
 
 
+def test_tinjauan_verifikator_membandingkan_kunci_fakta_tepat(dunia, operator, verifikator):
+    tahunan = harus(operator.kirim_usulan("ISV-001", tahun=2024), 200).json()["id"]
+    jalur = f"/api/v1/admin/usulan/{tahunan}/nilai-saat-ini"
+    assert harus(verifikator.get(jalur), 200).json() == {"nilai": 90.0, "nilai_teks": None}
+    assert operator.get(jalur).status_code == 403
+
+    with dunia.sesi() as sesi:
+        sesi.add_all(
+            [
+                NilaiIndikator(
+                    id_indikator="ISV-002",
+                    wilayah_kode=BULUNGAN,
+                    tahun=2024,
+                    jenis=JenisNilai.REALISASI,
+                    periode=1,
+                    nilai=0,
+                    status_verifikasi="DISETUJUI",
+                ),
+                NilaiIndikator(
+                    id_indikator="ISV-002",
+                    wilayah_kode=BULUNGAN,
+                    tahun=2024,
+                    jenis=JenisNilai.REALISASI,
+                    periode=2,
+                    nilai_teks="<5",
+                    status_verifikasi="DISETUJUI",
+                ),
+            ]
+        )
+        sesi.commit()
+
+    periodik = harus(operator.kirim_usulan("ISV-002", tahun=2024, periode="1"), 200).json()["id"]
+    jalur_periodik = f"/api/v1/admin/usulan/{periodik}/nilai-saat-ini"
+    assert harus(verifikator.get(jalur_periodik), 200).json() == {"nilai": 0, "nilai_teks": None}
+    teks = harus(operator.kirim_usulan("ISV-002", tahun=2024, periode="2"), 200).json()["id"]
+    assert harus(verifikator.get(f"/api/v1/admin/usulan/{teks}/nilai-saat-ini"), 200).json() == {
+        "nilai": None,
+        "nilai_teks": "<5",
+    }
+    assert verifikator.get("/api/v1/admin/usulan/99999/nilai-saat-ini").status_code == 404
+
+
 @pytest.mark.kasus("KB-38")
 def test_admin_mengusulkan_wajib_menyebut_wilayah(admin):
     assert admin.kirim_usulan("ISV-001").status_code == 422

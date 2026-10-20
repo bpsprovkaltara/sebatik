@@ -54,11 +54,11 @@ describe("TooltipCard", () => {
     ).toBe("");
   });
 
-  it("tidak menggambar apa pun saat seluruh seri kosong pada titik itu", () => {
+  it("menuliskan kekosongan saat seluruh seri kosong pada titik itu", () => {
     const kosong = [{ dataKey: "nilai", name: "Realisasi", value: null }];
     expect(
       render(<TooltipCard active payload={kosong} label={2024} />).textContent,
-    ).toBe("");
+    ).toBe("2024RealisasiBelum tersedia");
   });
 
   it("menampilkan label, nama seri, dan nilainya", () => {

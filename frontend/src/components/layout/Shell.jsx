@@ -1,49 +1,52 @@
-import { AuroraField, BatikLayer, WaveDivider, WaveEdge } from "../../Brand";
-import { SiteFooter } from "../../components/layout/SiteFooter";
-import { Topbar } from "../../components/layout/Topbar";
+import { SiteFooter } from "./SiteFooter";
+import { Topbar } from "./Topbar";
 import { usePageTitle } from "../../hooks/usePageTitle";
+import { RUTE, ke } from "../../lib/rute";
 
-export function Shell({ active, title, subtitle, bare = false, children }) {
+export function Shell({
+  active,
+  title,
+  subtitle,
+  breadcrumbs = [],
+  bare = false,
+  children,
+}) {
   usePageTitle(title);
 
-  if (bare)
-    return (
-      <div className="app">
-        <div className="shell">
-          <Topbar active={active} />
-          <main className="bare-main">{children}</main>
-        </div>
-        <SiteFooter />
-      </div>
-    );
+  const crumbs = [{ label: "Beranda", href: ke(RUTE.beranda) }, ...breadcrumbs];
+  if (title && crumbs.at(-1)?.label !== title) crumbs.push({ label: title });
 
   return (
-    <div className="app">
+    <div className="app portal-app">
       <div className="shell">
         <Topbar active={active} />
-        <header className="hero">
-          <AuroraField />
-          <BatikLayer opacity={0.09} drift />
-          {/* Judul halaman tampil sebagai heading terlihat dan subtitle
-            sebagai paragraf — sebelumnya judul hanya hidup di tab peramban
-            sedangkan subtitle menjadi h1, sehingga nama halaman tidak pernah
-            terbaca di halamannya sendiri. `key` membuat judul terpasang ulang
-            tiap kali halaman berganti agar animasi masuknya berjalan lagi,
-            sementara aurora dan batik di belakangnya tidak ikut tereset
-            karena berada di luar simpul ini. */}
-          <div className="hero-head" key={title}>
-            <h1 className="hero-title">{title}</h1>
-            {subtitle && <p className="hero-sub">{subtitle}</p>}
-          </div>
-          <WaveEdge />
-        </header>
-        {/* Jeda berjalan antara pita kepala dan isi halaman, sama seperti yang
-          memisahkan bagian-bagian di beranda — supaya kedua jenis halaman
-          memakai bahasa peralihan yang sama. */}
-        <WaveDivider tone="soft" />
-        <main>{children}</main>
+        {!bare && (
+          <header className="page-band">
+            <div className="page-band-inner">
+              <nav aria-label="Remah roti" className="page-breadcrumbs">
+                <ol>
+                  {crumbs.map((crumb, index) => (
+                    <li key={`${crumb.label}-${index}`}>
+                      {index === crumbs.length - 1 ? (
+                        <span aria-current="page">{crumb.label}</span>
+                      ) : (
+                        <a href={crumb.href}>{crumb.label}</a>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+              <h1>{title}</h1>
+              {subtitle && <p>{subtitle}</p>}
+            </div>
+          </header>
+        )}
+        <main className={bare ? "bare-main" : "page-main"}>
+          {bare && title && <h1 className="compact-title">{title}</h1>}
+          {children}
+        </main>
       </div>
-      <SiteFooter />
+      <SiteFooter compact={bare} />
     </div>
   );
 }

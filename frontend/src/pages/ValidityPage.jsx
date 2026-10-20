@@ -1,14 +1,96 @@
 import { RUTE } from "../lib/rute";
 import { useToken } from "../auth";
 import * as endpoints from "../api/endpoints";
-import { ChartSkeleton, EmptyState } from "../ui";
-import { Reveal } from "../components/motion/Reveal";
-import { SmartSelect } from "../components/ui/SmartSelect";
+import { ChartSkeleton, EmptyState } from "../components/ui/async-state";
+import { Combobox } from "../components/ui/combobox";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "../components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../components/ui/table";
+import { Field, FieldLabel } from "../components/ui/field";
+import { Input } from "../components/ui/input";
+import { Dialog, DialogContent, DialogTitle } from "../components/ui/dialog";
+import { Badge } from "../components/ui/badge";
 import { AlertTriangle, Eye, Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MetadataModal } from "../components/explorer/MetadataModal";
 import { Shell } from "../components/layout/Shell";
 import { dateText } from "../lib/format";
+
+function ValidationStatus({ row }) {
+  const verified = Boolean(row.terverifikasi_pada);
+  return (
+    <span className={`validation-state ${verified ? "verified" : "waiting"}`}>
+      <i aria-hidden="true" />
+      <span>
+        {verified ? "Terverifikasi" : "Belum diverifikasi"}
+        <small>
+          {verified
+            ? dateText(row.terverifikasi_pada)
+            : "Menunggu data wilayah"}
+        </small>
+      </span>
+    </span>
+  );
+}
+
+function UpdateStatus({ row }) {
+  return (
+    <span className="update-cell">
+      {row.diperbarui_pada ? (
+        <>
+          Terakhir diperbarui {dateText(row.diperbarui_pada)}
+          <small>oleh {row.update_oleh || "Belum tersedia"}</small>
+        </>
+      ) : (
+        "Belum ada pembaruan"
+      )}
+    </span>
+  );
+}
+
+function IndicatorStatus({ row }) {
+  return (
+    <Badge
+      className={`indicator-state ${String(
+        row.status_indikator || "BELUM ADA DATA",
+      )
+        .toLowerCase()
+        .replaceAll(" ", "-")}`}
+    >
+      {row.status_indikator || "Belum tersedia"}
+    </Badge>
+  );
+}
+
+function MetadataButton({ row, onOpen }) {
+  return (
+    <button
+      type="button"
+      className="metadata-eye"
+      onClick={() => onOpen(row)}
+      title={
+        row.metadata_tersedia
+          ? "Lihat metadata dan tabel nilai"
+          : "Metadata belum tersedia"
+      }
+      aria-label={`Lihat metadata ${row.nama_indikator}`}
+    >
+      <Eye size={17} />
+      <span className="sr-only">Lihat metadata</span>
+    </button>
+  );
+}
 
 export default function ValidityPage() {
   const [data, setData] = useState(null),
@@ -16,6 +98,7 @@ export default function ValidityPage() {
     [query, setQuery] = useState(""),
     [error, setError] = useState(""),
     [metadata, setMetadata] = useState(null);
+  const metadataRequest = useRef(0);
   /* Dibaca dari sumber bersama, bukan langsung dari localStorage: saat pengguna
      menekan Keluar di bilah atas, tabel ini ikut dimuat ulang sebagai tamu. */
   const token = useToken();
@@ -34,8 +117,8 @@ export default function ValidityPage() {
           setData(result);
           setError("");
         }
-      } catch (e) {
-        if (!cancelled) setError(e.message);
+      } catch {
+        if (!cancelled) setError("Daftar mutu data belum dapat dimuat.");
       }
     }, 180);
     return () => {
@@ -45,23 +128,27 @@ export default function ValidityPage() {
   }, [region, query, token]);
 
   const viewMetadata = async (row) => {
+    const requestId = ++metadataRequest.current;
     try {
       setMetadata({
         id_indikator: row.id_indikator,
         nama_indikator: row.nama_indikator,
         loading: true,
       });
-      setMetadata(await endpoints.metadataIndikator(row.id_indikator));
-    } catch (e) {
-      setMetadata(null);
-      setError(`Metadata tidak dapat dimuat: ${e.message}`);
+      const result = await endpoints.metadataIndikator(row.id_indikator);
+      if (metadataRequest.current === requestId) setMetadata(result);
+    } catch {
+      if (metadataRequest.current === requestId) {
+        setMetadata(null);
+        setError("Metadata belum dapat dimuat. Coba lagi nanti.");
+      }
     }
   };
 
   return (
     <Shell
       active={RUTE.validitas}
-      title="Validitas"
+      title="Mutu Data"
       subtitle="Status verifikasi, pembaruan, dan metadata setiap indikator menurut wilayah"
     >
       {error && (
@@ -71,106 +158,123 @@ export default function ValidityPage() {
         </div>
       )}
 
-      <Reveal as="section" className="panel validity-panel">
-        <div className="validity-toolbar">
-          <div className="field">
-            <span>Wilayah</span>
-            <SmartSelect
-              value={region}
-              onChange={setRegion}
-              options={(data?.wilayah_opsi || []).map((x) => ({
-                value: x.kode,
-                label: x.nama,
-              }))}
-              ariaLabel="Wilayah"
-              placeholder="Pilih wilayah"
-            />
+      <Card className="validity-panel portal-card">
+        <CardHeader>
+          <CardTitle>
+            <h2>Daftar Indikator</h2>
+          </CardTitle>
+          <div className="validity-toolbar portal-validity-toolbar">
+            <Field>
+              <FieldLabel htmlFor="validitas-wilayah">Wilayah</FieldLabel>
+              <Combobox
+                id="validitas-wilayah"
+                value={region}
+                onChange={setRegion}
+                options={(data?.wilayah_opsi || []).map((x) => ({
+                  value: x.kode,
+                  label: x.nama,
+                }))}
+                ariaLabel="Wilayah"
+                placeholder="Pilih wilayah"
+              />
+            </Field>
+            <Field className="portal-search-field">
+              <FieldLabel htmlFor="validitas-cari">Cari Indikator</FieldLabel>
+              <div className="portal-search-control">
+                <Search size={17} aria-hidden="true" />
+                <Input
+                  id="validitas-cari"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Cari nama atau kode indikator..."
+                  aria-label="Cari indikator"
+                />
+              </div>
+            </Field>
           </div>
-          <label className="search">
-            <Search size={17} />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari nama atau kode indikator..."
-              aria-label="Cari indikator"
-            />
-          </label>
-        </div>
-
-        <div className="table-scroll">
-          <table className="validity-table">
-            <thead>
-              <tr>
-                <th>Nama indikator</th>
-                <th>Instansi pengampu</th>
-                <th>Validasi</th>
-                <th>Update</th>
-                <th>Status indikator</th>
-                <th>Metadata</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(data?.data || []).map((x) => (
-                <tr key={x.id_indikator}>
-                  <td>
-                    <b>{x.nama_indikator}</b>
-                    <small>{x.id_indikator}</small>
-                  </td>
-                  <td>{x.instansi_pengampu}</td>
-                  <td>
-                    <span
-                      className={`validation-state ${x.terverifikasi_pada ? "verified" : "waiting"}`}
-                    >
-                      <i />
-                      {x.terverifikasi_pada ? (
-                        <span>
-                          Terverifikasi
-                          <small>{dateText(x.terverifikasi_pada)}</small>
-                        </span>
-                      ) : (
-                        <span>
-                          Belum diverifikasi<small>Menunggu data wilayah</small>
-                        </span>
-                      )}
-                    </span>
-                  </td>
-                  <td>
-                    <span className="update-cell">
-                      {x.diperbarui_pada ? (
-                        <>
-                          Terakhir diperbarui {dateText(x.diperbarui_pada)}
-                          <small>oleh {x.update_oleh}</small>
-                        </>
-                      ) : (
-                        "Belum ada pembaruan"
-                      )}
-                    </span>
-                  </td>
-                  <td>
-                    <span
-                      className={`indicator-state ${x.status_indikator.toLowerCase().replaceAll(" ", "-")}`}
-                    >
-                      {x.status_indikator}
-                    </span>
-                  </td>
-                  <td>
-                    <button
-                      className="metadata-eye"
-                      onClick={() => viewMetadata(x)}
-                      title={
-                        x.metadata_tersedia
-                          ? "Lihat metadata dan tabel nilai"
-                          : "Metadata belum tersedia"
-                      }
-                      aria-label={`Lihat metadata ${x.nama_indikator}`}
-                    >
-                      <Eye size={17} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        </CardHeader>
+        <CardContent>
+          <div className="table-scroll portal-validity-desktop">
+            <Table className="validity-table">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nama indikator</TableHead>
+                  <TableHead>Instansi pengampu</TableHead>
+                  <TableHead>Validasi</TableHead>
+                  <TableHead>Pembaruan</TableHead>
+                  <TableHead>Status indikator</TableHead>
+                  <TableHead>Metadata</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {(data?.data || []).map((row) => (
+                  <TableRow key={row.id_indikator}>
+                    <TableCell>
+                      <b>{row.nama_indikator}</b>
+                      <small>{row.id_indikator}</small>
+                    </TableCell>
+                    <TableCell>
+                      {row.instansi_pengampu || "Belum tersedia"}
+                    </TableCell>
+                    <TableCell>
+                      <ValidationStatus row={row} />
+                    </TableCell>
+                    <TableCell>
+                      <UpdateStatus row={row} />
+                    </TableCell>
+                    <TableCell>
+                      <IndicatorStatus row={row} />
+                    </TableCell>
+                    <TableCell>
+                      <MetadataButton row={row} onOpen={viewMetadata} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          <div className="portal-validity-mobile">
+            {(data?.data || []).map((row) => (
+              <Card className="portal-validity-row" key={row.id_indikator}>
+                <CardHeader>
+                  <CardTitle>{row.nama_indikator}</CardTitle>
+                  <small>{row.id_indikator}</small>
+                </CardHeader>
+                <CardContent>
+                  <dl>
+                    <div>
+                      <dt>Instansi pengampu</dt>
+                      <dd>{row.instansi_pengampu || "Belum tersedia"}</dd>
+                    </div>
+                    <div>
+                      <dt>Validasi</dt>
+                      <dd>
+                        <ValidationStatus row={row} />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Pembaruan</dt>
+                      <dd>
+                        <UpdateStatus row={row} />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Status indikator</dt>
+                      <dd>
+                        <IndicatorStatus row={row} />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Metadata</dt>
+                      <dd>
+                        <MetadataButton row={row} onOpen={viewMetadata} />
+                      </dd>
+                    </div>
+                  </dl>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
           {data && !data.data?.length && (
             <EmptyState
               icon={Search}
@@ -179,15 +283,22 @@ export default function ValidityPage() {
               desc="Ubah kata kunci atau pilih wilayah lain."
             />
           )}
-        </div>
-      </Reveal>
-      {metadata?.loading && (
-        <div className="metadata-modal-backdrop">
-          <div className="metadata-loading">
-            <ChartSkeleton height={180} />
-          </div>
-        </div>
-      )}
+        </CardContent>
+      </Card>
+      <Dialog
+        open={Boolean(metadata?.loading)}
+        onOpenChange={(open) => {
+          if (!open) {
+            metadataRequest.current += 1;
+            setMetadata(null);
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogTitle>Memuat metadata</DialogTitle>
+          <ChartSkeleton height={180} />
+        </DialogContent>
+      </Dialog>
       {metadata && !metadata.loading && (
         <MetadataModal item={metadata} onClose={() => setMetadata(null)} />
       )}

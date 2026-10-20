@@ -1,28 +1,45 @@
 import { RUTE } from "../lib/rute";
 import * as endpoints from "../api/endpoints";
-import { chartTheme, useTheme } from "../theme";
+import { chartTheme } from "../theme";
 import { capaianColor, seriesColor } from "../tokens";
 import { TooltipCard } from "../components/charts/TooltipCard";
-import { Panel, VizLegend } from "../ui";
-import { SmartSelect } from "../components/ui/SmartSelect";
+import { VizPanel } from "../components/charts/VizPanel";
+import { PortalNotice } from "../components/layout/PortalNotice";
+import { Combobox } from "../components/ui/combobox";
+import { EmptyState } from "../components/ui/async-state";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "../components/ui/card";
+import {
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+} from "../components/ui/chart";
 import { AlertTriangle } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
   ReferenceLine,
-  ResponsiveContainer,
   Scatter,
   ScatterChart,
-  Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 import { Shell } from "../components/layout/Shell";
+import { AnalysisNav } from "../components/layout/AnalysisNav";
+import { valueLabel } from "../lib/format";
 
 export default function AnalyticsPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const initialQuery = useRef(new URLSearchParams(location.search));
   /* Indikator terpilih sengaja tidak punya nilai bawaan berupa ID tertulis:
      ID seperti itu ikut basi setiap kali daftar indikator berganti versi, dan
      halaman akan meminta indikator yang sudah tidak ada. Pilihan awal diambil
@@ -34,30 +51,76 @@ export default function AnalyticsPage() {
     [rank, setRank] = useState(null),
     [x, setX] = useState(""),
     [y, setY] = useState(""),
-    [corr, setCorr] = useState(null);
-  const [theme] = useTheme();
-  const ct = chartTheme(theme);
+    [corr, setCorr] = useState(null),
+    [error, setError] = useState("");
+  const ct = chartTheme();
 
   useEffect(() => {
-    endpoints.capaian().then((r) => {
-      const daftar = r.data || [];
-      setCards(daftar);
-      if (daftar.length) {
-        setId((sebelum) => sebelum || daftar[0].id_indikator);
-        setX((sebelum) => sebelum || daftar[0].id_indikator);
-        setY((sebelum) => sebelum || (daftar[1] || daftar[0]).id_indikator);
-      }
-    });
-    endpoints.peringkat().then(setRank);
+    let cancelled = false;
+    endpoints
+      .capaian()
+      .then((response) => {
+        if (cancelled) return;
+        const daftar = response.data || [];
+        const requested = initialQuery.current.get("indikator");
+        setCards(daftar);
+        if (daftar.length) {
+          const first = daftar.some((item) => item.id_indikator === requested)
+            ? requested
+            : daftar[0].id_indikator;
+          setId(first);
+          setX(first);
+          setY((daftar[1] || daftar[0]).id_indikator);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setError("Daftar indikator belum dapat dimuat.");
+      });
+    endpoints
+      .peringkat()
+      .then((value) => {
+        if (!cancelled) setRank(value);
+      })
+      .catch(() => {
+        if (!cancelled) setError("Peringkat belum dapat dimuat.");
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
   useEffect(() => {
     if (!id) return;
-    endpoints.gap(id).then(setGap);
-    endpoints.selisihTahunan(id).then(setChange);
+    let cancelled = false;
+    setGap(null);
+    setChange(null);
+    Promise.all([endpoints.gap(id), endpoints.selisihTahunan(id)])
+      .then(([nextGap, nextChange]) => {
+        if (cancelled) return;
+        setGap(nextGap);
+        setChange(nextChange);
+      })
+      .catch(() => {
+        if (!cancelled) setError("Analisis indikator belum dapat dimuat.");
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
   useEffect(() => {
     if (!x || !y) return;
-    endpoints.korelasi(x, y).then(setCorr);
+    let cancelled = false;
+    setCorr(null);
+    endpoints
+      .korelasi(x, y)
+      .then((result) => {
+        if (!cancelled) setCorr(result);
+      })
+      .catch(() => {
+        if (!cancelled) setError("Korelasi belum dapat dimuat.");
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [x, y]);
 
   const opts = cards.map((i) => ({
@@ -65,35 +128,88 @@ export default function AnalyticsPage() {
     label: i.nama_indikator,
     code: i.id_indikator,
   }));
-  const upColor = capaianColor("TERCAPAI", theme),
-    downColor = capaianColor("PERLU_PERHATIAN", theme);
+  const upColor = capaianColor("TERCAPAI"),
+    downColor = capaianColor("PERLU_PERHATIAN");
+  const selectedCard = cards.find((item) => item.id_indikator === id);
+  const validParams = () => {
+    const params = new URLSearchParams();
+    const requested = new URLSearchParams(location.search).get("indikator");
+    if (cards.some((item) => item.id_indikator === requested))
+      params.set("indikator", requested);
+    return params;
+  };
+  const chooseIndicator = (value) => {
+    setId(value);
+    const params = validParams();
+    if (value) params.set("indikator", value);
+    else params.delete("indikator");
+    navigate(
+      { pathname: location.pathname, search: params.toString() },
+      { replace: true },
+    );
+  };
 
   return (
     <Shell
       active={RUTE.analitik}
-      title="Dasbor Analitik"
+      title="Analitik Lanjutan"
       subtitle="Tren, gap target, perbandingan antar-indikator, dan korelasi"
     >
-      <div className="notice warning">
-        <AlertTriangle size={17} /> Required run-rate adalah ekstrapolasi linear
-        sederhana, bukan proyeksi resmi.
-      </div>
+      <AnalysisNav
+        active={RUTE.analitik}
+        params={Object.fromEntries(validParams())}
+      />
+      {error && (
+        <div className="error">
+          <AlertTriangle size={18} />
+          {error}
+        </div>
+      )}
+      <PortalNotice tone="warning">
+        Required run-rate adalah ekstrapolasi linear sederhana, bukan proyeksi
+        resmi.
+      </PortalNotice>
 
-      <Panel
-        kicker="Tren tahunan"
-        title="Tren dan selisih tahunan"
-        desc="Warna menunjukkan perbaikan sesuai arah indikator."
-        actions={
-          <SmartSelect
+      <section className="portal-analytics-section">
+        <div className="portal-analytics-heading">
+          <label htmlFor="analitik-indikator">Indikator</label>
+          <Combobox
+            id="analitik-indikator"
             value={id}
-            onChange={setId}
+            onChange={chooseIndicator}
             options={opts}
             ariaLabel="Pilih indikator"
             placeholder="Pilih indikator"
           />
-        }
-      >
-        <ResponsiveContainer width="100%" height={270}>
+        </div>
+        <VizPanel
+          label="Tren dan Selisih Tahunan"
+          summary={
+            change?.arah_baik
+              ? "Warna menunjukkan perbaikan sesuai arah indikator terverifikasi."
+              : "Perubahan ditampilkan netral karena arah indikator belum diverifikasi."
+          }
+          config={{
+            selisih: { label: "Selisih Tahunan", color: seriesColor(0) },
+          }}
+          table={{
+            columns: [
+              { key: "tahun", label: "Tahun" },
+              { key: "selisih", label: "Selisih" },
+              { key: "arah", label: "Arah" },
+            ],
+            rows: (change?.data || []).map((point) => ({
+              key: point.tahun,
+              tahun: point.tahun,
+              selisih: valueLabel(point.selisih, null, selectedCard?.satuan),
+              arah: !change?.arah_baik
+                ? "Belum diverifikasi"
+                : point.membaik
+                  ? "Membaik"
+                  : "Memburuk",
+            })),
+          }}
+        >
           <BarChart
             data={change?.data || []}
             margin={{ top: 10, right: 16, left: 0, bottom: 0 }}
@@ -111,76 +227,112 @@ export default function AnalyticsPage() {
               tickLine={false}
             />
             <ReferenceLine y={0} stroke={ct.baseline} strokeWidth={1.5} />
-            <Tooltip cursor={{ fill: ct.cursor }} content={<TooltipCard />} />
+            <ChartTooltip
+              cursor={{ fill: ct.cursor }}
+              content={
+                <TooltipCard
+                  formatter={(v) => valueLabel(v, null, selectedCard?.satuan)}
+                />
+              }
+            />
             <Bar
               dataKey="selisih"
               name="Selisih"
               radius={[6, 6, 0, 0]}
               animationDuration={ct.motion}
             >
-              {(change?.data || []).map((v, i) => (
-                <Cell key={i} fill={v.membaik ? upColor : downColor} />
+              {(change?.data || []).map((v) => (
+                <Cell
+                  key={v.tahun}
+                  fill={
+                    !change?.arah_baik
+                      ? seriesColor(0)
+                      : v.membaik
+                        ? upColor
+                        : downColor
+                  }
+                />
               ))}
             </Bar>
+            <ChartLegend content={<ChartLegendContent />} />
           </BarChart>
-        </ResponsiveContainer>
-        <VizLegend
-          items={[
-            { label: "Membaik", color: upColor },
-            { label: "Memburuk", color: downColor },
-          ]}
-        />
-      </Panel>
+        </VizPanel>
+      </section>
 
       <div className="two-col">
-        <Panel delay={40} kicker="Jarak ke target" title="Gap terhadap target">
-          <div className="gap-cards">
-            <div>
-              <span>Target 2029</span>
-              <b>{gap?.target_2029 ?? "-"}</b>
-              <small>Gap {gap?.gap_2029 ?? "-"}</small>
+        <Card className="portal-card">
+          <CardHeader>
+            <CardTitle>
+              <h2>Gap Terhadap Target</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="gap-cards">
+              <div>
+                <span>Target 2029</span>
+                <b>
+                  {valueLabel(gap?.target_2029, null, selectedCard?.satuan)}
+                </b>
+                <small>
+                  Gap {valueLabel(gap?.gap_2029, null, selectedCard?.satuan)}
+                </small>
+              </div>
+              <div>
+                <span>Target 2045</span>
+                <b>
+                  {valueLabel(gap?.target_2045, null, selectedCard?.satuan)}
+                </b>
+                <small>
+                  Gap {valueLabel(gap?.gap_2045, null, selectedCard?.satuan)}
+                </small>
+              </div>
+              <div>
+                <span>Status jalur</span>
+                <b>
+                  {gap?.status_jalur?.replaceAll("_", " ") || "Belum tersedia"}
+                </b>
+                <small>
+                  Historis{" "}
+                  {gap?.laju_historis?.toFixed?.(3) ?? "Belum tersedia"} / tahun
+                </small>
+              </div>
             </div>
-            <div>
-              <span>Target 2045</span>
-              <b>{gap?.target_2045 ?? "-"}</b>
-              <small>Gap {gap?.gap_2045 ?? "-"}</small>
-            </div>
-            <div>
-              <span>Status jalur</span>
-              <b>{gap?.status_jalur?.replaceAll("_", " ") || "-"}</b>
-              <small>
-                Historis {gap?.laju_historis?.toFixed?.(3) ?? "-"} / tahun
-              </small>
-            </div>
-          </div>
-        </Panel>
-        <Panel delay={80} kicker="Peringkat" title="Perbaikan terbesar">
-          <ol className="ranking">
-            {rank?.perbaikan_terbesar?.slice(0, 5).map((item) => (
-              <li key={item.id_indikator}>
-                <span>{item.nama_indikator}</span>
-                <b>{item.skor_perbaikan.toFixed(2)}</b>
-              </li>
-            ))}
-          </ol>
-        </Panel>
+          </CardContent>
+        </Card>
+        <Card className="portal-card">
+          <CardHeader>
+            <CardTitle>
+              <h2>Perbaikan Terbesar</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ol className="ranking">
+              {rank?.perbaikan_terbesar?.slice(0, 5).map((item) => (
+                <li key={item.id_indikator}>
+                  <span>{item.nama_indikator}</span>
+                  <b>{item.skor_perbaikan?.toFixed?.(2) ?? "Belum tersedia"}</b>
+                </li>
+              ))}
+            </ol>
+            {!rank?.perbaikan_terbesar?.length && <p>Belum tersedia</p>}
+          </CardContent>
+        </Card>
       </div>
 
-      <Panel
-        delay={40}
-        kicker="Hubungan"
-        title="Korelasi antar-indikator"
-        desc="Korelasi bukan sebab-akibat; seri pendek tidak layak ditafsirkan."
-        actions={
+      <section className="portal-correlation">
+        <div className="portal-analytics-heading">
+          <label htmlFor="korelasi-x">Indikator Sumbu X</label>
           <div className="select-pair">
-            <SmartSelect
+            <Combobox
+              id="korelasi-x"
               value={x}
               onChange={setX}
               options={opts}
               ariaLabel="Indikator sumbu X"
               placeholder="Sumbu X"
             />
-            <SmartSelect
+            <Combobox
+              id="korelasi-y"
               value={y}
               onChange={setY}
               options={opts}
@@ -188,49 +340,102 @@ export default function AnalyticsPage() {
               placeholder="Sumbu Y"
             />
           </div>
-        }
-      >
-        {corr?.n < 4 ? (
-          <div className="empty-state">
-            Hasil disembunyikan: hanya {corr?.n || 0} tahun berimpitan (minimal
-            4).
-          </div>
-        ) : (
-          <>
-            <div className="stat-line">
-              Pearson r = {corr?.pearson} · n = {corr?.n}
-            </div>
-            <ResponsiveContainer width="100%" height={290}>
-              <ScatterChart margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
-                <CartesianGrid stroke={ct.grid} />
-                <XAxis
-                  dataKey="x"
-                  name="X"
-                  tick={{ fontSize: 11.5, fill: ct.axis }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  dataKey="y"
-                  name="Y"
-                  tick={{ fontSize: 11.5, fill: ct.axis }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  cursor={{ strokeDasharray: "4 4", stroke: ct.baseline }}
-                  content={<TooltipCard />}
-                />
-                <Scatter
-                  data={corr?.data || []}
-                  fill={seriesColor(0, theme)}
-                  animationDuration={ct.motion}
-                />
-              </ScatterChart>
-            </ResponsiveContainer>
-          </>
-        )}
-      </Panel>
+          <label htmlFor="korelasi-y">Indikator Sumbu Y</label>
+        </div>
+        <VizPanel
+          label="Korelasi Antar-Indikator"
+          summary="Korelasi bukan sebab-akibat. Pearson hanya ditampilkan untuk sedikitnya empat tahun berimpitan."
+          config={
+            corr?.n >= 4 && typeof corr.pearson === "number"
+              ? { pasangan: { label: "Pasangan Data", color: seriesColor(0) } }
+              : null
+          }
+          collapseChartOnMobile
+          table={{
+            columns: [
+              { key: "tahun", label: "Tahun" },
+              { key: "x", label: "Indikator X" },
+              { key: "y", label: "Indikator Y" },
+            ],
+            rows:
+              corr?.n >= 4
+                ? (corr.data || []).map((point) => ({
+                    key: point.tahun,
+                    tahun: point.tahun,
+                    x: valueLabel(
+                      point.x,
+                      null,
+                      cards.find((item) => item.id_indikator === x)?.satuan,
+                    ),
+                    y: valueLabel(
+                      point.y,
+                      null,
+                      cards.find((item) => item.id_indikator === y)?.satuan,
+                    ),
+                  }))
+                : [],
+          }}
+          legend={
+            corr?.n >= 4 && typeof corr.pearson === "number" ? (
+              <span>● Pasangan data tahun berimpitan</span>
+            ) : null
+          }
+          footer={
+            <>
+              <p>
+                {corr?.n >= 4 && typeof corr.pearson === "number"
+                  ? `Pearson r = ${corr.pearson} · n = ${corr.n}`
+                  : `n = ${corr?.n ?? "Belum tersedia"}`}
+              </p>
+              <p>Korelasi statistik tidak membuktikan hubungan sebab-akibat.</p>
+            </>
+          }
+        >
+          {!corr ? (
+            <EmptyState
+              title="Korelasi belum tersedia"
+              desc="Pilih dua indikator untuk memuat pasangan data."
+            />
+          ) : corr.n < 4 ? (
+            <EmptyState
+              title="Korelasi disembunyikan"
+              desc={`Hanya ${corr.n} tahun berimpitan; diperlukan sedikitnya 4 tahun.`}
+            />
+          ) : typeof corr.pearson !== "number" ? (
+            <EmptyState
+              title="Korelasi belum tersedia"
+              desc="Seri data belum memenuhi syarat perhitungan Pearson."
+            />
+          ) : (
+            <ScatterChart margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
+              <CartesianGrid stroke={ct.grid} />
+              <XAxis
+                dataKey="x"
+                name="X"
+                tick={{ fontSize: 11.5, fill: ct.axis }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                dataKey="y"
+                name="Y"
+                tick={{ fontSize: 11.5, fill: ct.axis }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <ChartTooltip
+                cursor={{ strokeDasharray: "4 4", stroke: ct.baseline }}
+                content={<TooltipCard />}
+              />
+              <Scatter
+                data={corr?.data || []}
+                fill={seriesColor(0)}
+                animationDuration={ct.motion}
+              />
+            </ScatterChart>
+          )}
+        </VizPanel>
+      </section>
     </Shell>
   );
 }

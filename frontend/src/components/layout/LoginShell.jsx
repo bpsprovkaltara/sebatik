@@ -1,17 +1,14 @@
-import { AuroraField, BatikLayer } from "../../Brand";
 import { SiteFooter } from "../../components/layout/SiteFooter";
 import { Topbar } from "../../components/layout/Topbar";
+import { usePageTitle } from "../../hooks/usePageTitle";
 
 export function LoginShell({ children }) {
+  usePageTitle("Masuk");
   return (
     <div className="app login-app">
       <div className="shell">
         <Topbar active="#login" />
-        <main className="login-stage">
-          <AuroraField />
-          <BatikLayer opacity={0.05} />
-          {children}
-        </main>
+        <main className="login-stage">{children}</main>
       </div>
       <SiteFooter />
     </div>

@@ -47,6 +47,8 @@ def test_usulan_operator_disetujui_verifikator_sampai_angka_publik(halaman, hala
     form.locator('input[name="nilai"]').fill("123.45")
     form.locator('input[name="sumber"]').fill("BRS Bulungan")
     form.locator('input[name="bukti"]').set_input_files(str(bukti))
+    form.get_by_role("button", name="Tinjau usulan").click()
+    expect(form.get_by_text("Periksa sebelum dikirim")).to_be_visible()
     form.get_by_role("button", name="Kirim untuk disetujui").click()
     pesan = halaman.locator('[data-uji="pesan"]')
     expect(pesan).to_contain_text("dikirim untuk verifikasi")
@@ -54,7 +56,10 @@ def test_usulan_operator_disetujui_verifikator_sampai_angka_publik(halaman, hala
 
     verifikator = halaman_lain()
     masuk_ui(verifikator, "verifikator.65", SANDI)
-    verifikator.locator(f'[data-uji="usulan-{usulan_id}"] [data-uji="setujui-usulan"]').click()
+    verifikator.locator(f'[data-uji="usulan-{usulan_id}"] [data-uji="tinjau-usulan"]').click()
+    dialog = verifikator.get_by_role("dialog", name=f"Tinjau usulan #{usulan_id}")
+    dialog.get_by_role("checkbox").check()
+    dialog.get_by_role("button", name="Setujui usulan").click()
     expect(verifikator.locator('[data-uji="pesan"]')).to_contain_text("Usulan disetujui")
 
     halaman.reload()
@@ -83,7 +88,9 @@ def test_batch_massal_ditolak_terlihat_operator_beserta_alasan(halaman, halaman_
     verifikator = halaman_lain()
     masuk_ui(verifikator, "verifikator.65", SANDI)
     verifikator.locator(f'[data-uji="batch-{batch_id}"] [data-uji="lihat-batch"]').click()
-    verifikator.once("dialog", lambda dialog: dialog.accept("Angka belum final"))
+    dialog = verifikator.get_by_role("dialog", name=f"Pratinjau batch #{batch_id}")
+    dialog.get_by_role("radio", name="Tolak").check()
+    dialog.get_by_role("textbox", name="Alasan penolakan").fill("Angka belum final")
     verifikator.locator('[data-uji="tombol-tolak-massal"]').click()
     expect(verifikator.locator('[data-uji="kabar-massal"]')).to_contain_text("ditolak")
 

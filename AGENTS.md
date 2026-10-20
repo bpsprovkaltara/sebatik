@@ -124,15 +124,13 @@ Scope dipenuhi, invariant/peran/kontrak dijaga, verifikasi relevan terbaru terca
 ## Skills
 
 <!-- SKILL-ROUTING:START -->
-Routing MANUAL sesuai ../../TOOLING.md; daftar berdasarkan folder lokal nyata, tidak disinkronkan lewat skill-sync global. Superpowers/metodologi global tidak diduplikasi. Impeccable global dipakai untuk PRODUCT/DESIGN root; salinan lokal frontend tetap ada dan tidak diklaim sebagai versi global.
+Routing MANUAL sesuai ../../TOOLING.md. Skill lokal repo hanya `fastapi` di root `.claude/skills/` dan `impeccable` (salinan lokal, tidak diklaim sebagai versi global) di `frontend/.claude/skills/`; `api-design`, `backend-patterns`, dan `vercel-react-best-practices` sudah global — dimuat semua harness. Superpowers/metodologi global tidak diduplikasi. Impeccable global dipakai untuk PRODUCT/DESIGN root.
 
-| Skill root .claude/skills/ | Pemakaian |
+| Skill | Pemakaian |
 |---|---|
 | api-design | REST: resource, status code, pagination/filter/versioning |
 | backend-patterns | Backend dan query |
 | fastapi | Pydantic/dependency/streaming/serve frontend |
 
-### Skill subfolder
-
-frontend/.claude/skills/ berisi impeccable dan vercel-react-best-practices; routing ini untuk sesi yang dibuka dari frontend. Harness yang menelusuri parent juga melihat skill root; cek discovery harness aktif, jangan menganggap semua harness memuat otomatis. CLAUDE.md tetap symlink AGENTS.md.
+Sesi yang dibuka dari `frontend/` tetap melihat skill root; harness yang menelusuri parent juga melihat skill root — cek discovery harness aktif, jangan menganggap semua harness memuat otomatis. CLAUDE.md tetap symlink AGENTS.md.
 <!-- SKILL-ROUTING:END -->

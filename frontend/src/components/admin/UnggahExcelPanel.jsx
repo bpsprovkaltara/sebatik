@@ -1,6 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { FileSpreadsheet, ShieldCheck, Upload } from "lucide-react";
-import { EmptyState, Panel } from "../../ui";
+import { EmptyState } from "../ui/async-state";
+import { Panel } from "../layout/Panel";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../ui/alert-dialog";
 import {
   pratinjauUnggahan,
   riwayatUnggahan,
@@ -95,6 +106,7 @@ function TabelNilai({ baris, konflik = false, uji }) {
 export function UnggahExcelPanel({ onNotify, onSelesai }) {
   const [pratinjau, setPratinjau] = useState(null);
   const [sibuk, setSibuk] = useState(false);
+  const [konfirmasi, setKonfirmasi] = useState(false);
   const [riwayat, setRiwayat] = useState([]);
   /* Pesan juga ditahan di dalam panel. `onNotify` merender notice di puncak
      halaman admin yang panjang — kalau unggahan gagal, admin yang sedang
@@ -143,17 +155,13 @@ export function UnggahExcelPanel({ onNotify, onSelesai }) {
   };
 
   const setujui = async () => {
-    if (
-      !confirm(
-        "Muat dataset ini ke basis data? Nilai indikator akan diperbarui.",
-      )
-    )
-      return;
+    if (!pratinjau || sibuk) return;
     setSibuk(true);
     try {
       await setujuiUnggahan(pratinjau.id);
       lapor("Dataset berhasil dimuat.", "success");
       setPratinjau(null);
+      setKonfirmasi(false);
       if (inputRef.current) inputRef.current.value = "";
       muatRiwayat();
       onSelesai?.();
@@ -291,7 +299,7 @@ export function UnggahExcelPanel({ onNotify, onSelesai }) {
             <button
               type="button"
               data-uji="tombol-setujui"
-              onClick={setujui}
+              onClick={() => setKonfirmasi(true)}
               disabled={sibuk}
             >
               {sibuk ? "Memuat…" : "Setujui & muat"}
@@ -299,6 +307,36 @@ export function UnggahExcelPanel({ onNotify, onSelesai }) {
           </div>
         </div>
       )}
+
+      <AlertDialog
+        open={konfirmasi}
+        onOpenChange={(open) => {
+          if (!sibuk) setKonfirmasi(open);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Muat dataset ini?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Nilai indikator akan diperbarui sesuai pratinjau. Nilai usulan
+              yang sudah disetujui tetap dilindungi.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={sibuk}>Kembali</AlertDialogCancel>
+            <AlertDialogAction
+              data-uji="konfirmasi-setujui"
+              onClick={(event) => {
+                event.preventDefault();
+                setujui();
+              }}
+              disabled={sibuk}
+            >
+              {sibuk ? "Memuat…" : "Ya, muat dataset"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <h4 className="unggah-riwayat">Riwayat unggahan</h4>
       {riwayat.length ? (

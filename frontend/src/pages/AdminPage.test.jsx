@@ -9,7 +9,32 @@ import * as endpoints from "../api/endpoints";
 import { ApiError } from "../api/client";
 import { clearToken, setToken } from "../auth";
 import { AuthProvider } from "../context/AuthContext";
-import { pilihOpsi } from "../test-utils/smartSelect";
+vi.mock("../components/ui/combobox", () => ({
+  Combobox: ({
+    name,
+    value,
+    defaultValue,
+    onChange,
+    options,
+    ariaLabel,
+    id,
+  }) => (
+    <select
+      id={id}
+      name={name}
+      value={value ?? defaultValue ?? ""}
+      aria-label={ariaLabel}
+      onChange={(event) => onChange?.(event.target.value)}
+    >
+      <option value="">Pilih</option>
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  ),
+}));
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -84,7 +109,9 @@ describe("gerbang wajib ganti sandi", () => {
 
     expect(el.textContent).not.toContain("Ganti kata sandi dulu");
     expect(antrean).toHaveBeenCalled();
-    expect(el.querySelector('nav[aria-label="Menu operator"]')).toBeTruthy();
+    expect(
+      el.querySelector('nav[aria-label="Bagian ruang kerja"]'),
+    ).toBeTruthy();
     expect(
       el.querySelector('a[href="#/masuk?bagian=import-massal"]'),
     ).toBeTruthy();
@@ -92,7 +119,7 @@ describe("gerbang wajib ganti sandi", () => {
   });
 });
 
-/* Periode kini dipilih lewat SmartSelect, yang tidak ikut validasi bawaan
+/* Periode kini dipilih lewat Combobox, yang tidak ikut validasi bawaan
    browser: formulir harus menahannya sendiri supaya usulan berkala tidak
    terkirim sebagai nilai tahunan. */
 /* Isian usulan dikendalikan React (`value` dari state), jadi menulis `.value`
@@ -145,7 +172,11 @@ describe("validasi periode usulan", () => {
 
     const el = await render(<AdminPage />);
     const form = el.querySelector('[data-uji="form-usulan"]');
-    pilihOpsi(el, "id_indikator", "Inflasi Bulanan");
+    act(() => {
+      const select = form.querySelector('[name="id_indikator"]');
+      select.value = "IUP-028";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
     isiInput(form, "tahun", "2026");
     isiInput(form, "nilai", "3.9");
     isiInput(form, "sumber", "BPS");
@@ -156,7 +187,7 @@ describe("validasi periode usulan", () => {
     const kirim = vi.spyOn(endpoints, "kirimUsulan");
     const { el, form } = await siapkanForm();
 
-    await kirimFormulir(form);
+    await act(async () => form.querySelector('button[type="button"]').click());
 
     expect(kirim).not.toHaveBeenCalled();
     expect(el.textContent).toContain("Pilih periode rilis lebih dulu");
@@ -165,8 +196,14 @@ describe("validasi periode usulan", () => {
   it("mengirim usulan setelah periode dipilih", async () => {
     const kirim = vi.spyOn(endpoints, "kirimUsulan");
     const { form } = await siapkanForm();
-    pilihOpsi(wadah, "periode", "Maret");
-
+    act(() => {
+      const select = form.querySelector('[name="periode"]');
+      select.value = "1";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    form.reportValidity = () => true;
+    await act(async () => form.querySelector('button[type="button"]').click());
+    expect(kirim).not.toHaveBeenCalled();
     await kirimFormulir(form);
 
     expect(kirim).toHaveBeenCalledTimes(1);
@@ -218,10 +255,10 @@ async function resetAkunSendiri(el) {
     tombol.dispatchEvent(new MouseEvent("click", { bubbles: true })),
   );
   setNilai(
-    el.querySelector(".password-modal input"),
+    document.querySelector("#password-reset-value"),
     "Sandi-Baru-Sekali-2026!",
   );
-  await kirimFormulir(el.querySelector(".password-modal"));
+  await kirimFormulir(document.querySelector(".password-modal form"));
 }
 
 describe("reset kata sandi dari panel admin", () => {

@@ -1,8 +1,7 @@
 /* ============================================================================
    SEBATIK — Gerak masuk viewport dan angka yang dihitung naik
    ----------------------------------------------------------------------------
-   Helper non-generic: dipindah dari ui.jsx agar barrel itu tinggal primitif
-   generik yang menunggu cutover shadcn. Isi dan perilaku tidak berubah.
+   Gerak masuk dan angka yang dapat dihentikan oleh preferensi reduced motion.
    ========================================================================== */
 
 import { useEffect, useRef, useState } from "react";

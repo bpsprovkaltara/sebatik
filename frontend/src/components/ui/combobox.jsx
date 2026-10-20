@@ -1,12 +1,11 @@
-/* Combobox generik pengganti SmartSelect (tiket 03): expand-step, jadi ia
-   berdiri di samping SmartSelect sampai seluruh konsumennya bermigrasi.
+/* Combobox portal.
 
    Dua jalur di balik satu kontrak: daftar pendek (< 8 opsi, atau
    `searchable` false) memakai Radix Select — nilai form dibawa select native
    Radix, tanpa input tersembunyi tambahan; daftar panjang memakai
    Popover + Command cmdk dengan satu input tersembunyi bernama. Nilai
    dinormalisasi ke string tanpa uji truthiness (angka 0 valid → "0") dan
-   selalu kembali ke konsumen sebagai string, mengikuti kontrak lama. */
+   selalu kembali ke konsumen sebagai string. */
 import { useMemo, useState } from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 
@@ -38,8 +37,7 @@ const SEARCH_FROM = 8;
 const keString = (x) => (x === null || x === undefined ? "" : String(x));
 
 const kata = (kueri) => kueri.trim().toLowerCase().split(/\s+/).filter(Boolean);
-/* Pencarian mencocokkan label dan kode; kata kunci boleh banyak dan semua
-   harus terkandung (kebiasaan lama SmartSelect). */
+/* Pencarian mencocokkan label dan kode; semua kata kunci harus terkandung. */
 const jerami = (opsi) => `${opsi.label} ${opsi.code || ""}`.toLowerCase();
 
 /* Saringan milik komponen sendiri (cmdk dimatikan lewat shouldFilter)

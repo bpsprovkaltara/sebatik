@@ -1,21 +1,28 @@
 import { RUTE, ke } from "../lib/rute";
-import { clearToken, roleLabel, setToken, useToken } from "../auth";
+import { clearToken, setToken, useToken } from "../auth";
 import * as endpoints from "../api/endpoints";
-import { EmptyState, Panel } from "../ui";
+import { EmptyState } from "../components/ui/async-state";
+import { Panel } from "../components/layout/Panel";
+import { PortalNotice } from "../components/layout/PortalNotice";
 import { Reveal } from "../components/motion/Reveal";
 import { SectionHead } from "../components/layout/SectionHead";
-import { SmartSelect } from "../components/ui/SmartSelect";
+import { Combobox } from "../components/ui/combobox";
+import { Field, FieldGroup, FieldLabel } from "../components/ui/field";
 import {
-  CheckCircle2,
-  Eye,
-  EyeOff,
-  FileSpreadsheet,
-  FileWarning,
-  History,
-  Info,
-  PencilLine,
-} from "lucide-react";
-import { useEffect, useState } from "react";
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "../components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "../components/ui/dialog";
+import { Eye, EyeOff, FileWarning } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { OperatorFlow } from "../components/admin/OperatorFlow";
 import { PasswordResetModal } from "../components/admin/PasswordResetModal";
@@ -23,12 +30,33 @@ import { IndikatorManager } from "../components/admin/IndikatorManager";
 import { ImportMassal } from "../components/admin/ImportMassal";
 import { PilihanPeriode } from "../components/admin/PilihanPeriode";
 import { SubmissionTable } from "../components/admin/SubmissionTable";
+import { SubmissionReviewDialog } from "../components/admin/SubmissionReviewDialog";
 import { UnggahExcelPanel } from "../components/admin/UnggahExcelPanel";
 import { LoginShell } from "../components/layout/LoginShell";
 import { Shell } from "../components/layout/Shell";
-import { usePageTitle } from "../hooks/usePageTitle";
 import { dateText, keteranganSatuan } from "../lib/format";
 import { periodeBelumDipilih } from "../lib/usulan";
+
+const BAGIAN_PERAN = {
+  OPERATOR: [
+    ["ringkasan", "Ringkasan"],
+    ["input-satuan", "Input satuan"],
+    ["riwayat", "Riwayat usulan"],
+    ["import-massal", "Import massal"],
+  ],
+  VERIFIKATOR: [
+    ["verifikasi-satuan", "Verifikasi satuan"],
+    ["verifikasi-massal", "Verifikasi massal"],
+  ],
+  ADMIN: [
+    ["ringkasan", "Ringkasan"],
+    ["pengguna", "Pengguna"],
+    ["unggah-master", "Unggah master"],
+    ["antrean", "Antrean"],
+    ["audit", "Audit"],
+    ["indikator", "Indikator"],
+  ],
+};
 
 export default function AdminPage() {
   const location = useLocation();
@@ -41,10 +69,14 @@ export default function AdminPage() {
     [logs, setLogs] = useState([]),
     [message, setMessage] = useState(""),
     [evidence, setEvidence] = useState(null),
+    [review, setReview] = useState(null),
     [accountRole, setAccountRole] = useState("OPERATOR"),
     [messageTone, setMessageTone] = useState("warning"),
     [showPassword, setShowPassword] = useState(false),
     [passwordUser, setPasswordUser] = useState(null),
+    [operatorStep, setOperatorStep] = useState(1),
+    [submittingValue, setSubmittingValue] = useState(false),
+    [buktiNames, setBuktiNames] = useState([]),
     [draft, setDraft] = useState({
       id_indikator: "",
       jenis: "realisasi",
@@ -54,6 +86,9 @@ export default function AdminPage() {
       sumber: "",
       catatan: "",
     });
+  const reviewRequest = useRef(0);
+  const reviewTrigger = useRef(null);
+  const decisionPending = useRef(false);
 
   /* Pesan ruang kerja punya dua nada. `warning` untuk yang perlu dibaca ulang —
      kegagalan, sesi habis, berkas tidak terbuka. `success` untuk tindakan yang
@@ -64,11 +99,6 @@ export default function AdminPage() {
     setMessageTone(tone);
   };
   const notifyOk = (text) => notify(text, "success");
-
-  /* Dipanggil di sini, sebelum cabang-cabang keluar di bawah, supaya urutan
-     hook tetap sama pada tiap render — halaman ini punya tiga keadaan (belum
-     masuk, memeriksa sesi, ruang kerja) dan ketiganya keluar lebih awal. */
-  usePageTitle(token ? `Login ${roleLabel(me?.peran)}` : "Login");
 
   const refresh = async () => {
     if (!token) return;
@@ -115,12 +145,13 @@ export default function AdminPage() {
       setUsers([]);
       setLogs([]);
       setEvidence(null);
+      setReview(null);
     }
   }, [token]);
 
   useEffect(() => {
     const bagian = new URLSearchParams(location.search).get("bagian");
-    if (!me || !bagian) return;
+    if (!me || !BAGIAN_PERAN[me.peran]?.some(([id]) => id === bagian)) return;
     requestAnimationFrame(() =>
       document
         .getElementById(bagian)
@@ -169,21 +200,71 @@ export default function AdminPage() {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
 
-  const decide = async (submission, decision) => {
-    let reason = null;
-    if (decision === "DITOLAK") {
-      reason = prompt("Tuliskan alasan penolakan");
-      if (!reason) return;
+  const openReview = async (submission, trigger) => {
+    reviewTrigger.current = trigger;
+    const requestId = ++reviewRequest.current;
+    setReview({
+      submission,
+      loading: true,
+      files: [],
+      detail: null,
+      error: "",
+      saving: false,
+    });
+    try {
+      const [evidenceData, detail] = await Promise.all([
+        endpoints.buktiUsulan(submission.id),
+        endpoints.nilaiSaatIniUsulan(submission.id),
+      ]);
+      if (requestId === reviewRequest.current) {
+        setReview({
+          submission,
+          loading: false,
+          files: evidenceData.data || [],
+          detail,
+          error: "",
+          saving: false,
+        });
+      }
+    } catch {
+      if (requestId === reviewRequest.current) {
+        setReview({
+          submission,
+          loading: false,
+          files: [],
+          detail: null,
+          error: "Nilai dan bukti belum dapat dimuat.",
+          saving: false,
+        });
+      }
     }
+  };
+
+  const closeReview = () => {
+    if (decisionPending.current) return;
+    reviewRequest.current += 1;
+    setReview(null);
+  };
+
+  const decide = async (decision, reason) => {
+    if (!review || review.loading || review.error || decisionPending.current)
+      return;
+    decisionPending.current = true;
+    const submission = review.submission;
     const body = new FormData();
     body.set("keputusan", decision);
     if (reason) body.set("alasan", reason);
+    setReview((current) => current && { ...current, saving: true });
     try {
       const result = await endpoints.verifikasiUsulan(submission.id, body);
       notifyOk(`Usulan ${result.status.toLowerCase()}.`);
+      setReview(null);
       refresh();
     } catch (error) {
       notify(error.message);
+      setReview((current) => current && { ...current, saving: false });
+    } finally {
+      decisionPending.current = false;
     }
   };
 
@@ -191,7 +272,7 @@ export default function AdminPage() {
     return (
       <LoginShell>
         <form
-          className="panel role-login"
+          className="portal-surface role-login"
           data-uji="form-masuk"
           onSubmit={login}
         >
@@ -269,7 +350,7 @@ export default function AdminPage() {
   if (!me)
     return (
       <LoginShell>
-        <div className="panel role-login session-loading">
+        <div className="portal-surface role-login session-loading">
           <b>Memeriksa sesi login</b>
           <span>Mohon tunggu sebentar...</span>
         </div>
@@ -279,10 +360,16 @@ export default function AdminPage() {
   const indikatorTerpilih = catalog.find(
     (x) => x.id_indikator === draft.id_indikator,
   );
+  const bagianPeran = BAGIAN_PERAN[me.peran] || [];
+  const bagianQuery = new URLSearchParams(location.search).get("bagian");
+  const bagianAktif = bagianPeran.some(([id]) => id === bagianQuery)
+    ? bagianQuery
+    : bagianPeran[0]?.[0];
 
   const submitValue = async (event) => {
     event.preventDefault();
-    /* Periode kini dipilih lewat SmartSelect yang tidak ikut validasi bawaan
+    if (operatorStep !== 2 || submittingValue) return;
+    /* Periode dipilih lewat Combobox yang tidak ikut validasi bawaan
        browser: tanpa penjagaan ini usulan berkala terkirim sebagai nilai
        tahunan karena periodenya kosong. */
     if (
@@ -299,6 +386,7 @@ export default function AdminPage() {
     // wajib disimpan di sini, sebelum await pertama, supaya .reset() di bawah
     // tidak melempar galat pada elemen yang sudah null.
     const form = event.currentTarget;
+    setSubmittingValue(true);
     try {
       const body = new FormData(form);
       // Pilihan "Tahunan" mengirim string kosong; server membacanya sebagai tanpa periode.
@@ -315,10 +403,40 @@ export default function AdminPage() {
         catatan: "",
       });
       form.reset();
+      setOperatorStep(1);
+      setBuktiNames([]);
       refresh();
     } catch (error) {
       notify(error.message);
+    } finally {
+      setSubmittingValue(false);
     }
+  };
+
+  const reviewValue = (event) => {
+    const form = event.currentTarget.form;
+    const source = form.elements.namedItem("sumber");
+    source.setCustomValidity(
+      source.value.trim() ? "" : "Isi sumber/instansi pemberi data.",
+    );
+    if (!draft.id_indikator) {
+      notify("Pilih indikator lebih dulu.");
+      form.querySelector("[aria-label='Indikator yang dikirim']")?.focus();
+      return;
+    }
+    if (
+      periodeBelumDipilih({
+        jenis: draft.jenis,
+        pilihanPeriode: indikatorTerpilih?.pilihan_periode,
+        periode: draft.periode,
+      })
+    ) {
+      notify("Pilih periode rilis lebih dulu untuk indikator berkala ini.");
+      form.querySelector("[aria-label='Periode rilis']")?.focus();
+      return;
+    }
+    if (!form.reportValidity()) return;
+    setOperatorStep(2);
   };
 
   const createAccount = async (event) => {
@@ -389,7 +507,7 @@ export default function AdminPage() {
     return (
       <LoginShell>
         <form
-          className="panel role-login"
+          className="portal-surface role-login"
           data-uji="form-ganti-sandi"
           onSubmit={changeOwnPassword}
         >
@@ -399,14 +517,9 @@ export default function AdminPage() {
             desc="Akun ini masih memakai kata sandi awal. Gantilah sebelum membuka ruang kerja."
           />
           {message && (
-            <div className={`notice ${messageTone}`} data-uji="pesan">
-              {messageTone === "success" ? (
-                <CheckCircle2 size={17} />
-              ) : (
-                <Info size={17} />
-              )}
+            <PortalNotice tone={messageTone} data-uji="pesan">
               {message}
-            </div>
+            </PortalNotice>
           )}
           <input
             name="password_lama"
@@ -437,54 +550,47 @@ export default function AdminPage() {
   /* Ruang kerja tidak memakai pita kepala halaman. Identitas dan peran sudah
      terbaca di bilah atas, dan pita biru setinggi 300px hanya mendorong isian
      yang justru jadi alasan orang membuka halaman ini. `bare` melewatinya. */
-  /* Judul tab sudah dipasang usePageTitle di atas, jadi Shell tidak diberi
-     `title` di sini — kalau diberi, ia akan menimpanya dengan nilai yang sama
-     lewat jalur kedua. */
   return (
-    <Shell active={RUTE.masuk} bare>
+    <Shell active={RUTE.masuk} title="Ruang Kerja" bare>
       {message && (
-        <div className={`notice ${messageTone}`} data-uji="pesan">
-          {messageTone === "success" ? (
-            <CheckCircle2 size={17} />
-          ) : (
-            <Info size={17} />
-          )}
+        <PortalNotice tone={messageTone} data-uji="pesan">
           {message}
-        </div>
+        </PortalNotice>
       )}
 
-      {me?.peran === "OPERATOR" && (
-        <nav className="operator-menu panel" aria-label="Menu operator">
-          <a href={`${ke(RUTE.masuk)}?bagian=input-satuan`}>
-            <PencilLine size={18} aria-hidden="true" />
+      <nav
+        className="operator-menu portal-surface portal-workspace-nav"
+        aria-label="Bagian ruang kerja"
+      >
+        {bagianPeran.map(([id, label]) => (
+          <a
+            key={id}
+            href={`${ke(RUTE.masuk)}?bagian=${id}`}
+            aria-current={bagianAktif === id ? "page" : undefined}
+          >
             <span>
-              <b>Input satuan</b>
-              <small>Kirim satu nilai indikator</small>
+              <b>{label}</b>
+              {id === "verifikasi-satuan" && (
+                <small>
+                  {
+                    submissions.filter(
+                      (item) => item.status === "MENUNGGU_VERIFIKASI",
+                    ).length
+                  }{" "}
+                  menunggu
+                </small>
+              )}
             </span>
           </a>
-          <a href={`${ke(RUTE.masuk)}?bagian=import-massal`}>
-            <FileSpreadsheet size={18} aria-hidden="true" />
-            <span>
-              <b>Import massal</b>
-              <small>Template Pemenuhan Data</small>
-            </span>
-          </a>
-          <a href={`${ke(RUTE.masuk)}?bagian=riwayat`}>
-            <History size={18} aria-hidden="true" />
-            <span>
-              <b>Riwayat usulan</b>
-              <small>Pantau status pengiriman</small>
-            </span>
-          </a>
-        </nav>
-      )}
+        ))}
+      </nav>
 
       {me?.peran === "ADMIN" && (
         <>
           <section className="workspace-grid">
             <Reveal
               as="form"
-              className="panel role-form"
+              className="portal-surface role-form"
               data-uji="form-akun"
               onSubmit={createAccount}
             >
@@ -501,7 +607,7 @@ export default function AdminPage() {
                 placeholder="Kata sandi awal (min. 12 karakter)"
                 required
               />
-              <SmartSelect
+              <Combobox
                 name="peran"
                 value={accountRole}
                 onChange={setAccountRole}
@@ -521,7 +627,7 @@ export default function AdminPage() {
                     </div>
                   </>
                 ) : (
-                  <SmartSelect
+                  <Combobox
                     name="wilayah_kode"
                     options={regions.map((x) => ({
                       value: x.kode,
@@ -534,7 +640,12 @@ export default function AdminPage() {
               <button>Buat akun</button>
             </Reveal>
 
-            <Reveal as="section" delay={60} className="panel role-summary">
+            <Reveal
+              as="section"
+              id="ringkasan"
+              delay={60}
+              className="portal-surface role-summary"
+            >
               <span className="kicker">Ringkasan akses</span>
               <h2>{users.length} akun terdaftar</h2>
               <div className="role-counts">
@@ -552,7 +663,12 @@ export default function AdminPage() {
             </Reveal>
           </section>
 
-          <Panel delay={40} kicker="Pengguna" title="Daftar akun dan akses">
+          <Panel
+            id="pengguna"
+            delay={40}
+            kicker="Pengguna"
+            title="Daftar akun dan akses"
+          >
             <div className="table-scroll">
               <table className="workspace-table">
                 <thead>
@@ -597,7 +713,9 @@ export default function AdminPage() {
             </div>
           </Panel>
 
-          <UnggahExcelPanel onNotify={notify} onSelesai={refresh} />
+          <div id="unggah-master">
+            <UnggahExcelPanel onNotify={notify} onSelesai={refresh} />
+          </div>
         </>
       )}
 
@@ -605,7 +723,7 @@ export default function AdminPage() {
         <section id="input-satuan" className="workspace-grid operator-grid">
           <Reveal
             as="form"
-            className="panel role-form"
+            className="portal-surface role-form"
             data-uji="form-usulan"
             onSubmit={submitValue}
           >
@@ -614,108 +732,223 @@ export default function AdminPage() {
               title="Kirim data indikator"
               desc="Koreksi angka dibuat sebagai usulan baru agar riwayat lama tidak hilang."
             />
-            <SmartSelect
-              name="id_indikator"
-              value={draft.id_indikator}
-              onChange={(value) =>
-                setDraft({ ...draft, id_indikator: value, periode: "" })
-              }
-              options={catalog.map((x) => ({
-                value: x.id_indikator,
-                label: x.nama_indikator,
-                code: x.kode_indikator,
-              }))}
-              ariaLabel="Indikator yang dikirim"
-              placeholder="Pilih indikator"
-              emptyText="Tidak ada indikator yang cocok"
-            />
-            {/* Target kab/kota memang diisi operator (spec 2026-09-02); wilayahnya
-              tetap terkunci ke wilayah akun di sisi server. */}
-            <SmartSelect
-              name="jenis"
-              value={draft.jenis}
-              onChange={(value) =>
-                setDraft({ ...draft, jenis: value, periode: "" })
-              }
-              options={[
-                { value: "realisasi", label: "Realisasi" },
-                { value: "target", label: "Target" },
-              ]}
-              ariaLabel="Jenis nilai"
-            />
-            <div className="form-pair">
-              <input
-                name="tahun"
-                type="number"
-                min="2000"
-                max="2045"
-                value={draft.tahun}
-                onChange={(e) => setDraft({ ...draft, tahun: e.target.value })}
-                required
-              />
-              <PilihanPeriode
-                pilihan={
-                  draft.jenis === "target"
-                    ? []
-                    : indikatorTerpilih?.pilihan_periode || []
-                }
-                value={draft.periode}
-                onChange={(periode) => setDraft({ ...draft, periode })}
-              />
-            </div>
-            <div className="form-pair">
-              <input
-                name="nilai"
-                type="number"
-                step="any"
-                value={draft.nilai}
-                onChange={(e) => setDraft({ ...draft, nilai: e.target.value })}
-                placeholder={
-                  draft.jenis === "target" ? "Nilai target" : "Nilai realisasi"
-                }
-                required
-              />
-              <input
-                name="sumber"
-                value={draft.sumber}
-                onChange={(e) => setDraft({ ...draft, sumber: e.target.value })}
-                placeholder="Sumber/instansi pemberi data"
-                required
-              />
-            </div>
-            {indikatorTerpilih && (
+            <p className="form-hint">
+              Langkah {operatorStep} dari 2 ·{" "}
+              {operatorStep === 1 ? "Isi data" : "Tinjau usulan"}
+            </p>
+            <FieldGroup
+              className="operator-form-step"
+              hidden={operatorStep !== 1}
+            >
+              <Field data-invalid={!draft.id_indikator}>
+                <FieldLabel htmlFor="usulan-indikator">Indikator</FieldLabel>
+                <Combobox
+                  id="usulan-indikator"
+                  name="id_indikator"
+                  value={draft.id_indikator}
+                  onChange={(value) =>
+                    setDraft({ ...draft, id_indikator: value, periode: "" })
+                  }
+                  options={catalog.map((x) => ({
+                    value: x.id_indikator,
+                    label: x.nama_indikator,
+                    code: x.kode_indikator,
+                  }))}
+                  ariaLabel="Indikator yang dikirim"
+                  placeholder="Pilih indikator"
+                  emptyText="Tidak ada indikator yang cocok"
+                />
+              </Field>
+              {/* Wilayah operator tetap dikunci server saat usulan dibuat. */}
+              <Field>
+                <FieldLabel htmlFor="usulan-jenis">Jenis nilai</FieldLabel>
+                <Combobox
+                  id="usulan-jenis"
+                  name="jenis"
+                  value={draft.jenis}
+                  onChange={(value) =>
+                    setDraft({ ...draft, jenis: value, periode: "" })
+                  }
+                  options={[
+                    { value: "realisasi", label: "Realisasi" },
+                    { value: "target", label: "Target" },
+                  ]}
+                  ariaLabel="Jenis nilai"
+                />
+              </Field>
+              <div className="form-pair">
+                <Field>
+                  <FieldLabel htmlFor="usulan-tahun">Tahun</FieldLabel>
+                  <input
+                    id="usulan-tahun"
+                    name="tahun"
+                    type="number"
+                    min="2000"
+                    max="2045"
+                    value={draft.tahun}
+                    onChange={(e) =>
+                      setDraft({ ...draft, tahun: e.target.value })
+                    }
+                    required
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="usulan-periode">
+                    Periode rilis
+                  </FieldLabel>
+                  <PilihanPeriode
+                    id="usulan-periode"
+                    pilihan={
+                      draft.jenis === "target"
+                        ? []
+                        : indikatorTerpilih?.pilihan_periode || []
+                    }
+                    value={draft.periode}
+                    onChange={(periode) => setDraft({ ...draft, periode })}
+                  />
+                </Field>
+              </div>
+              <div className="form-pair">
+                <Field>
+                  <FieldLabel htmlFor="usulan-nilai">Nilai</FieldLabel>
+                  <input
+                    id="usulan-nilai"
+                    name="nilai"
+                    type="number"
+                    step="any"
+                    value={draft.nilai}
+                    onChange={(e) =>
+                      setDraft({ ...draft, nilai: e.target.value })
+                    }
+                    placeholder={
+                      draft.jenis === "target"
+                        ? "Nilai target"
+                        : "Nilai realisasi"
+                    }
+                    required
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="usulan-sumber">
+                    Sumber/instansi pemberi data
+                  </FieldLabel>
+                  <input
+                    id="usulan-sumber"
+                    name="sumber"
+                    value={draft.sumber}
+                    onChange={(e) => {
+                      e.target.setCustomValidity("");
+                      setDraft({ ...draft, sumber: e.target.value });
+                    }}
+                    placeholder="Sumber/instansi pemberi data"
+                    required
+                  />
+                </Field>
+              </div>
+              {indikatorTerpilih && (
+                <small className="form-hint">
+                  {keteranganSatuan(indikatorTerpilih.satuan)}
+                </small>
+              )}
               <small className="form-hint">
-                {keteranganSatuan(indikatorTerpilih.satuan)}
+                Untuk indikator berkala, kirim tiap rilis sebagai satu usulan.
+                Dasbor otomatis memakai rilis terakhir yang telah disetujui.
               </small>
+              <Field>
+                <FieldLabel htmlFor="usulan-catatan">
+                  Catatan atau alasan koreksi
+                </FieldLabel>
+                <textarea
+                  id="usulan-catatan"
+                  name="catatan"
+                  value={draft.catatan}
+                  onChange={(e) =>
+                    setDraft({ ...draft, catatan: e.target.value })
+                  }
+                  placeholder="Catatan atau alasan koreksi"
+                />
+              </Field>
+              <Field className="file-field">
+                <FieldLabel htmlFor="usulan-bukti">
+                  Bukti dukung wajib
+                </FieldLabel>
+                <input
+                  id="usulan-bukti"
+                  name="bukti"
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png,.xlsx"
+                  multiple
+                  required
+                  onChange={(event) =>
+                    setBuktiNames(
+                      Array.from(event.target.files || [], (file) => file.name),
+                    )
+                  }
+                />
+                <small>
+                  Surat permintaan, balasan OPD, publikasi, atau dokumen
+                  pendukung. Maksimal 10 MB/file.
+                </small>
+              </Field>
+            </FieldGroup>
+            {operatorStep === 1 ? (
+              <button type="button" onClick={reviewValue}>
+                Tinjau usulan
+              </button>
+            ) : (
+              <Card className="portal-operator-review">
+                <CardHeader>
+                  <CardTitle>Periksa sebelum dikirim</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <dl>
+                    <div>
+                      <dt>Indikator</dt>
+                      <dd>{indikatorTerpilih?.nama_indikator}</dd>
+                    </div>
+                    <div>
+                      <dt>Jenis dan waktu</dt>
+                      <dd>
+                        {draft.jenis} · {draft.tahun}
+                        {draft.periode ? ` · periode ${draft.periode}` : ""}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Nilai</dt>
+                      <dd>{draft.nilai}</dd>
+                    </div>
+                    <div>
+                      <dt>Sumber</dt>
+                      <dd>{draft.sumber}</dd>
+                    </div>
+                    <div>
+                      <dt>Bukti</dt>
+                      <dd>{buktiNames.join(", ")}</dd>
+                    </div>
+                  </dl>
+                  <div className="row-actions">
+                    <button
+                      type="button"
+                      onClick={() => setOperatorStep(1)}
+                      disabled={submittingValue}
+                    >
+                      Kembali mengedit
+                    </button>
+                    <button type="submit" disabled={submittingValue}>
+                      {submittingValue ? "Mengirim…" : "Kirim untuk disetujui"}
+                    </button>
+                  </div>
+                </CardContent>
+              </Card>
             )}
-            <small className="form-hint">
-              Untuk indikator berkala, kirim tiap rilis sebagai satu usulan.
-              Dasbor otomatis memakai rilis terakhir yang telah disetujui.
-            </small>
-            <textarea
-              name="catatan"
-              value={draft.catatan}
-              onChange={(e) => setDraft({ ...draft, catatan: e.target.value })}
-              placeholder="Catatan atau alasan koreksi"
-            />
-            <label className="file-field">
-              <span>Bukti dukung wajib</span>
-              <input
-                name="bukti"
-                type="file"
-                accept=".pdf,.jpg,.jpeg,.png,.xlsx"
-                multiple
-                required
-              />
-              <small>
-                Surat permintaan, balasan OPD, publikasi, atau dokumen
-                pendukung. Maksimal 10 MB/file.
-              </small>
-            </label>
-            <button>Kirim untuk disetujui</button>
           </Reveal>
 
-          <Reveal as="section" delay={60} className="panel role-summary">
+          <Reveal
+            as="section"
+            id="ringkasan"
+            delay={60}
+            className="portal-surface role-summary"
+          >
             <span className="kicker">Alur operator</span>
             <h2>Input → bukti → verifikasi</h2>
             <OperatorFlow />
@@ -725,6 +958,7 @@ export default function AdminPage() {
 
       {(me?.peran === "VERIFIKATOR" || me?.peran === "ADMIN") && (
         <Panel
+          id={me?.peran === "VERIFIKATOR" ? "verifikasi-satuan" : "antrean"}
           delay={40}
           className="verification-queue"
           kicker="Antrean verifikasi"
@@ -744,7 +978,7 @@ export default function AdminPage() {
             rows={submissions}
             canDecide={me?.peran === "VERIFIKATOR"}
             onEvidence={loadEvidence}
-            onDecision={decide}
+            onReview={openReview}
           />
         </Panel>
       )}
@@ -777,13 +1011,18 @@ export default function AdminPage() {
       )}
 
       {(me?.peran === "OPERATOR" || me?.peran === "VERIFIKATOR") && (
-        <div id="import-massal">
+        <div
+          id={
+            me?.peran === "VERIFIKATOR" ? "verifikasi-massal" : "import-massal"
+          }
+        >
           <ImportMassal me={me} onNotify={notify} onSelesai={refresh} />
         </div>
       )}
 
       {me?.peran === "ADMIN" && (
         <Panel
+          id="audit"
           delay={40}
           kicker="Audit nilai"
           title="Jejak perubahan terverifikasi"
@@ -817,54 +1056,54 @@ export default function AdminPage() {
         </Panel>
       )}
 
-      {me?.peran === "ADMIN" && <IndikatorManager />}
-
-      {evidence && (
-        <div
-          className="evidence-modal"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setEvidence(null)}
-        >
-          <div onClick={(e) => e.stopPropagation()}>
-            <header>
-              <div>
-                <span>Bukti dukung usulan #{evidence.submission.id}</span>
-                <h3>
-                  {evidence.submission.id_indikator} ·{" "}
-                  {evidence.submission.wilayah}
-                </h3>
-              </div>
-              <button onClick={() => setEvidence(null)} aria-label="Tutup">
-                ×
-              </button>
-            </header>
-            {evidence.files.length ? (
-              evidence.files.map((file) => (
-                <button
-                  className="evidence-file"
-                  key={file.id}
-                  onClick={() => openEvidence(file)}
-                >
-                  <Eye size={18} />
-                  <span>
-                    <b>{file.nama_file}</b>
-                    <small>
-                      {Math.ceil(file.ukuran / 1024)} KB · {file.mime_type}
-                    </small>
-                  </span>
-                </button>
-              ))
-            ) : (
-              <EmptyState
-                icon={FileWarning}
-                compact
-                title="Belum ada bukti dukung"
-              />
-            )}
-          </div>
+      {me?.peran === "ADMIN" && (
+        <div id="indikator">
+          <IndikatorManager />
         </div>
       )}
+
+      <Dialog
+        open={Boolean(evidence)}
+        onOpenChange={(open) => {
+          if (!open) setEvidence(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              Bukti dukung usulan #{evidence?.submission.id}
+            </DialogTitle>
+            <DialogDescription>
+              {evidence?.submission.id_indikator} ·{" "}
+              {evidence?.submission.wilayah}
+            </DialogDescription>
+          </DialogHeader>
+          {evidence?.files.length ? (
+            evidence.files.map((file) => (
+              <button
+                className="evidence-file"
+                type="button"
+                key={file.id}
+                onClick={() => openEvidence(file)}
+              >
+                <Eye size={18} />
+                <span>
+                  <b>{file.nama_file}</b>
+                  <small>
+                    {Math.ceil(file.ukuran / 1024)} KB · {file.mime_type}
+                  </small>
+                </span>
+              </button>
+            ))
+          ) : (
+            <EmptyState
+              icon={FileWarning}
+              compact
+              title="Belum ada bukti dukung"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
       {passwordUser && (
         <PasswordResetModal
           user={passwordUser}
@@ -872,6 +1111,36 @@ export default function AdminPage() {
           onSubmit={resetPassword}
         />
       )}
+      <SubmissionReviewDialog
+        submission={review?.submission}
+        files={review?.files}
+        detail={review?.detail}
+        loading={review?.loading}
+        error={review?.error}
+        saving={review?.saving}
+        onClose={closeReview}
+        onRestoreFocus={() => {
+          const target = reviewTrigger.current?.isConnected
+            ? reviewTrigger.current
+            : document.querySelector('.operator-menu [aria-current="page"]');
+          target?.focus();
+        }}
+        onDecision={decide}
+        onEvidence={async (file) => {
+          if (!review) return;
+          const response = await endpoints.berkasBukti(
+            review.submission.id,
+            file.id,
+          );
+          if (!response.ok) {
+            notify("File bukti tidak dapat dibuka.");
+            return;
+          }
+          const url = URL.createObjectURL(await response.blob());
+          window.open(url, "_blank", "noopener,noreferrer");
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+        }}
+      />
     </Shell>
   );
 }

@@ -216,7 +216,6 @@ describe("UnggahExcelPanel", () => {
     const setujui = vi
       .spyOn(endpoints, "setujuiUnggahan")
       .mockResolvedValue({ status: "DISETUJUI" });
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     const selesai = vi.fn();
     render(<UnggahExcelPanel onNotify={() => {}} onSelesai={selesai} />);
     await act(async () => {});
@@ -227,6 +226,10 @@ describe("UnggahExcelPanel", () => {
     );
     await act(async () =>
       wadah.querySelector('[data-uji="tombol-setujui"]').click(),
+    );
+    expect(setujui).not.toHaveBeenCalled();
+    await act(async () =>
+      document.querySelector('[data-uji="konfirmasi-setujui"]').click(),
     );
 
     expect(setujui).toHaveBeenCalledWith(7);
@@ -242,7 +245,6 @@ describe("UnggahExcelPanel", () => {
     const setujui = vi
       .spyOn(endpoints, "setujuiUnggahan")
       .mockResolvedValue({ status: "DISETUJUI" });
-    vi.spyOn(window, "confirm").mockReturnValue(false);
     render(<UnggahExcelPanel onNotify={() => {}} />);
     await act(async () => {});
 
@@ -252,6 +254,9 @@ describe("UnggahExcelPanel", () => {
     );
     await act(async () =>
       wadah.querySelector('[data-uji="tombol-setujui"]').click(),
+    );
+    await act(async () =>
+      document.querySelector('[role="alertdialog"] button').click(),
     );
 
     expect(setujui).not.toHaveBeenCalled();

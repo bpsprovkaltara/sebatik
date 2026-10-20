@@ -1,8 +1,7 @@
 /* ============================================================================
    SEBATIK — Status gulir halaman
    ----------------------------------------------------------------------------
-   Helper non-generic: dipindah dari ui.jsx agar barrel itu tinggal primitif
-   generik yang menunggu cutover shadcn. Isi dan perilaku tidak berubah.
+   Status gulir untuk navigasi yang melekat.
    ========================================================================== */
 
 import { useEffect, useState } from "react";

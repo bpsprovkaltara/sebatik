@@ -1,4 +1,4 @@
-import { EmptyState } from "../../ui";
+import { EmptyState } from "../ui/async-state";
 import { Eye, ListChecks } from "lucide-react";
 import { dateText, fmt } from "../../lib/format";
 
@@ -6,7 +6,7 @@ export function SubmissionTable({
   rows,
   canDecide = false,
   onEvidence,
-  onDecision,
+  onReview,
   onCorrect,
 }) {
   return (
@@ -43,8 +43,13 @@ export function SubmissionTable({
               </td>
               <td>
                 <button
+                  type="button"
                   className="evidence-button"
-                  onClick={() => onEvidence(row)}
+                  onClick={(event) =>
+                    canDecide
+                      ? onReview(row, event.currentTarget)
+                      : onEvidence(row)
+                  }
                 >
                   <Eye size={14} />
                   {row.jumlah_bukti} file
@@ -65,18 +70,11 @@ export function SubmissionTable({
                 {canDecide && row.status === "MENUNGGU_VERIFIKASI" ? (
                   <div className="row-actions">
                     <button
-                      className="approve"
-                      data-uji="setujui-usulan"
-                      onClick={() => onDecision(row, "DISETUJUI")}
+                      type="button"
+                      data-uji="tinjau-usulan"
+                      onClick={(event) => onReview(row, event.currentTarget)}
                     >
-                      Setujui
-                    </button>
-                    <button
-                      className="reject"
-                      data-uji="tolak-usulan"
-                      onClick={() => onDecision(row, "DITOLAK")}
-                    >
-                      Tolak
+                      Tinjau
                     </button>
                   </div>
                 ) : onCorrect && row.status !== "MENUNGGU_VERIFIKASI" ? (

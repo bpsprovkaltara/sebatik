@@ -49,3 +49,8 @@ class BuktiLengkap(BuktiRingkas):
 
 class DaftarBuktiResponse(BaseModel):
     data: list[BuktiLengkap]
+
+
+class NilaiSaatIniResponse(BaseModel):
+    nilai: float | None = None
+    nilai_teks: str | None = None

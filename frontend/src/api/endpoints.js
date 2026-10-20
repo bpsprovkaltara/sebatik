@@ -56,6 +56,8 @@ export const kirimUsulan = (form) =>
   request(`${V1}/admin/usulan`, { method: "POST", body: form, ...wajib });
 export const buktiUsulan = (id) =>
   request(`${V1}/admin/usulan/${id}/bukti`, wajib);
+export const nilaiSaatIniUsulan = (id) =>
+  request(`${V1}/admin/usulan/${id}/nilai-saat-ini`, wajib);
 export const berkasBukti = (usulanId, buktiId) =>
   requestMentah(`${V1}/admin/usulan/${usulanId}/bukti/${buktiId}`);
 export const verifikasiUsulan = (id, form) =>

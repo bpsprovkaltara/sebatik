@@ -17,7 +17,6 @@ import { tick, tekan } from "../../test-utils/radix";
 vi.mock("../../context/AuthContext", () => ({
   useAuth: () => ({ token: null, profil: null, keluar: vi.fn() }),
 }));
-vi.mock("../../theme", () => ({ useTheme: () => ["terang", vi.fn()] }));
 
 let container, root;
 beforeEach(() => {

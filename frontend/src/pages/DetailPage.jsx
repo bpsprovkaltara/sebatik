@@ -1,11 +1,11 @@
 import { RUTE, ke } from "../lib/rute";
 import * as endpoints from "../api/endpoints";
-import { chartTheme, useTheme } from "../theme";
+import { chartTheme } from "../theme";
 import { seriesColor } from "../tokens";
 import { TooltipCard } from "../components/charts/TooltipCard";
-import { ChartSkeleton, Panel, VizLegend } from "../ui";
+import { ChartSkeleton, EmptyState } from "../components/ui/async-state";
 import { Reveal } from "../components/motion/Reveal";
-import { ArrowLeft, Download } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Download, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
@@ -13,39 +13,105 @@ import {
   CartesianGrid,
   ComposedChart,
   Line,
-  ResponsiveContainer,
-  Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 import { CapaianBadge } from "../components/charts/CapaianBadge";
 import { Shell } from "../components/layout/Shell";
+import { Alert, AlertDescription, AlertTitle } from "../components/ui/alert";
+import { LatestValueCard } from "../components/charts/LatestValueCard";
+import { VizPanel } from "../components/charts/VizPanel";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "../components/ui/card";
+import {
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+} from "../components/ui/chart";
 import { valueLabel } from "../lib/format";
 
 export default function DetailPage() {
   /* id dibaca dari rute, bukan diteruskan pemanggil: halaman ini kini menjadi
      tujuan router, bukan komponen yang dipilih manual oleh App. */
   const { id } = useParams();
-  const [item, setItem] = useState(null);
-  const [theme] = useTheme();
-  const ct = chartTheme(theme);
+  const [hasil, setHasil] = useState({ status: "loading", id, item: null });
+  const [retry, setRetry] = useState(0);
+  const ct = chartTheme();
 
   useEffect(() => {
-    endpoints.detailIndikator(id).then(setItem);
-  }, [id]);
+    let cancelled = false;
+    if (!/^(ISV|IUP)-\d{3}$/.test(id || "")) {
+      setHasil({ status: "not-found", id, item: null });
+      return;
+    }
+    setHasil({ status: "loading", id, item: null });
+    endpoints
+      .detailIndikator(id)
+      .then((item) => {
+        if (!cancelled) setHasil({ status: "ready", id, item });
+      })
+      .catch((error) => {
+        if (!cancelled)
+          setHasil({
+            status: error.status === 404 ? "not-found" : "failed",
+            id,
+            item: null,
+          });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id, retry]);
 
-  if (!item)
+  if (hasil.id !== id || hasil.status !== "ready")
     return (
       <Shell
-        active={RUTE.capaian}
+        active={RUTE.indikator}
         title="Detail Indikator"
-        subtitle="Memuat rincian indikator..."
+        subtitle="Rincian indikator dan data terverifikasi"
       >
-        <div className="panel">
-          <ChartSkeleton height={300} />
-        </div>
+        {hasil.id !== id || hasil.status === "loading" ? (
+          <div
+            className="portal-surface"
+            role="status"
+            aria-label="Memuat indikator"
+          >
+            <ChartSkeleton height={300} />
+          </div>
+        ) : hasil.status === "not-found" ? (
+          <section className="portal-state-card">
+            <EmptyState
+              title="Indikator tidak ditemukan"
+              desc="Periksa tautan indikator atau kembali ke daftar Jelajah Indikator."
+            />
+            <a href={ke(RUTE.indikator)} className="button-link">
+              <ArrowLeft size={16} /> Kembali ke Jelajah Indikator
+            </a>
+          </section>
+        ) : (
+          <Alert variant="destructive" className="portal-state-card">
+            <AlertTriangle size={18} />
+            <AlertTitle>Rincian belum dapat dimuat</AlertTitle>
+            <AlertDescription>
+              Coba lagi beberapa saat. Data indikator tidak berubah.
+            </AlertDescription>
+            <button
+              type="button"
+              className="button-link"
+              onClick={() => setRetry((value) => value + 1)}
+            >
+              <RotateCcw size={16} /> Coba lagi
+            </button>
+          </Alert>
+        )}
       </Shell>
     );
+
+  const item = hasil.item;
 
   const years = [...new Set(item.nilai.map((x) => x.tahun))].sort();
   const chart = years.map((t) => ({
@@ -55,23 +121,43 @@ export default function DetailPage() {
     target: item.nilai.find((x) => x.tahun === t && x.jenis === "target")
       ?.nilai,
   }));
+  const previous = item.tren
+    ?.filter((point) => point.tahun < item.tahun_terakhir_realisasi)
+    .at(-1);
+  const difference =
+    typeof item.nilai_terakhir === "number" &&
+    typeof previous?.nilai === "number"
+      ? item.nilai_terakhir - previous.nilai
+      : null;
+  const cardItem = {
+    ...item,
+    kode: [item.id_indikator],
+    nilai: item.nilai_terakhir,
+    tahun: item.tahun_terakhir_realisasi,
+    target: item.target_tahun_sama,
+    perubahan: difference,
+    arah_perubahan: difference > 0 ? "NAIK" : difference < 0 ? "TURUN" : null,
+    pembanding_label: previous ? `Tahun ${previous.tahun}` : null,
+    label_periode: item.tahun_terakhir_realisasi
+      ? `Tahun ${item.tahun_terakhir_realisasi}`
+      : null,
+  };
 
   return (
     <Shell
-      active={RUTE.capaian}
-      title="Detail Indikator"
-      subtitle={`${item.id_indikator} · ${item.nama_indikator}`}
+      active={RUTE.indikator}
+      title={item.nama_indikator}
+      subtitle={`${item.id_indikator} · ${item.kelompok}`}
     >
-      <a href={ke(RUTE.capaian)} className="back">
-        <ArrowLeft size={15} /> Kembali ke daftar
+      <a href={ke(RUTE.indikator)} className="back">
+        <ArrowLeft size={15} /> Kembali ke Jelajah Indikator
       </a>
 
-      <Reveal as="section" className="panel detail-head">
+      <Reveal as="section" className="portal-surface detail-head">
         <div>
           <span className={`category ${item.kategori.toLowerCase()}`}>
-            {item.kategori}
+            {item.id_indikator}
           </span>
-          <h2>{item.nama_indikator}</h2>
           <p>
             {item.kelompok} · Arah baik {item.arah_baik}
           </p>
@@ -79,168 +165,188 @@ export default function DetailPage() {
         <CapaianBadge status={item.status_capaian} />
       </Reveal>
 
-      <Panel delay={60} kicker="Seri waktu" title="Realisasi dan target">
-        <ResponsiveContainer width="100%" height={340}>
-          {/* Perlakuan sama dengan grafik utama di penjelajah indikator: capaian
+      <section className="detail-latest">
+        <h2>Angka Terbaru</h2>
+        <LatestValueCard item={cardItem} />
+      </section>
+
+      <VizPanel
+        label="Realisasi dan Target"
+        summary="Seri realisasi terverifikasi dan target tercatat per tahun."
+        config={{
+          realisasi: { label: "Realisasi", color: seriesColor(0) },
+          target: { label: "Target", color: seriesColor(2) },
+        }}
+        table={{
+          columns: [
+            { key: "tahun", label: "Tahun" },
+            { key: "realisasi", label: "Realisasi" },
+            { key: "target", label: "Target" },
+          ],
+          rows: chart.map((point) => ({
+            key: point.tahun,
+            tahun: point.tahun,
+            realisasi: valueLabel(point.realisasi, null, item.satuan),
+            target: valueLabel(point.target, null, item.satuan),
+          })),
+        }}
+      >
+        {/* Perlakuan sama dengan grafik utama di penjelajah indikator: capaian
             berisi, acuan tipis, tidak ada garis putus-putus. */}
-          <ComposedChart
-            data={chart}
-            margin={{ top: 12, right: 20, left: 0, bottom: 4 }}
-          >
-            <defs>
-              <linearGradient id="grad-detail" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="0%"
-                  stopColor={seriesColor(0, theme)}
-                  stopOpacity={0.26}
-                />
-                <stop
-                  offset="100%"
-                  stopColor={seriesColor(0, theme)}
-                  stopOpacity={0}
-                />
-              </linearGradient>
-            </defs>
-            <CartesianGrid stroke={ct.grid} vertical={false} />
-            <XAxis
-              dataKey="tahun"
-              tick={{ fontSize: 11.5, fill: ct.axis }}
-              axisLine={false}
-              tickLine={false}
-            />
-            <YAxis
-              tick={{ fontSize: 11.5, fill: ct.axis }}
-              axisLine={false}
-              tickLine={false}
-            />
-            <Tooltip
-              cursor={{ stroke: ct.baseline, strokeWidth: 1 }}
-              content={
-                <TooltipCard
-                  formatter={(v) => valueLabel(v, null, item.satuan)}
-                />
-              }
-            />
-            <Line
-              dataKey="target"
-              name="Target"
-              type="monotone"
-              stroke={seriesColor(2, theme)}
-              strokeWidth={1.75}
-              dot={{
-                r: 2.5,
-                fill: ct.surface,
-                stroke: seriesColor(2, theme),
-                strokeWidth: 1.75,
-              }}
-              activeDot={{ r: 5, strokeWidth: 2, stroke: ct.surface }}
-              animationDuration={ct.motion}
-            />
-            <Area
-              dataKey="realisasi"
-              name="Realisasi"
-              type="monotone"
-              stroke={seriesColor(0, theme)}
-              strokeWidth={2.75}
-              fill="url(#grad-detail)"
-              dot={{
-                r: 3.5,
-                fill: ct.surface,
-                stroke: seriesColor(0, theme),
-                strokeWidth: 2,
-              }}
-              activeDot={{ r: 6, strokeWidth: 2.5, stroke: ct.surface }}
-              animationDuration={ct.motion}
-            />
-          </ComposedChart>
-        </ResponsiveContainer>
-        <VizLegend
-          items={[
-            { label: "Realisasi", color: seriesColor(0, theme), shape: "line" },
-            { label: "Target", color: seriesColor(2, theme), shape: "line" },
-          ]}
-        />
-      </Panel>
+        <ComposedChart
+          data={chart}
+          margin={{ top: 12, right: 20, left: 0, bottom: 4 }}
+        >
+          <defs>
+            <linearGradient id="grad-detail" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={seriesColor(0)} stopOpacity={0.26} />
+              <stop offset="100%" stopColor={seriesColor(0)} stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid stroke={ct.grid} vertical={false} />
+          <XAxis
+            dataKey="tahun"
+            tick={{ fontSize: 11.5, fill: ct.axis }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <YAxis
+            tick={{ fontSize: 11.5, fill: ct.axis }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <ChartTooltip
+            cursor={{ stroke: ct.baseline, strokeWidth: 1 }}
+            content={
+              <TooltipCard
+                formatter={(v) => valueLabel(v, null, item.satuan)}
+              />
+            }
+          />
+          <Line
+            dataKey="target"
+            name="Target"
+            type="monotone"
+            stroke={seriesColor(2)}
+            strokeWidth={1.75}
+            dot={{
+              r: 2.5,
+              fill: ct.surface,
+              stroke: seriesColor(2),
+              strokeWidth: 1.75,
+            }}
+            activeDot={{ r: 5, strokeWidth: 2, stroke: ct.surface }}
+            animationDuration={ct.motion}
+          />
+          <Area
+            dataKey="realisasi"
+            name="Realisasi"
+            type="monotone"
+            stroke={seriesColor(0)}
+            strokeWidth={2.75}
+            fill="url(#grad-detail)"
+            dot={{
+              r: 3.5,
+              fill: ct.surface,
+              stroke: seriesColor(0),
+              strokeWidth: 2,
+            }}
+            activeDot={{ r: 6, strokeWidth: 2.5, stroke: ct.surface }}
+            animationDuration={ct.motion}
+          />
+          <ChartLegend content={<ChartLegendContent />} />
+        </ComposedChart>
+      </VizPanel>
 
       <div className="detail-columns">
-        <Panel delay={40} kicker="Dokumentasi" title="Metadata indikator">
-          {[
-            ["Definisi", item.metadata?.definisi],
-            ["Rumus perhitungan", item.metadata?.rumus_mentah],
-            ["Interpretasi", item.metadata?.interpretasi],
-            ["Sumber data", item.metadata?.sumber_data],
-            ["Frekuensi", item.metadata?.frekuensi],
-          ].map(([k, v]) => (
-            <details key={k}>
-              <summary>{k}</summary>
-              <p>{v || "Belum tersedia"}</p>
-            </details>
-          ))}
-        </Panel>
-
-        <Panel
-          delay={80}
-          className="governance"
-          kicker="Tanggung jawab"
-          title="Tata kelola"
-        >
-          <dl>
-            <dt>Penghasil</dt>
-            <dd>{item.penghasil || "-"}</dd>
-            <dt>K/L pengampu</dt>
-            <dd>{item.kl_pengampu || "-"}</dd>
-            <dt>OPD penanggung jawab</dt>
-            <dd>{item.opd_penanggung_jawab || "-"}</dd>
-            <dt>Tim PJK</dt>
-            <dd>{item.tim_pjk || "-"}</dd>
-          </dl>
-          {[
-            ["Metadata", item.link_metadata],
-            ["Publikasi", item.link_publikasi],
-            ["Data mentah", item.link_data],
-          ]
-            .filter((x) => x[1])
-            .map((x) => (
-              <a key={x[0]} href={x[1]} target="_blank" rel="noreferrer">
-                {x[0]} (tautan luar)
-              </a>
+        <Card className="portal-card">
+          <CardHeader>
+            <CardTitle>
+              <h2>Metadata Indikator</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {[
+              ["Definisi", item.metadata?.definisi],
+              ["Rumus perhitungan", item.metadata?.rumus_mentah],
+              ["Interpretasi", item.metadata?.interpretasi],
+              ["Sumber data", item.metadata?.sumber_data],
+              ["Frekuensi", item.metadata?.frekuensi],
+            ].map(([k, v]) => (
+              <details key={k}>
+                <summary>{k}</summary>
+                <p>{v || "Belum tersedia"}</p>
+              </details>
             ))}
-        </Panel>
+          </CardContent>
+        </Card>
+
+        <Card className="portal-card governance">
+          <CardHeader>
+            <CardTitle>
+              <h2>Tata Kelola</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <dl>
+              <dt>Penghasil</dt>
+              <dd>{item.penghasil || "-"}</dd>
+              <dt>K/L pengampu</dt>
+              <dd>{item.kl_pengampu || "-"}</dd>
+              <dt>OPD penanggung jawab</dt>
+              <dd>{item.opd_penanggung_jawab || "-"}</dd>
+              <dt>Tim PJK</dt>
+              <dd>{item.tim_pjk || "-"}</dd>
+            </dl>
+            {[
+              ["Metadata", item.link_metadata],
+              ["Publikasi", item.link_publikasi],
+              ["Data mentah", item.link_data],
+            ]
+              .filter((x) => x[1])
+              .map((x) => (
+                <a key={x[0]} href={x[1]} target="_blank" rel="noreferrer">
+                  {x[0]} (tautan luar)
+                </a>
+              ))}
+          </CardContent>
+        </Card>
       </div>
 
-      <Panel
-        delay={40}
-        kicker="Rincian angka"
-        title="Tabel nilai"
-        actions={
+      <Card className="portal-card">
+        <CardHeader className="portal-card-heading">
+          <CardTitle>
+            <h2>Tabel Nilai</h2>
+          </CardTitle>
           <a className="button-link" href={`/api/v1/indikator/${id}/unduh.csv`}>
             <Download size={15} /> Unduh indikator
           </a>
-        }
-      >
-        <div className="table-scroll">
-          <table className="value-table">
-            <thead>
-              <tr>
-                <th>Tahun</th>
-                <th>Jenis</th>
-                <th>Nilai</th>
-                <th>Sumber</th>
-              </tr>
-            </thead>
-            <tbody>
-              {item.nilai.map((x, i) => (
-                <tr key={i}>
-                  <td className="mono">{x.tahun}</td>
-                  <td>{x.jenis}</td>
-                  <td className="mono">{x.nilai ?? "Belum Tersedia"}</td>
-                  <td>{x.sumber_sheet}</td>
+        </CardHeader>
+        <CardContent>
+          <div className="table-scroll">
+            <table className="value-table">
+              <thead>
+                <tr>
+                  <th>Tahun</th>
+                  <th>Jenis</th>
+                  <th>Nilai</th>
+                  <th>Sumber</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Panel>
+              </thead>
+              <tbody>
+                {item.nilai.map((x, i) => (
+                  <tr key={i}>
+                    <td className="mono">{x.tahun}</td>
+                    <td>{x.jenis}</td>
+                    <td className="mono">{x.nilai ?? "Belum tersedia"}</td>
+                    <td>{x.sumber_sheet}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
     </Shell>
   );
 }
