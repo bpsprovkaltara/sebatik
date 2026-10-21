@@ -1,4 +1,4 @@
-import { RUTE } from "../lib/rute";
+import { RUTE, konteksEvaluasi } from "../lib/rute";
 import * as endpoints from "../api/endpoints";
 import { chartTheme } from "../theme";
 import { seriesColor } from "../tokens";
@@ -209,7 +209,7 @@ export default function CapaianPage() {
     >
       <AnalysisNav
         active={RUTE.capaian}
-        params={Object.fromEntries(validParams())}
+        params={konteksEvaluasi(location.search)}
       />
       {error && (
         <div className="error">

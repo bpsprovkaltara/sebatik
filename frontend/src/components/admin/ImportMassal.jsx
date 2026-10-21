@@ -21,6 +21,14 @@ import {
 import { Checkbox } from "../ui/checkbox";
 import { ScrollArea } from "../ui/scroll-area";
 import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../ui/table";
+import {
   berkasBuktiMassal,
   buktiUsulanMassal,
   daftarUsulanMassal,
@@ -72,29 +80,29 @@ function bukaBerkas(blob, namaBerkas) {
 function TabelDiff({ baris, uji }) {
   const tampil = baris.slice(0, BATAS_BARIS);
   return (
-    <div className="overflow-auto overscroll-x-contain" data-uji={uji}>
-      <table className="workspace-table">
-        <thead>
-          <tr>
-            <th>Indikator</th>
-            <th>Tahun</th>
-            <th>Jenis</th>
-            <th>Lama</th>
-            <th>Baru</th>
-            <th>Asal nilai lama</th>
-          </tr>
-        </thead>
-        <tbody>
+    <div data-uji={uji}>
+      <Table className="workspace-table">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Indikator</TableHead>
+            <TableHead>Tahun</TableHead>
+            <TableHead>Jenis</TableHead>
+            <TableHead>Lama</TableHead>
+            <TableHead>Baru</TableHead>
+            <TableHead>Asal nilai lama</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {tampil.map((item) => (
-            <tr key={`${item.id}-${item.tahun}-${item.jenis}`}>
-              <td>
+            <TableRow key={`${item.id}-${item.tahun}-${item.jenis}`}>
+              <TableCell>
                 <b>{item.id}</b>
-              </td>
-              <td>{item.tahun}</td>
-              <td>{item.jenis}</td>
-              <td>{angka(item.lama)}</td>
-              <td>{angka(item.baru ?? item.nilai)}</td>
-              <td>
+              </TableCell>
+              <TableCell>{item.tahun}</TableCell>
+              <TableCell>{item.jenis}</TableCell>
+              <TableCell>{angka(item.lama)}</TableCell>
+              <TableCell>{angka(item.baru ?? item.nilai)}</TableCell>
+              <TableCell>
                 {/* Baris yang sama sekali baru belum punya nilai lama, jadi ia tidak
                     berasal dari mana pun — hanya baris berubah yang punya asal. */}
                 {item.asal ? (
@@ -104,11 +112,11 @@ function TabelDiff({ baris, uji }) {
                 ) : (
                   <small>master/ETL</small>
                 )}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
       {baris.length > tampil.length && (
         <p className="form-hint">
           … dan {baris.length - tampil.length} baris lainnya
@@ -562,36 +570,36 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
         {bolehMemutus ? "Antrean batch" : "Riwayat batch"}
       </h4>
       {antrean.length ? (
-        <div className="overflow-auto overscroll-x-contain">
-          <table className="workspace-table">
-            <thead>
-              <tr>
-                <th>Berkas</th>
-                <th>Wilayah</th>
-                <th>Diunggah</th>
-                <th>Isi</th>
-                <th>Status</th>
-                {bolehMemutus && <th>Aksi</th>}
-              </tr>
-            </thead>
-            <tbody>
+        <div>
+          <Table className="workspace-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Berkas</TableHead>
+                <TableHead>Wilayah</TableHead>
+                <TableHead>Diunggah</TableHead>
+                <TableHead>Isi</TableHead>
+                <TableHead>Status</TableHead>
+                {bolehMemutus && <TableHead>Aksi</TableHead>}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {antrean.map((baris) => (
-                <tr key={baris.id} data-uji={`batch-${baris.id}`}>
-                  <td>
+                <TableRow key={baris.id} data-uji={`batch-${baris.id}`}>
+                  <TableCell>
                     <FileSpreadsheet size={14} /> {baris.nama_file_asli}
                     <small>
                       Batch #{baris.id} · {baris.jumlah_bukti} bukti ·{" "}
                       {baris.oleh || "sistem"}
                     </small>
-                  </td>
-                  <td>{baris.wilayah_kode}</td>
-                  <td>{dateText(baris.diunggah_pada)}</td>
-                  <td>
+                  </TableCell>
+                  <TableCell>{baris.wilayah_kode}</TableCell>
+                  <TableCell>{dateText(baris.diunggah_pada)}</TableCell>
+                  <TableCell>
                     {baris.ringkasan
                       ? `${baris.ringkasan.nilai} nilai · ${baris.ringkasan.berubah} berubah`
                       : "—"}
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <span
                       className={`submission-status ${baris.status.toLowerCase()}`}
                     >
@@ -600,9 +608,9 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
                     {baris.alasan_penolakan && (
                       <small>Alasan: {baris.alasan_penolakan}</small>
                     )}
-                  </td>
+                  </TableCell>
                   {bolehMemutus && (
-                    <td>
+                    <TableCell>
                       <button
                         type="button"
                         data-uji="lihat-batch"
@@ -610,12 +618,12 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
                       >
                         Lihat pratinjau
                       </button>
-                    </td>
+                    </TableCell>
                   )}
-                </tr>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       ) : (
         <Empty className="min-h-40 gap-3 p-4">

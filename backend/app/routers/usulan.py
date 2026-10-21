@@ -11,7 +11,6 @@ from sqlalchemy.orm import Session
 from ..deps import get_session, id_terautentikasi, wajib_peran
 from ..models import Peran, StatusVerifikasi
 from ..repositories import indikator as repo_indikator
-from ..repositories import nilai as repo_nilai
 from ..repositories import tata_kelola as repo_tata_kelola
 from ..repositories import wilayah as repo_wilayah
 from ..repositories.pengguna import ProfilPengguna
@@ -135,13 +134,10 @@ def nilai_saat_ini_usulan(
     session: Session = Depends(get_session),
 ) -> dict[str, float | str | None]:
     """Bandingkan usulan dengan fakta terbit pada kunci yang persis sama."""
-    if pengguna.wilayah_kode != svc_verifikasi.KODE_PROVINSI:
-        raise HTTPException(403, "Hanya verifikator provinsi yang dapat meninjau usulan")
-    usulan = _usulan_dapat_diakses(session, pengguna, usulan_id)
-    nilai = repo_nilai.ambil_tepat(
-        session, usulan.id_indikator, usulan.wilayah_kode, usulan.tahun, usulan.jenis, usulan.periode
-    )
-    return {"nilai": nilai.nilai if nilai else None, "nilai_teks": nilai.nilai_teks if nilai else None}
+    hasil = svc_verifikasi.nilai_saat_ini(session, usulan_id=usulan_id, wilayah_verifikator=pengguna.wilayah_kode)
+    if isinstance(hasil, Penolakan):
+        raise HTTPException(hasil.kode, hasil.pesan)
+    return hasil
 
 
 @router.get("/admin/usulan/{usulan_id}/bukti", response_model=DaftarBuktiResponse)

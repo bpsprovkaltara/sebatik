@@ -94,6 +94,20 @@ def test_evaluasi_mempertahankan_konteks_dan_tabel_data(halaman):
     expect(halaman).to_have_url(re.compile(r"wilayah_kode=6501"))
 
 
+def test_konteks_tahun_dan_wilayah_bertahan_saat_kembali_dari_analitik(halaman):
+    halaman.goto("/#/capaian?indikator=ISV-001&tahun=2024&wilayah_kode=6501")
+    expect(halaman.get_by_role("heading", name="Evaluasi Capaian", level=1)).to_be_visible()
+    nav = halaman.get_by_role("navigation", name="Mode evaluasi")
+    nav.get_by_role("link", name="Insight").click()
+    expect(halaman).to_have_url(re.compile(r"tahun=2024"))
+    halaman.get_by_role("navigation", name="Mode evaluasi").get_by_role("link", name="Analitik").click()
+    nav = halaman.get_by_role("navigation", name="Mode evaluasi")
+    nav.get_by_role("link", name="Capaian").click()
+    expect(halaman).to_have_url(re.compile(r"indikator=ISV-001"))
+    expect(halaman).to_have_url(re.compile(r"tahun=2024"))
+    expect(halaman).to_have_url(re.compile(r"wilayah_kode=6501"))
+
+
 @pytest.mark.parametrize("width,height", [(1440, 1000), (390, 844)])
 @pytest.mark.parametrize(
     "route,title",

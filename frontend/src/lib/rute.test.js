@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { RUTE, alihkanTautanLama, ke, keDenganQuery, keDetail } from "./rute";
+import {
+  RUTE,
+  alihkanTautanLama,
+  ke,
+  keDenganQuery,
+  keDetail,
+  konteksEvaluasi,
+} from "./rute";
 
 describe("bentuk href", () => {
   it("menambahkan pagar di depan jalur", () => {
@@ -46,6 +53,24 @@ describe("href berparameter", () => {
     expect(keDenganQuery(RUTE.validitas, { indikator: "" })).toBe(
       "#/validitas",
     );
+  });
+});
+
+describe("konteks navigasi evaluasi", () => {
+  it("membawa bentuk query sah sebelum opsi API tersedia", () => {
+    expect(
+      konteksEvaluasi("?indikator=ISV-001&tahun=2024&wilayah_kode=6501&foo=x"),
+    ).toEqual({ indikator: "ISV-001", tahun: "2024", wilayah_kode: "6501" });
+  });
+
+  it("membuang bentuk yang tidak sah", () => {
+    expect(
+      konteksEvaluasi("?indikator=SALAH&tahun=2200&wilayah_kode=7501"),
+    ).toEqual({
+      indikator: undefined,
+      tahun: undefined,
+      wilayah_kode: undefined,
+    });
   });
 });
 

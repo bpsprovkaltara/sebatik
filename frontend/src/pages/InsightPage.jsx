@@ -1,4 +1,4 @@
-import { RUTE } from "../lib/rute";
+import { RUTE, konteksEvaluasi } from "../lib/rute";
 import * as endpoints from "../api/endpoints";
 import { chartTheme } from "../theme";
 import { seriesColor } from "../tokens";
@@ -108,12 +108,17 @@ export default function InsightPage() {
     const params = new URLSearchParams();
     const queryIndicator = current.get("indikator");
     const queryRegion = current.get("wilayah_kode");
+    const queryYear = current.get("tahun");
     if (
       data?.indikator_makro.some((item) => item.id_indikator === queryIndicator)
     )
       params.set("indikator", queryIndicator);
     if (data?.wilayah_opsi.some((item) => item.kode === queryRegion))
       params.set("wilayah_kode", queryRegion);
+    // Insight tidak memilih tahun, tetapi Capaian tetap dapat memvalidasinya
+    // saat pengguna kembali lewat navigasi Evaluasi.
+    if (/^(19|20)\d{2}$|^2100$/.test(queryYear || ""))
+      params.set("tahun", queryYear);
     return params;
   };
   const updateQuery = (key, value, clearIndicator = false) => {
@@ -136,7 +141,7 @@ export default function InsightPage() {
     >
       <AnalysisNav
         active={RUTE.insight}
-        params={Object.fromEntries(validParams())}
+        params={konteksEvaluasi(location.search)}
       />
       {error && (
         <div className="error">

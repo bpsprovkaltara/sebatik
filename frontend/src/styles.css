@@ -4197,9 +4197,12 @@ input[type="file"]::file-selector-button {
 }
 .metadata-values {
   margin-top: var(--sp-5);
-  max-height: 340px;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
+}
+.metadata-values > div {
+  max-height: 340px;
+  overscroll-behavior-x: contain;
 }
 .metadata-values table {
   min-width: 680px;

@@ -42,6 +42,22 @@ export const keDenganQuery = (jalur, params = {}) => {
   return isi ? `#${jalur}?${isi}` : `#${jalur}`;
 };
 
+/* Navigasi antar mode harus siap sebelum daftar indikator dan wilayah selesai
+   dimuat. Halaman tujuan memeriksa apakah nilai ini benar-benar tersedia. */
+export const konteksEvaluasi = (search) => {
+  const query = new URLSearchParams(search);
+  const indikator = query.get("indikator");
+  const wilayah = query.get("wilayah_kode");
+  const tahun = query.get("tahun");
+  return {
+    indikator: /^(?:(?:ISV|IUP)-)?\d{3}$/.test(indikator || "")
+      ? indikator
+      : undefined,
+    wilayah_kode: /^65(?:\d{2})?$/.test(wilayah || "") ? wilayah : undefined,
+    tahun: /^(?:19|20)\d{2}$|^2100$/.test(tahun || "") ? tahun : undefined,
+  };
+};
+
 /* Tautan lama tanpa garis miring ('#capaian') masih beredar di penanda buku dan
    dokumen. Peta ini memindahkannya ke bentuk baru sekali di awal muat, supaya
    tautan yang sudah tersebar tidak mati. */

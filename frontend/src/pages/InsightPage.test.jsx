@@ -113,6 +113,16 @@ async function renderAt(path) {
 }
 
 describe("Insight Wilayah", () => {
+  it("membawa filter ke mode lain saat API belum menjawab", async () => {
+    endpoints.insight.mockReturnValue(new Promise(() => {}));
+    await renderAt("/insight?indikator=ISV-001&tahun=2024&wilayah_kode=6501");
+    expect(
+      container
+        .querySelector("nav[aria-label='Mode evaluasi'] a[href^='#/analitik']")
+        .getAttribute("href"),
+    ).toBe("#/analitik?indikator=ISV-001&tahun=2024&wilayah_kode=6501");
+  });
+
   it("memakai judul, remah roti, dan tidak menulis pilihan default", async () => {
     await renderAt("/insight?indikator=SALAH&foo=x");
     expect(container.querySelector("h1").textContent).toBe("Insight Wilayah");

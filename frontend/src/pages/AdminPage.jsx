@@ -206,18 +206,19 @@ export default function AdminPage() {
     }
   };
 
-  const openEvidence = async (file) => {
-    const response = await endpoints.berkasBukti(
-      evidence.submission.id,
-      file.id,
-    );
-    if (!response.ok) {
+  const openEvidence = async (submissionId, file) => {
+    try {
+      const response = await endpoints.berkasBukti(submissionId, file.id);
+      if (!response.ok) {
+        notify("File bukti tidak dapat dibuka.");
+        return;
+      }
+      const url = URL.createObjectURL(await response.blob());
+      window.open(url, "_blank", "noopener,noreferrer");
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch {
       notify("File bukti tidak dapat dibuka.");
-      return;
     }
-    const url = URL.createObjectURL(await response.blob());
-    window.open(url, "_blank", "noopener,noreferrer");
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
 
   const openReview = async (submission, trigger) => {
@@ -1166,7 +1167,7 @@ export default function AdminPage() {
                 className="evidence-file"
                 type="button"
                 key={file.id}
-                onClick={() => openEvidence(file)}
+                onClick={() => openEvidence(evidence.submission.id, file)}
               >
                 <Eye size={18} />
                 <span>
@@ -1215,24 +1216,9 @@ export default function AdminPage() {
         }}
         onApprove={() => decide("DISETUJUI", "")}
         onReject={(reason) => decide("DITOLAK", reason)}
-        onOpenEvidence={async (file) => {
-          if (!review) return;
-          try {
-            const response = await endpoints.berkasBukti(
-              review.submission.id,
-              file.id,
-            );
-            if (!response.ok) {
-              notify("File bukti tidak dapat dibuka.");
-              return;
-            }
-            const url = URL.createObjectURL(await response.blob());
-            window.open(url, "_blank", "noopener,noreferrer");
-            setTimeout(() => URL.revokeObjectURL(url), 60000);
-          } catch {
-            notify("File bukti tidak dapat dibuka.");
-          }
-        }}
+        onOpenEvidence={(file) =>
+          review && openEvidence(review.submission.id, file)
+        }
       />
     </Shell>
   );

@@ -41,6 +41,14 @@ import {
   CardTitle,
 } from "../components/ui/card";
 import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../components/ui/table";
+import {
   ChartLegend,
   ChartLegendContent,
   ChartTooltip,
@@ -350,28 +358,28 @@ export default function DetailPage() {
           </a>
         </CardHeader>
         <CardContent>
-          <div className="overflow-auto overscroll-x-contain">
-            <table className="value-table">
-              <thead>
-                <tr>
-                  <th>Tahun</th>
-                  <th>Jenis</th>
-                  <th>Nilai</th>
-                  <th>Sumber</th>
-                </tr>
-              </thead>
-              <tbody>
-                {item.nilai.map((x, i) => (
-                  <tr key={i}>
-                    <td className="mono">{x.tahun}</td>
-                    <td>{x.jenis}</td>
-                    <td className="mono">{x.nilai ?? "Belum tersedia"}</td>
-                    <td>{x.sumber_sheet}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table className="value-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Tahun</TableHead>
+                <TableHead>Jenis</TableHead>
+                <TableHead>Nilai</TableHead>
+                <TableHead>Sumber</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {item.nilai.map((x, i) => (
+                <TableRow key={i}>
+                  <TableCell className="mono">{x.tahun}</TableCell>
+                  <TableCell>{x.jenis}</TableCell>
+                  <TableCell className="mono">
+                    {x.nilai ?? "Belum tersedia"}
+                  </TableCell>
+                  <TableCell>{x.sumber_sheet}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
     </Shell>

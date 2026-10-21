@@ -14,6 +14,15 @@ import {
 import * as endpoints from "../api/endpoints";
 import { RUTE, ke } from "../lib/rute";
 import { Combobox } from "@/components/ui/combobox";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../components/ui/table";
 import { CariIndikator } from "../components/home/CariIndikator";
 import { LatestValueCard } from "../components/charts/LatestValueCard";
 import { IlustrasiKaltara } from "../components/home/IlustrasiKaltara";
@@ -384,44 +393,44 @@ function SasaranVisi({ items, tahun }) {
           Evaluasi Capaian <ChevronRight size={16} aria-hidden="true" />
         </a>
       </div>
-      <table className="bx-table">
-        <caption className="sr-only">
+      <Table className="bx-table">
+        <TableCaption className="sr-only">
           Realisasi terbaru hingga {tahun} dan target {tahun} indikator sasaran
           visi
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Indikator</th>
-            <th scope="col" className="bx-num">
+        </TableCaption>
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col">Indikator</TableHead>
+            <TableHead scope="col" className="bx-num">
               Realisasi Terbaru
-            </th>
-            <th scope="col" className="bx-num">
+            </TableHead>
+            <TableHead scope="col" className="bx-num">
               Target {tahun}
-            </th>
-          </tr>
-        </thead>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
         {Object.entries(kelompok).map(([nama, daftar]) => (
-          <tbody key={nama}>
-            <tr className="bx-group">
-              <th scope="colgroup" colSpan={3}>
+          <TableBody key={nama}>
+            <TableRow className="bx-group">
+              <TableHead scope="colgroup" colSpan={3}>
                 {nama}
-              </th>
-            </tr>
+              </TableHead>
+            </TableRow>
             {daftar.map((x) => {
               const ada = hasNumber(x.nilai) || Boolean(x.nilai_teks);
               return (
-                <tr key={x.id_indikator}>
-                  <th scope="row">
+                <TableRow key={x.id_indikator}>
+                  <TableHead scope="row">
                     <a href={keIndikator(x.id_indikator)}>
                       {stripUnit(x.nama_indikator)}
                     </a>
                     <small>{keteranganSatuan(x.satuan)}</small>
-                  </th>
+                  </TableHead>
                   {/* Server dapat mengisi celah tahun dengan angka terakhir
                     (mis. IBEI 2024 pada tabel 2025). Periode asli selalu
                     ditulis di bawah angkanya, supaya angka lama tidak terbaca
                     sebagai realisasi tahun yang dipilih. */}
-                  <td
+                  <TableCell
                     className={`bx-num${ada ? "" : " is-empty"}`}
                     data-label="Realisasi Terbaru"
                   >
@@ -439,21 +448,21 @@ function SasaranVisi({ items, tahun }) {
                         {periode(x.label_periode)}
                       </small>
                     )}
-                  </td>
-                  <td
+                  </TableCell>
+                  <TableCell
                     className={`bx-num${hasNumber(x.target) || x.target_teks ? "" : " is-empty"}`}
                     data-label={`Target ${tahun}`}
                   >
                     {hasNumber(x.target) || x.target_teks
                       ? valueLabel(x.target, x.target_teks, x.satuan)
                       : "Belum tersedia"}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               );
             })}
-          </tbody>
+          </TableBody>
         ))}
-      </table>
+      </Table>
     </section>
   );
 }

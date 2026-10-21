@@ -9,6 +9,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../ui/table";
 import { BlockMath } from "react-katex";
 import "katex/dist/katex.min.css";
 
@@ -127,48 +135,48 @@ export function MetadataModal({ item, onClose }) {
           ))}
         </div>
         <FormulaCard meta={meta} />
-        <div className="overflow-auto overscroll-x-contain metadata-values">
-          <table className="value-table">
-            <thead>
-              <tr>
-                <th>Tahun</th>
-                <th>Realisasi</th>
-                <th>Target</th>
-                <th>Satuan/catatan</th>
-              </tr>
-            </thead>
-            <tbody>
+        <div className="metadata-values">
+          <Table className="value-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Tahun</TableHead>
+                <TableHead>Realisasi</TableHead>
+                <TableHead>Target</TableHead>
+                <TableHead>Satuan/catatan</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {years.map((year) => {
                 const actual = value(year, "realisasi"),
                   target = value(year, "target");
                 return (
-                  <tr key={year}>
-                    <td>{year}</td>
-                    <td>
+                  <TableRow key={year}>
+                    <TableCell>{year}</TableCell>
+                    <TableCell>
                       {valueLabel(
                         actual?.nilai,
                         actual?.nilai_teks,
                         item.satuan,
                       )}
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       {valueLabel(
                         target?.nilai,
                         target?.nilai_teks,
                         item.satuan,
                       )}
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       {item.satuan ||
                         actual?.satuan_catatan ||
                         target?.satuan_catatan ||
                         "—"}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
           {!years.length && (
             <p className="metadata-empty-inline">
               Data angka realisasi dan target belum tersedia.

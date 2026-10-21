@@ -61,6 +61,23 @@ def lingkup_wilayah(*, peran: str, wilayah_operator: str | None, wilayah_diminta
     return wilayah_operator if peran == Peran.OPERATOR else wilayah_diminta
 
 
+def nilai_saat_ini(
+    session: Session, *, usulan_id: int, wilayah_verifikator: str | None
+) -> dict[str, float | str | None] | Penolakan:
+    """Fakta terbit pada kunci usulan, hanya untuk verifikator provinsi."""
+    if wilayah_verifikator != KODE_PROVINSI:
+        return Penolakan(403, "Hanya verifikator provinsi yang dapat meninjau usulan")
+    usulan = repo_tata_kelola.ambil_usulan(session, usulan_id)
+    if usulan is None:
+        return Penolakan(404, "Usulan tidak ditemukan")
+    if usulan.wilayah_kode is None:
+        return {"nilai": None, "nilai_teks": None}
+    nilai = repo_nilai.ambil_tepat(
+        session, usulan.id_indikator, usulan.wilayah_kode, usulan.tahun, usulan.jenis, usulan.periode
+    )
+    return {"nilai": nilai.nilai if nilai else None, "nilai_teks": nilai.nilai_teks if nilai else None}
+
+
 def periksa_keputusan(
     *,
     keputusan: str,

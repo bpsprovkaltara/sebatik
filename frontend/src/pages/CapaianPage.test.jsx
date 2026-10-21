@@ -118,6 +118,16 @@ async function renderAt(path) {
 }
 
 describe("halaman Evaluasi Capaian", () => {
+  it("membawa filter ke mode lain saat opsi belum menjawab", async () => {
+    endpoints.capaianExplorer.mockReturnValue(new Promise(() => {}));
+    await renderAt("/capaian?indikator=ISV-001&tahun=2024&wilayah_kode=6501");
+    expect(
+      container
+        .querySelector("nav[aria-label='Mode evaluasi'] a[href^='#/insight']")
+        .getAttribute("href"),
+    ).toBe("#/insight?indikator=ISV-001&tahun=2024&wilayah_kode=6501");
+  });
+
   it("memakai judul dan remah roti serta tidak menulis default ke URL", async () => {
     await renderAt("/capaian");
     expect(container.querySelector("h1").textContent).toBe("Evaluasi Capaian");

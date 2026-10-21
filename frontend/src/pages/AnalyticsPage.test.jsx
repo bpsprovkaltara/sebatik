@@ -87,6 +87,16 @@ async function renderAt(path) {
 }
 
 describe("Analitik Lanjutan", () => {
+  it("membawa filter ke mode lain saat daftar indikator belum menjawab", async () => {
+    endpoints.capaian.mockReturnValue(new Promise(() => {}));
+    await renderAt("/analitik?indikator=ISV-001&tahun=2024&wilayah_kode=6501");
+    expect(
+      container
+        .querySelector("nav[aria-label='Mode evaluasi'] a[href^='#/capaian']")
+        .getAttribute("href"),
+    ).toBe("#/capaian?indikator=ISV-001&tahun=2024&wilayah_kode=6501");
+  });
+
   it("menyembunyikan Pearson untuk kurang dari empat tahun dan menjaga URL awal", async () => {
     await renderAt("/analitik?indikator=SALAH&foo=x");
     expect(container.querySelector("h1").textContent).toBe("Analitik Lanjutan");

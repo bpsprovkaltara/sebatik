@@ -1,4 +1,4 @@
-import { RUTE } from "../lib/rute";
+import { RUTE, konteksEvaluasi } from "../lib/rute";
 import * as endpoints from "../api/endpoints";
 import { chartTheme } from "../theme";
 import { capaianColor, seriesColor } from "../tokens";
@@ -142,9 +142,16 @@ export default function AnalyticsPage() {
   );
   const validParams = () => {
     const params = new URLSearchParams();
-    const requested = new URLSearchParams(location.search).get("indikator");
+    const current = new URLSearchParams(location.search);
+    const requested = current.get("indikator");
+    const region = current.get("wilayah_kode");
+    const year = current.get("tahun");
     if (cards.some((item) => item.id_indikator === requested))
       params.set("indikator", requested);
+    // Analitik tidak memfilter wilayah/tahun. Bawa bentuk query yang sah;
+    // Capaian memeriksa keanggotaan wilayah dan tahun saat rute dibuka.
+    if (/^65(?:\d{2})?$/.test(region || "")) params.set("wilayah_kode", region);
+    if (/^(19|20)\d{2}$|^2100$/.test(year || "")) params.set("tahun", year);
     return params;
   };
   const chooseIndicator = (value) => {
@@ -166,7 +173,7 @@ export default function AnalyticsPage() {
     >
       <AnalysisNav
         active={RUTE.analitik}
-        params={Object.fromEntries(validParams())}
+        params={konteksEvaluasi(location.search)}
       />
       {error && (
         <div className="error">
