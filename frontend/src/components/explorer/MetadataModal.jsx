@@ -1,7 +1,22 @@
-import { AlertTriangle, Info, X } from "lucide-react";
-import { useEffect } from "react";
+import { AlertTriangle } from "lucide-react";
 import { valueLabel } from "../../lib/format";
 import { ProseText } from "../content/ProseText";
+import { PortalNotice } from "../layout/PortalNotice";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../ui/table";
 import { BlockMath } from "react-katex";
 import "katex/dist/katex.min.css";
 
@@ -90,11 +105,6 @@ function FormulaCard({ meta }) {
 }
 
 export function MetadataModal({ item, onClose }) {
-  useEffect(() => {
-    const close = (e) => e.key === "Escape" && onClose();
-    addEventListener("keydown", close);
-    return () => removeEventListener("keydown", close);
-  }, [onClose]);
   if (!item) return null;
   const meta = item.metadata || {};
   const years = [...new Set((item.nilai || []).map((x) => x.tahun))].sort(
@@ -103,33 +113,18 @@ export function MetadataModal({ item, onClose }) {
   const value = (year, kind) =>
     item.nilai.find((x) => x.tahun === year && x.jenis === kind);
   return (
-    <div
-      className="metadata-modal-backdrop"
-      role="presentation"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <section
-        className="metadata-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="metadata-title"
-      >
-        <header>
-          <div>
-            <span>
-              {item.kategori} · {item.id_indikator}
-            </span>
-            <h2 id="metadata-title">{item.nama_indikator}</h2>
-          </div>
-          <button onClick={onClose} aria-label="Tutup metadata">
-            <X size={20} />
-          </button>
-        </header>
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="metadata-modal !max-w-[1040px]">
+        <DialogHeader>
+          <DialogDescription>
+            {item.kategori} · {item.id_indikator}
+          </DialogDescription>
+          <DialogTitle>{item.nama_indikator}</DialogTitle>
+        </DialogHeader>
         {!item.metadata_tersedia && (
-          <div className="notice warning">
-            <Info size={17} />
+          <PortalNotice tone="warning">
             Metadata RPJPD belum tersedia untuk indikator ini.
-          </div>
+          </PortalNotice>
         )}
         <div className="metadata-grid">
           {FIELDS.map(([label, key]) => (
@@ -140,55 +135,55 @@ export function MetadataModal({ item, onClose }) {
           ))}
         </div>
         <FormulaCard meta={meta} />
-        <div className="table-scroll metadata-values">
-          <table className="value-table">
-            <thead>
-              <tr>
-                <th>Tahun</th>
-                <th>Realisasi</th>
-                <th>Target</th>
-                <th>Satuan/catatan</th>
-              </tr>
-            </thead>
-            <tbody>
+        <div className="metadata-values">
+          <Table className="value-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="numeric-cell">Tahun</TableHead>
+                <TableHead className="numeric-cell">Realisasi</TableHead>
+                <TableHead className="numeric-cell">Target</TableHead>
+                <TableHead>Satuan/catatan</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {years.map((year) => {
                 const actual = value(year, "realisasi"),
                   target = value(year, "target");
                 return (
-                  <tr key={year}>
-                    <td>{year}</td>
-                    <td>
+                  <TableRow key={year}>
+                    <TableCell className="numeric-cell">{year}</TableCell>
+                    <TableCell className="numeric-cell">
                       {valueLabel(
                         actual?.nilai,
                         actual?.nilai_teks,
                         item.satuan,
                       )}
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell className="numeric-cell">
                       {valueLabel(
                         target?.nilai,
                         target?.nilai_teks,
                         item.satuan,
                       )}
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       {item.satuan ||
                         actual?.satuan_catatan ||
                         target?.satuan_catatan ||
                         "—"}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
           {!years.length && (
-            <p className="empty-inline">
+            <p className="metadata-empty-inline">
               Data angka realisasi dan target belum tersedia.
             </p>
           )}
         </div>
-      </section>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

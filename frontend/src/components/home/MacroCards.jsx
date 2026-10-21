@@ -1,4 +1,5 @@
-import { DeltaPill, SkeletonCard } from "../../ui";
+import { DeltaPill } from "./DeltaPill";
+import { SkeletonCard } from "./SkeletonCard";
 import { CardRail } from "../../components/home/CardRail";
 import {
   keteranganKartu,

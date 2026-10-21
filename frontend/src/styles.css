@@ -2,8 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Bawaan shadcn: garis semua elemen memakai token --border (Ombak), bukan
-   gray-200 bawaan Tailwind — komponen registry memakai class `border` polos. */
+/* Bawaan shadcn: garis semua elemen memakai token --border. */
 @layer base {
   * {
     @apply border-border;
@@ -11,18 +10,11 @@
 }
 
 /* ============================================================================
-   SEBATIK — Sistem Desain "Ombak Kaltara"
+   SEBATIK — token dan komponen lama
    ----------------------------------------------------------------------------
-   Tiga lapis makna:
-     1. DASAR   kanvas netral sejuk dengan aura biru laut Sulawesi
-     2. OMBAK   gerak: data datang bergelombang, tidak muncul serentak
-     3. BATIK   motif kawung sebagai penanda identitas pada permukaan hero
-
    Aturan yang dipegang di seluruh berkas:
      - Ukuran teks terkecil adalah 11px, dan hanya untuk label kapital.
        Teks yang harus dibaca berjalan pada 13-15px.
-     - Setiap warna semantik punya pasangan terang dan gelap yang dipilih,
-       bukan hasil pembalikan otomatis.
      - Hierarki dibangun oleh ruang dan berat huruf lebih dulu, baru warna.
      - Biru adalah warna tema. Hijau HANYA berarti "status baik" dan tidak
        pernah dipakai sebagai hiasan, supaya maknanya tetap tunggal.
@@ -104,7 +96,6 @@
 
   /* Kurva gerak */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-1: 140ms;
   --dur-2: 220ms;
@@ -117,8 +108,7 @@
    2. Palet — mode terang
    -------------------------------------------------------------------------- */
 
-:root,
-:root[data-theme="light"] {
+:root {
   color-scheme: light;
 
   --bg: #f4f8fc;
@@ -169,12 +159,12 @@
   --on-hero: #ffffff;
   --on-hero-dim: #ddf3ff;
 
-  /* Ketersediaan — rampa ordinal satu keluarga: makin pekat makin rinci */
-  --status-kabkota: #c4626b;
-  --status-provinsi: #df7f83;
-  --status-nasional: #febe98;
-  --status-tidak: #fa7472;
-  --status-belum: #a79c95;
+  /* Ketersediaan — biru ordinal untuk tingkat data; abu untuk kekosongan */
+  --status-kabkota: #075d91;
+  --status-provinsi: #137ea9;
+  --status-nasional: #3b91b0;
+  --status-tidak: #647d8a;
+  --status-belum: #8396a1;
 
   /* Capaian — palet status, selalu berdampingan dengan label */
   --capaian-tercapai: #2f855a;
@@ -210,7 +200,7 @@
   --map-stroke: #ffffff;
 
   /* Token semantic shadcn (triplet HSL tanpa pembungkus hsl()) — dipetakan
-     ke palet Ombak, bukan neutral bawaan; dipakai primitive generik lewat
+     ke palet portal; dipakai primitive generik lewat
      pemetaan warna di tailwind.config.js. */
   --background: 210 57.1% 97.3%;
   --foreground: 208.1 29.6% 21.2%;
@@ -237,120 +227,6 @@
   --chart-4: 286.4 54.2% 50.4%;
   --chart-5: 345.5 73.2% 59%;
   --chart-6: 226.4 69.5% 62.7%;
-}
-
-/* ----------------------------------------------------------------------------
-   3. Palet — mode gelap (dipilih, bukan dibalik)
-   -------------------------------------------------------------------------- */
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-
-  --bg: #0d1b26;
-  --bg-mesh-1: rgba(136, 21, 91, 0.22);
-  --bg-mesh-2: rgba(142, 216, 210, 0.1);
-  --bg-mesh-3: rgba(255, 159, 156, 0.09);
-
-  --surface: #152835;
-  --surface-2: #1b3241;
-  --surface-3: #244153;
-  --surface-inset: #10222e;
-
-  --line: #294658;
-  --line-strong: #3b6075;
-  --line-focus: #75c7ef;
-
-  --text: #f2f8fc;
-  --text-2: #c8d9e3;
-  /* Teks redup — dinamai --muted-text karena --muted kini milik token
-     semantic shadcn (permukaan redup). */
-  --muted-text: #94acba;
-  --muted-soft: #718c9c;
-
-  /* Di permukaan gelap warna palet dipakai apa adanya — persik justru
-     paling terbaca di sini, jadi ia yang memegang peran merek. */
-  --brand: #75c7ef;
-  --brand-strong: #a9dfff;
-  --brand-soft: rgba(142, 216, 210, 0.15);
-  --brand-softer: rgba(142, 216, 210, 0.07);
-  --on-brand: #092331;
-
-  --glass: rgba(28, 20, 19, 0.78);
-  --glass-line: rgba(255, 255, 255, 0.07);
-  --scrim: rgba(14, 8, 7, 0.66);
-
-  --e1: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 20px rgba(0, 0, 0, 0.32);
-  --e2: 0 2px 6px rgba(0, 0, 0, 0.45), 0 16px 38px rgba(0, 0, 0, 0.42);
-  --e3: 0 10px 24px rgba(0, 0, 0, 0.48), 0 30px 66px rgba(0, 0, 0, 0.52);
-  --e4: 0 30px 80px rgba(0, 0, 0, 0.66);
-  --e-brand: 0 10px 30px rgba(250, 116, 114, 0.28);
-
-  --hero-1: #063a59;
-  --hero-2: #075d91;
-  --hero-3: #098dc7;
-  --on-hero: #ffffff;
-  --on-hero-dim: #ddf3ff;
-
-  --status-kabkota: #febe98;
-  --status-provinsi: #df7f83;
-  --status-nasional: #c4626b;
-  --status-tidak: #fa7472;
-  --status-belum: #8b7b73;
-
-  --capaian-tercapai: #68d391;
-  --capaian-mendekati: #f6c453;
-  --capaian-perhatian: #fc8181;
-  --capaian-belum: #947888;
-
-  --series-1: #42b8f0;
-  --series-2: #ff9b45;
-  --series-3: #4cc8bb;
-  --series-4: #c66be1;
-  --series-5: #f06b8b;
-  --series-6: #8299f0;
-
-  --trend-up: #68d391;
-  --trend-down: #fc8181;
-  --trend-flat: #947888;
-
-  --info: #8ed8d2;
-  --info-soft: rgba(142, 216, 210, 0.15);
-  --warn: #f6c453;
-  --warn-soft: rgba(246, 196, 83, 0.16);
-  --danger: #fc8181;
-  --danger-soft: rgba(252, 129, 129, 0.16);
-  --success: #68d391;
-  --success-soft: rgba(104, 211, 145, 0.16);
-
-  --map-empty: #362a28;
-  --map-stroke: #221918;
-
-  /* Token semantic shadcn — mode gelap, dipetakan ke palet Ombak. */
-  --background: 206.4 49% 10%;
-  --foreground: 204 62.5% 96.9%;
-  --card: 204.4 43.2% 14.5%;
-  --card-foreground: 204 62.5% 96.9%;
-  --popover: 203.7 41.3% 18%;
-  --popover-foreground: 204 62.5% 96.9%;
-  --primary: 199.7 79.2% 69.8%;
-  --primary-foreground: 201 69% 11.4%;
-  --secondary: 203 39.5% 23.3%;
-  --secondary-foreground: 204 62.5% 96.9%;
-  --muted: 203.7 41.3% 18%;
-  --muted-foreground: 202.1 21.6% 65.5%;
-  --accent: 203 39.5% 23.3%;
-  --accent-foreground: 199.7 79.2% 69.8%;
-  --destructive: 0 95.3% 74.7%;
-  --destructive-foreground: 201 69% 11.4%;
-  --border: 203 36.4% 25.3%;
-  --input: 201.7 33% 34.5%;
-  --ring: 199.7 79.2% 69.8%;
-  --chart-1: 199.3 85.3% 60%;
-  --chart-2: 27.7 100% 63.5%;
-  --chart-3: 173.7 53% 54.1%;
-  --chart-4: 286.3 66.3% 65.1%;
-  --chart-5: 345.6 81.6% 68%;
-  --chart-6: 227.5 78.6% 72.5%;
 }
 
 /* ----------------------------------------------------------------------------
@@ -567,26 +443,6 @@ label {
     opacity: 0;
   }
 }
-@keyframes drift {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(2.5%, -3%, 0) scale(1.06);
-  }
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-@keyframes float-y {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-7px);
-  }
-}
 @keyframes grow-x {
   from {
     transform: scaleX(0);
@@ -616,14 +472,6 @@ label {
     transform: rotate(360deg);
   }
 }
-@keyframes wave-pan {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: 200% 50%;
-  }
-}
 /* Kalimat kepala halaman: naik dari kabur ke tajam, sekali, lalu diam. */
 @keyframes lead-in {
   from {
@@ -637,67 +485,10 @@ label {
     filter: blur(0);
   }
 }
-@keyframes hero-breathe {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: translate3d(2%, -4%, 0) scale(1.1);
-  }
-}
-@keyframes hero-sheen {
-  to {
-    transform: translateX(100%);
-  }
-}
-/* Ombak pembatas antar-bagian: dua lapis yang bergeser mendatar pada laju
-   berbeda, jadi puncaknya saling silang dan tidak pernah tampak berulang. */
-@keyframes wave-drift-a {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-@keyframes wave-drift-b {
-  from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-@keyframes wave-sway-a {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-7px);
-  }
-}
-@keyframes wave-sway-b {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(6px);
-  }
-}
-
 /* Reveal saat elemen masuk viewport */
 .reveal {
   opacity: 0;
   transform: translate3d(0, 20px, 0);
-  transition:
-    opacity var(--dur-4) var(--ease) var(--reveal-delay, 0ms),
-    transform var(--dur-4) var(--ease) var(--reveal-delay, 0ms);
-  will-change: opacity, transform;
 }
 .reveal.is-in {
   opacity: 1;
@@ -717,21 +508,13 @@ label {
   *,
   *::before,
   *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+    animation: none !important;
+    transition: none !important;
   }
   .reveal {
     opacity: 1;
     transform: none;
   }
-}
-
-/* Saat tema ditukar, matikan transisi warna sesaat agar tidak berkedip */
-:root[data-theme-switching] *,
-:root[data-theme-switching] *::before,
-:root[data-theme-switching] *::after {
-  transition: none !important;
 }
 
 /* ----------------------------------------------------------------------------
@@ -793,9 +576,6 @@ main {
   border-bottom-color: var(--glass-line);
   box-shadow: 0 8px 26px rgba(9, 42, 50, 0.06);
 }
-:root[data-theme="dark"] .topbar[data-scrolled="true"] {
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.38);
-}
 
 .scroll-progress {
   position: absolute;
@@ -821,7 +601,6 @@ main {
   color: var(--text);
   flex: 0 0 auto;
   border-radius: var(--r-sm);
-  transition: transform var(--dur-2) var(--ease);
 }
 .brand:hover {
   transform: translateY(-1px);
@@ -860,13 +639,12 @@ main {
   transform-origin: 50% 100%;
 }
 .brand-logo.is-animated:hover .logo-bar {
-  animation: bar-rise var(--dur-4) var(--ease-spring) both;
+  animation: bar-rise var(--dur-4) var(--ease) both;
 }
 .brand-logo.is-animated:hover .logo-bar:nth-of-type(2) {
   animation-delay: 60ms;
 }
 .brand-logo.is-animated:hover .logo-wave {
-  animation: float-y 1.6s var(--ease-inout) infinite;
 }
 
 /* Navigasi utama — pil geser dengan indikator aktif */
@@ -901,27 +679,24 @@ main {
   position: absolute;
   left: 50%;
   bottom: 3px;
-  width: 0;
+  width: 14px;
   height: 2px;
   border-radius: var(--r-pill);
   background: var(--brand);
-  transform: translateX(-50%);
-  transition: width var(--dur-2) var(--ease);
+  transform: translateX(-50%) scaleX(0);
+  transition: transform var(--dur-2) var(--ease);
 }
 .nav-desktop a:hover {
   color: var(--text);
   background: var(--surface);
 }
 .nav-desktop a:hover::after {
-  width: 14px;
+  transform: translateX(-50%) scaleX(1);
 }
 .nav-desktop a.active {
   color: var(--on-brand);
   background: linear-gradient(135deg, var(--series-1), var(--brand-strong));
   box-shadow: var(--e-brand);
-}
-:root[data-theme="dark"] .nav-desktop a.active {
-  color: var(--on-brand);
 }
 .nav-desktop a.active::after {
   width: 0;
@@ -1077,27 +852,6 @@ main {
   background: var(--danger);
 }
 
-.nav-drawer-panel .nav-auth {
-  margin-top: var(--sp-2);
-  padding-top: calc(15px + var(--sp-2));
-  border-top: 1px solid var(--line);
-  border-radius: var(--r-md);
-}
-/* Sama seperti di bilah atas: hanya kendali sesi pertama yang membawa garis
-   pemisah dari daftar halaman di atasnya. */
-.nav-drawer-panel .nav-auth ~ .nav-auth {
-  margin-top: 0;
-  padding-top: 15px;
-  border-top: 0;
-}
-.nav-drawer-panel .nav-auth.is-out {
-  color: var(--danger);
-}
-.nav-drawer-panel .nav-auth.is-out:hover {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-
 .topbar-tools {
   display: flex;
   align-items: center;
@@ -1111,7 +865,7 @@ main {
   margin-left: auto;
 }
 
-.icon-btn {
+.nav-icon-toggle {
   width: 40px;
   height: 40px;
   display: grid;
@@ -1120,112 +874,22 @@ main {
   background: var(--surface);
   border: 1px solid var(--line);
   color: var(--text-2);
-  transition:
-    transform var(--dur-2) var(--ease-spring),
-    color var(--dur-2) var(--ease),
-    border-color var(--dur-2) var(--ease),
-    background var(--dur-2) var(--ease);
 }
-.icon-btn:hover {
+.nav-icon-toggle:hover {
   color: var(--brand);
   border-color: color-mix(in srgb, var(--brand) 40%, var(--line));
   background: var(--brand-softer);
   transform: translateY(-2px);
 }
-.icon-btn:active {
+.nav-icon-toggle:active {
   transform: translateY(0) scale(0.94);
 }
-.icon-btn svg {
-  transition: transform var(--dur-3) var(--ease-spring);
-}
-.icon-btn:hover svg {
+.nav-icon-toggle:hover svg {
   transform: rotate(-14deg) scale(1.08);
 }
 
 .nav-toggle {
   display: none;
-}
-
-/* Laci navigasi seluler */
-.nav-drawer {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: grid;
-  grid-template-rows: 1fr;
-  pointer-events: none;
-}
-.nav-drawer-scrim {
-  position: absolute;
-  inset: 0;
-  background: var(--scrim);
-  backdrop-filter: blur(6px);
-  opacity: 0;
-  transition: opacity var(--dur-3) var(--ease);
-}
-.nav-drawer-panel {
-  position: absolute;
-  inset: 0 0 auto;
-  padding: calc(var(--topbar-h) + var(--sp-4)) var(--gutter) var(--sp-8);
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-  border-radius: 0 0 var(--r-xl) var(--r-xl);
-  box-shadow: var(--e4);
-  transform: translateY(-102%);
-  transition: transform var(--dur-4) var(--ease);
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-}
-.nav-drawer[data-open="true"] {
-  pointer-events: auto;
-}
-.nav-drawer[data-open="true"] .nav-drawer-scrim {
-  opacity: 1;
-}
-.nav-drawer[data-open="true"] .nav-drawer-panel {
-  transform: none;
-}
-.nav-drawer-panel a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  padding: 15px 16px;
-  border-radius: var(--r-md);
-  font-size: var(--fs-md);
-  font-weight: 700;
-  color: var(--text-2);
-  text-decoration: none;
-  border: 1px solid transparent;
-  transition:
-    background var(--dur-2) var(--ease),
-    color var(--dur-2) var(--ease);
-}
-.nav-drawer[data-open="true"] .nav-drawer-panel a {
-  animation: slide-in var(--dur-3) var(--ease) both;
-  animation-delay: calc(var(--i) * 45ms + 90ms);
-}
-.nav-drawer-panel a:hover {
-  background: var(--surface-2);
-  color: var(--text);
-}
-.nav-drawer-panel a.active {
-  background: var(--brand-soft);
-  color: var(--brand);
-  border-color: color-mix(in srgb, var(--brand) 28%, transparent);
-}
-.nav-drawer-panel a span {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-}
-.nav-drawer-note {
-  margin-top: var(--sp-4);
-  padding-top: var(--sp-4);
-  border-top: 1px solid var(--line);
-  font-size: var(--fs-caption);
-  color: var(--muted-text);
 }
 
 /* ----------------------------------------------------------------------------
@@ -1274,8 +938,7 @@ main {
   z-index: 2;
 }
 
-/* Cahaya lembut yang naik-turun pelan di belakang kalimat. Ia menempel di
-   z-index 1, di atas motif batik tetapi di bawah teks. */
+/* Cahaya statis di belakang kalimat. */
 .hero::after {
   content: "";
   position: absolute;
@@ -1288,13 +951,12 @@ main {
     rgba(215, 247, 241, 0.3),
     transparent 70%
   );
-  animation: hero-breathe 13s var(--ease-inout) infinite;
 }
 
 /* Kepala halaman kini memuat judul terlihat dan subtitle paragraf — judul
    memakai nada lebih besar dan tegas, subtitle menuruni ukuran pembawa
    kalimat lama. Keduanya dibungkus satu simpul ber-key agar animasi masuknya
-   berjalan lagi tiap kali judul berganti tanpa mereset lapis aurora. */
+   berjalan lagi tiap kali judul berganti. */
 .hero-head {
   position: relative;
   z-index: 2;
@@ -1338,22 +1000,6 @@ main {
     transparent 62%
   );
   transform: translateX(-100%);
-  animation: hero-sheen 1400ms var(--ease) 260ms both;
-}
-
-.aurora {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-.aurora-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(46px);
-  opacity: 0.5;
-  animation: drift 18s var(--ease-inout) infinite;
 }
 .orb-a {
   width: 300px;
@@ -1380,19 +1026,6 @@ main {
   animation-delay: -12s;
 }
 
-.batik-layer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-  color: currentColor;
-  pointer-events: none;
-}
-.batik-layer.is-drifting {
-  animation: drift 34s linear infinite;
-}
-
 .wave-edge {
   position: absolute;
   left: 0;
@@ -1417,152 +1050,36 @@ main {
    sampai tepi layar, jadi ombaknya benar-benar menyeberang, bukan berhenti di
    dalam kolom isi. */
 :root {
-  --wave-band: #e8f3fa;
-}
-:root[data-theme="dark"] {
-  --wave-band: #112738;
-}
-
-.wave-divider {
-  position: relative;
-  left: 50%;
-  width: 100vw;
-  margin-left: -50vw;
-  height: clamp(48px, 5.6vw, 92px);
-  overflow: hidden;
-  pointer-events: none;
-  line-height: 0;
-}
-.wave-divider svg {
-  width: 100%;
-  height: 100%;
-  display: block;
 }
 /* Tiap lapis dua kali lebar bingkainya karena memuat dua salinan gambar yang
    sama berdampingan; geseran 50% memindahkan salinan kedua tepat ke tempat
    salinan pertama. */
-.wave-layer {
-  transform-origin: 0 50%;
-}
-.wave-divider.is-flipped svg {
-  transform: scaleY(-1);
-}
 
 /* Ragam hias: diluruhkan ke bawah supaya sisi terisinya tidak pernah sampai ke
    kaki bingkai sebagai pita lurus. Yang tersisa terlihat hanya punggung
    ombaknya. */
-.wave-divider[data-tone="soft"] svg {
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    #000 8%,
-    rgba(0, 0, 0, 0.45) 46%,
-    transparent 88%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    #000 8%,
-    rgba(0, 0, 0, 0.45) 46%,
-    transparent 88%
-  );
-}
-.wave-divider[data-tone="soft"] .wave-layer-back path {
-  fill: color-mix(in srgb, var(--brand) 9%, transparent);
-}
-.wave-divider[data-tone="soft"] .wave-layer-mid path {
-  fill: color-mix(in srgb, var(--brand) 15%, transparent);
-}
-.wave-divider[data-tone="soft"] .wave-layer-front path {
-  fill: color-mix(in srgb, var(--brand) 23%, transparent);
-}
 
 /* Ragam batas: lengkungan ombak menjadi tepi bidang berwarna yang menyusul.
    Lapis depan memakai warna bidang itu persis, jadi ia menyambung tanpa jahitan
    ke `.wave-band`; lapis belakang sedikit lebih tua sebagai bayangan air. */
-.wave-divider[data-tone="band"] .wave-layer-back path {
-  fill: color-mix(in srgb, var(--brand) 24%, var(--wave-band));
-}
-.wave-divider[data-tone="band"] .wave-layer-mid path {
-  fill: color-mix(in srgb, var(--brand) 12%, var(--wave-band));
-}
-.wave-divider[data-tone="band"] .wave-layer-front path {
-  fill: var(--wave-band);
-}
-.wave-divider[data-tone="band"] {
-  margin-bottom: -2px;
-}
 
 /* Bidang yang diapit dua pembatas. Latarnya sewarna dengan lapis depan ombak,
    sehingga garis batas horizontal yang dulu terlihat sekarang tidak ada —
    yang memisahkan justru lengkungan ombaknya sendiri. */
-.wave-band {
-  position: relative;
-  left: 50%;
-  width: 100vw;
-  margin-left: -50vw;
-  padding: var(--sp-2) var(--gutter) var(--sp-6);
-  background: var(--wave-band);
-}
-.wave-band::before {
-  content: "";
-  position: absolute;
-  inset: -4px 0 auto;
-  height: 8px;
-  background: var(--wave-band);
-  pointer-events: none;
-}
-.wave-band > * {
-  max-width: var(--page);
-  margin-left: auto;
-  margin-right: auto;
-}
 /* `main` menyusun anaknya sebagai flex dengan `gap`, sehingga pembatas dan
    bidangnya terpisah 24px — persis celah latar halaman yang seharusnya tidak
    ada di antara keduanya, dan justru terbaca sebagai garis lurus yang hendak
    dihilangkan. Celah itu ditiadakan hanya pada pertemuan ini. */
-main > .wave-divider + .wave-band,
-main > .wave-band + .wave-divider {
-  margin-top: calc(var(--sp-6) * -1 - 2px);
-}
 
 /* Beranda panjang dibaca sebagai rangkaian panggung. Snap bertipe proximity
    membantu satu putaran roda berhenti pada awal bagian berikutnya, tetapi
    tetap membiarkan bagian yang tinggi dibaca lewat dua atau lebih putaran. */
-html:has(.home-app) {
-  scroll-snap-type: y proximity;
-}
-.home-app .home-hero,
-.home-app main > section,
-.home-app main > .wave-divider,
-.home-app main > .wave-band {
-  scroll-snap-align: start;
-  scroll-margin-top: var(--topbar-h);
-}
 
 /* Tiga lapis, tiga laju, dua arah. Yang membuat ombak sebelumnya terbaca kaku
    bukan hanya bentuknya: dua lapis pada laju tetap masih terbaca sebagai
    gambar yang digeser. Di sini tiap lapis juga mengayun naik-turun pada
    periode yang tidak kelipatan periode geser mendatarnya, sehingga puncaknya
    tidak pernah kembali ke susunan yang sama persis. */
-@media (prefers-reduced-motion: no-preference) {
-  .wave-layer-back {
-    animation: wave-drift-a 34s linear infinite;
-  }
-  .wave-layer-mid {
-    animation: wave-drift-b 23s linear infinite;
-  }
-  .wave-layer-front {
-    animation: wave-drift-a 15s linear infinite;
-  }
-  .wave-layer-back .wave-sway {
-    animation: wave-sway-a 13s var(--ease-inout) infinite;
-  }
-  .wave-layer-mid .wave-sway {
-    animation: wave-sway-b 9.5s var(--ease-inout) infinite;
-  }
-  .wave-layer-front .wave-sway {
-    animation: wave-sway-a 7s var(--ease-inout) -2.5s infinite;
-  }
-}
 
 /* ----------------------------------------------------------------------------
    7b. Beranda — panggung identitas
@@ -1573,77 +1090,8 @@ html:has(.home-app) {
    yang menumpuk di tepi bawah — sambungan ke badan halaman.
    -------------------------------------------------------------------------- */
 
-.home-hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  color: var(--on-hero);
-  background: var(--hero-1);
-  padding: clamp(24px, 2.8vw, 42px) var(--gutter) clamp(66px, 5.2vw, 84px);
-}
-
-/* Foto perbatasan bersifat opsional; bila berkas belum ada, elemen <img>
+/* Foto perbatasan bersifat opsional; bila berkas belum ada, elemen gambar
    dilepas oleh React dan lapisan kabut di bawah ini tetap berdiri sendiri. */
-.home-hero-media {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-}
-.home-hero-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 38%;
-  display: block;
-  transform: scale(1.04);
-}
-
-.home-hero-veil {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background:
-    radial-gradient(
-      920px 460px at 10% 4%,
-      rgba(117, 199, 239, 0.42),
-      transparent 64%
-    ),
-    radial-gradient(
-      760px 420px at 92% 98%,
-      rgba(245, 130, 32, 0.18),
-      transparent 62%
-    ),
-    linear-gradient(
-      112deg,
-      rgba(6, 58, 89, 0.98) 0%,
-      rgba(7, 93, 145, 0.95) 50%,
-      rgba(9, 141, 199, 0.86) 100%
-    );
-}
-:root[data-theme="dark"] .home-hero-veil {
-  background:
-    radial-gradient(
-      920px 460px at 10% 4%,
-      rgba(66, 184, 240, 0.3),
-      transparent 64%
-    ),
-    radial-gradient(
-      760px 420px at 92% 98%,
-      rgba(245, 130, 32, 0.13),
-      transparent 62%
-    ),
-    linear-gradient(
-      112deg,
-      rgba(4, 38, 58, 0.98) 0%,
-      rgba(6, 72, 110, 0.96) 52%,
-      rgba(7, 93, 145, 0.91) 100%
-    );
-}
-
-.home-hero > .aurora,
-.home-hero > .batik-layer {
-  z-index: 2;
-}
 
 /* Dua lajur, rata kiri, mengisi seluruh lebar pita.
 
@@ -1653,113 +1101,23 @@ html:has(.home-app) {
    memimpin. Dipisah jadi dua lajur, sisi kiri memegang identitas dan sisi
    kanan memegang penjelasan — pitanya terpakai penuh dan mata punya dua
    tempat berhenti, bukan satu tumpukan panjang. */
-.home-hero-grid {
-  position: relative;
-  z-index: 3;
-  width: 100%;
-  max-width: var(--page);
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(12px, 1.6vw, 22px);
-  text-align: center;
-}
-
-.home-hero-identity {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-}
 
 /* Pil pembuka di atas logotipe. Ia menamai apa yang dilihat sebelum namanya
    dibaca, dan memberi lajur kiri satu titik awal yang lebih tinggi daripada
    huruf S — tanpa itu, lajur kiri dimulai dari kekosongan. */
-.home-hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 6px 15px 6px 12px;
-  border-radius: var(--r-pill);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.11);
-  backdrop-filter: blur(6px);
-  font-size: var(--fs-label);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #e8f4fb;
-  margin-bottom: clamp(14px, 1.6vw, 22px);
-}
-.home-hero-eyebrow::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #febe98;
-  box-shadow: 0 0 0 3px rgba(254, 190, 152, 0.28);
-}
-.home-hero-logo {
-  width: clamp(118px, 11vw, 166px);
-  height: auto;
-  flex: 0 0 auto;
-  filter: drop-shadow(0 18px 44px rgba(48, 18, 22, 0.55));
-  animation: float-y 7s var(--ease-inout) infinite;
-}
 /* Judul hero beranda — kalimat panjang, bukan logotipe per huruf: Yeseva One
    tetap milik kata SEBATIK di bilah atas, judul hero memakai sans tebal
    supaya kalimatnya tetap lancar dibaca pada ukuran besar. */
-.home-hero-identity .home-hero-title {
-  margin: 0;
-  max-width: 21ch;
-  font-size: clamp(1.9rem, 1.15rem + 2.6vw, 3.3rem);
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.012em;
-  text-wrap: balance;
-  color: #ffffff;
-  text-shadow: 0 8px 34px rgba(48, 18, 22, 0.42);
-}
-.home-hero-tagline {
-  margin: 14px 0 0;
-  font-size: clamp(0.95rem, 0.84rem + 0.4vw, 1.15rem);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: #e8f4fb;
-  text-wrap: balance;
-}
 
 /* Garis rambut pemisah dua lajur. Ia meluruh di kedua ujungnya, jadi yang
    terbaca adalah jeda antara dua kolom, bukan bingkai yang mengurung salah
    satunya. */
-.home-hero-copy {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-left: 0;
-}
-.home-hero-copy::before {
-  content: none;
-}
-.home-hero-copy > p {
-  max-width: 68ch;
-  font-size: clamp(0.88rem, 0.84rem + 0.2vw, 0.98rem);
-  line-height: 1.5;
-  color: rgba(242, 248, 252, 0.82);
-  text-wrap: pretty;
-}
 
 /* --- Pemilih tahun --------------------------------------------------------- */
 /* Kotak bersudut lengkung, bukan pil. Bentuk pil membaca sebagai lencana —
    sesuatu yang menampilkan keadaan; kotak membaca sebagai isian — sesuatu yang
    bisa diubah. Yang kedua itu yang benar di sini. */
 
-/* Isinya memakai badan `SmartSelect` yang sama seperti isian lain di seluruh
-   aplikasi, hanya dipertebal: pemilih ini berdiri sendiri di seberang judul
-   bagian, jadi angkanya perlu berat yang sepadan dengan judul itu. */
 .year-picker {
   min-width: 116px;
 }
@@ -1768,33 +1126,9 @@ html:has(.home-app) {
   min-width: 126px;
   max-width: 126px;
 }
-.year-picker .smart-select-control {
-  height: 44px;
-  padding: 0 13px 0 16px;
-  background: var(--surface-2);
-  font-size: var(--fs-md);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.year-picker .smart-select-control:hover:not(:disabled) {
-  background: var(--surface);
-}
 /* Ditulis dengan induknya supaya menang atas `.home-hero-copy > p` di atas —
    tanpa ini tagline kehilangan warna aksennya dan ikut warna teks isi. */
-.home-hero-copy > p.home-hero-quote {
-  margin-top: var(--sp-5);
-  font-style: italic;
-  font-weight: 800;
-  font-size: clamp(1.125rem, 0.88rem + 0.95vw, 1.75rem);
-  line-height: var(--lh-snug);
-  letter-spacing: var(--ls-tight);
-  color: #d7f7f1;
-}
 /* --- Empat pintu masuk yang menumpuk di tepi bawah hero -------------------- */
-
-.home-app main {
-  padding-top: 0;
-}
 
 .home-doors {
   position: relative;
@@ -1835,11 +1169,6 @@ html:has(.home-app) {
   border-radius: var(--r-xl);
   color: var(--text);
   text-decoration: none;
-  transition:
-    transform var(--dur-2) var(--ease),
-    box-shadow var(--dur-3) var(--ease),
-    border-color var(--dur-2) var(--ease),
-    background var(--dur-2) var(--ease);
 }
 /* Pita atas dilepas — itu ciri kartu data. Yang menandai nada di sini adalah
    bidangnya sendiri dan lambangnya. */
@@ -1862,7 +1191,6 @@ html:has(.home-app) {
   color: #fff;
   background: var(--tone);
   border: 0;
-  transition: transform var(--dur-3) var(--ease-spring);
 }
 .home-door-icon svg {
   width: 17px;
@@ -1886,9 +1214,6 @@ html:has(.home-app) {
   width: 15px;
   height: 15px;
   color: var(--muted-soft);
-  transition:
-    transform var(--dur-2) var(--ease),
-    color var(--dur-2) var(--ease);
 }
 .home-door:hover .home-door-go {
   transform: translate(3px, -3px);
@@ -1907,7 +1232,7 @@ html:has(.home-app) {
    8. Panel & kepala bagian
    -------------------------------------------------------------------------- */
 
-.panel {
+.portal-surface {
   position: relative;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -1918,10 +1243,10 @@ html:has(.home-app) {
     box-shadow var(--dur-3) var(--ease),
     border-color var(--dur-3) var(--ease);
 }
-.panel:hover {
+.portal-surface:hover {
   box-shadow: var(--e2);
 }
-.panel-bleed {
+.portal-surface-bleed {
   padding: 0;
   overflow: hidden;
 }
@@ -1946,11 +1271,11 @@ html:has(.home-app) {
    dimulai" tanpa menggeser apa pun di sekitarnya. Hanya kepala bagian tingkat
    atas yang mendapatkannya (anak langsung panel atau bagian beranda); kepala
    kecil di dalam grafik tidak, supaya penanda ini tetap berarti. */
-.panel > .section-head h2::after,
+.portal-surface > .section-head h2::after,
 .home-section > .section-head h2::after {
   content: "";
   display: block;
-  width: 0;
+  width: clamp(56px, 20%, 168px);
   height: 3px;
   margin-top: 12px;
   border-radius: var(--r-pill);
@@ -1959,10 +1284,12 @@ html:has(.home-app) {
     var(--brand),
     color-mix(in srgb, var(--series-2) 62%, transparent)
   );
-  transition: width 820ms var(--ease) 240ms;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 820ms var(--ease) 240ms;
 }
 .reveal.is-in > .section-head h2::after {
-  width: clamp(56px, 20%, 168px);
+  transform: scaleX(1);
 }
 
 /* Bagian-bagian beranda memakai kepala yang sama: judul lebih besar dan lebih
@@ -1989,18 +1316,11 @@ html:has(.home-app) {
   line-height: var(--lh-tight);
   text-wrap: balance;
 }
-.home-app main > .panel > .section-head h2 {
-  font-size: clamp(1.15rem, 1.04rem + 0.38vw, 1.4rem);
-  font-weight: 800;
-  color: var(--brand);
-  line-height: var(--lh-tight);
-  text-wrap: balance;
-}
 .home-section > .section-head .kicker {
   margin-bottom: 7px;
 }
 .home-section + .home-section,
-.home-section + .panel {
+.home-section + .portal-surface {
   margin-top: var(--sp-8);
 }
 .section-head h3 {
@@ -2106,20 +1426,6 @@ html:has(.home-app) {
   border-radius: var(--r-lg);
   padding: var(--sp-5);
   box-shadow: var(--e1);
-  transition:
-    transform var(--dur-3) var(--ease),
-    border-color var(--dur-3) var(--ease),
-    box-shadow var(--dur-3) var(--ease);
-}
-.metric-card::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--tone);
-  transform-origin: 0 50%;
-  animation: grow-x var(--dur-5) var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 80ms);
 }
 /* Kilau lembut saat kursor lewat */
 .metric-card::after {
@@ -2162,7 +1468,6 @@ html:has(.home-app) {
   place-items: center;
   background: color-mix(in srgb, var(--tone) 14%, transparent);
   color: var(--tone);
-  transition: transform var(--dur-3) var(--ease-spring);
 }
 .metric-card:hover .metric-icon {
   transform: scale(1.08) rotate(-6deg);
@@ -2205,8 +1510,6 @@ html:has(.home-app) {
     color-mix(in srgb, var(--tone) 60%, transparent),
     var(--tone)
   );
-  transform-origin: 0 50%;
-  transition: width 1s var(--ease) 220ms;
 }
 
 /* ----------------------------------------------------------------------------
@@ -2380,9 +1683,6 @@ html:has(.home-app) {
   border-radius: var(--r-sm);
   background: var(--surface-2);
   border: 1px solid var(--line);
-  transition:
-    transform var(--dur-2) var(--ease),
-    border-color var(--dur-2) var(--ease);
 }
 .status-legend li:hover {
   transform: translateY(-2px);
@@ -2471,8 +1771,7 @@ html:has(.home-app) {
   border-radius: 3px;
 }
 
-.matrix-scroll,
-.table-scroll {
+.matrix-scroll {
   overflow: auto;
   overscroll-behavior-x: contain;
 }
@@ -2527,10 +1826,6 @@ html:has(.home-app) {
     var(--heat) calc(var(--fill) * 1%),
     var(--surface-2)
   );
-  transition:
-    transform var(--dur-1) var(--ease-spring),
-    box-shadow var(--dur-2) var(--ease),
-    border-color var(--dur-2) var(--ease);
 }
 .matrix button > i {
   position: absolute;
@@ -2541,7 +1836,6 @@ html:has(.home-app) {
   background: var(--heat);
   transform: scaleX(calc(var(--bar) / 100));
   transform-origin: 0 50%;
-  transition: transform var(--dur-4) var(--ease);
 }
 .matrix button:hover:not(:disabled) {
   transform: scale(1.08);
@@ -2646,11 +1940,6 @@ html:has(.home-app) {
   border-radius: var(--r-md);
   background: var(--surface-2);
   border: 1px solid var(--line);
-  transition:
-    transform var(--dur-3) var(--ease),
-    border-color var(--dur-3) var(--ease),
-    background var(--dur-3) var(--ease),
-    box-shadow var(--dur-3) var(--ease);
 }
 .team-grid > button::before {
   content: "";
@@ -2660,7 +1949,6 @@ html:has(.home-app) {
   background: var(--tone);
   transform: scaleX(0);
   transform-origin: 0 50%;
-  transition: transform var(--dur-3) var(--ease);
 }
 .team-grid > button:hover {
   transform: translateY(-4px);
@@ -2685,7 +1973,6 @@ html:has(.home-app) {
   place-items: center;
   background: color-mix(in srgb, var(--tone) 15%, transparent);
   color: var(--tone);
-  transition: transform var(--dur-3) var(--ease-spring);
 }
 .team-grid > button:hover .team-icon {
   transform: rotate(-8deg) scale(1.06);
@@ -2708,7 +1995,6 @@ html:has(.home-app) {
 }
 .team-head > svg {
   color: var(--muted-text);
-  transition: transform var(--dur-2) var(--ease);
 }
 .team-grid > button:hover .team-head > svg {
   transform: translateY(3px);
@@ -2747,15 +2033,6 @@ html:has(.home-app) {
    15. Tabel indikator & kontrol saring
    -------------------------------------------------------------------------- */
 
-.table-panel {
-  padding: 0;
-  overflow: hidden;
-}
-.table-panel > .section-head {
-  padding: clamp(18px, 2.2vw, 26px) clamp(18px, 2.2vw, 26px) 0;
-  margin-bottom: var(--sp-4);
-}
-
 .download-actions {
   display: flex;
   gap: var(--sp-2);
@@ -2772,12 +2049,14 @@ html:has(.home-app) {
   text-decoration: none;
   color: var(--text-2);
   background: var(--surface);
-  transition: all var(--dur-2) var(--ease);
+  transition:
+    border-color var(--dur-2) var(--ease),
+    color var(--dur-2) var(--ease),
+    box-shadow var(--dur-2) var(--ease);
 }
 .download-actions a:hover {
   border-color: var(--line-strong);
   color: var(--text);
-  transform: translateY(-2px);
   box-shadow: var(--e1);
 }
 .download-actions a.primary {
@@ -2974,12 +2253,13 @@ html:has(.home-app) {
   border: 1px solid var(--line);
   font-size: var(--fs-caption);
   font-weight: 700;
-  transition: all var(--dur-2) var(--ease);
+  transition:
+    border-color var(--dur-2) var(--ease),
+    color var(--dur-2) var(--ease);
 }
 .pagination button:hover:not(:disabled) {
   border-color: var(--line-focus);
   color: var(--brand);
-  transform: translateY(-2px);
 }
 .pagination button:disabled {
   opacity: 0.42;
@@ -3020,7 +2300,7 @@ html:has(.home-app) {
    -------------------------------------------------------------------------- */
 
 /* Sumber tunggal bentuk kotak isian: kotak teks, angka, tanggal, area teks,
-   `<select>` native, dan pemicu SmartSelect memakai kotak yang sama persis
+   dan `<select>` native memakai kotak yang sama persis
    secara baku (tinggi, radius, border, latar `--surface`, jenis huruf, cincin
    fokus). Konteks yang duduk langsung di atas panel `--surface` (mis.
    `.role-form`, `.role-login`, modal ganti sandi) membalik latarnya ke
@@ -3036,8 +2316,7 @@ input:not(
   [type="color"]
 ),
 select,
-textarea,
-.smart-select-control {
+textarea {
   width: 100%;
   height: 42px;
   padding: 0 13px;
@@ -3063,15 +2342,13 @@ textarea::placeholder {
 }
 input:disabled,
 select:disabled,
-textarea:disabled,
-.smart-select-control:disabled {
+textarea:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 input:focus,
 select:focus,
-textarea:focus,
-.smart-select.is-open .smart-select-control {
+textarea:focus {
   outline: 0;
   border-color: var(--line-focus);
   box-shadow: 0 0 0 3px var(--brand-soft);
@@ -3104,9 +2381,7 @@ input[type="file"]::file-selector-button {
   cursor: pointer;
 }
 
-/* `.select` dan `.field-input` sudah tidak ada pemakainya: seluruh menu jatuh
-   di aplikasi ini kini memakai `SmartSelect` (lihat bagian 26b). Yang tersisa
-   di sini hanya pembungkus sepasang menu. */
+/* Pembungkus sepasang menu. */
 .select-pair {
   display: flex;
   gap: var(--sp-2);
@@ -3319,7 +2594,6 @@ input[type="file"]::file-selector-button {
   grid-auto-columns: calc((100% - var(--sp-4) * 4) / 5);
   gap: var(--sp-4);
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
   /* Sengaja tanpa `scroll-behavior: smooth`. Sebagian mesin memperlakukan
      properti itu sebagai penentu akhir dan mengabaikan opsi `behavior` yang
      dikirim dari JS — akibatnya pembaca yang meminta "kurangi gerak" tetap
@@ -3342,7 +2616,6 @@ input[type="file"]::file-selector-button {
   display: none;
 }
 .macro-track > * {
-  scroll-snap-align: start;
 }
 
 /* Titik penanda digambar oleh pseudo-elemen, sementara tombolnya sendiri
@@ -3400,10 +2673,6 @@ input[type="file"]::file-selector-button {
   border-radius: var(--r-lg);
   padding: var(--sp-5);
   box-shadow: var(--e1);
-  transition:
-    transform var(--dur-3) var(--ease),
-    box-shadow var(--dur-3) var(--ease),
-    border-color var(--dur-3) var(--ease);
 }
 .macro-card {
   color: var(--text);
@@ -3414,13 +2683,6 @@ input[type="file"]::file-selector-button {
   margin-top: 5px;
   color: var(--brand);
   font-weight: 700;
-}
-.macro-card::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 4px;
-  background: var(--tone);
 }
 .macro-card:hover {
   transform: translateY(-4px);
@@ -3575,9 +2837,6 @@ input[type="file"]::file-selector-button {
   border-radius: var(--r-lg);
   background: var(--surface);
   overflow: hidden;
-  transition:
-    box-shadow var(--dur-3) var(--ease),
-    transform var(--dur-3) var(--ease);
 }
 .vision-card:hover {
   box-shadow: var(--e2);
@@ -3762,7 +3021,6 @@ input[type="file"]::file-selector-button {
   height: 100%;
   border-radius: inherit;
   background: var(--tone);
-  transition: width 700ms var(--ease);
 }
 .availability-card p {
   margin-top: var(--sp-3);
@@ -3838,9 +3096,6 @@ input[type="file"]::file-selector-button {
    tahunnya menempel di ujung kanan. */
 .browser-toolbar .year-field {
   flex: 0 0 auto;
-}
-.browser-toolbar .year-field .smart-select-control {
-  min-width: 104px;
 }
 
 /* Deret kelompok indikator. Bentuknya satu pil panjang berisi enam ruas —
@@ -3950,10 +3205,6 @@ input[type="file"]::file-selector-button {
   color: var(--text);
   border-radius: var(--r-sm);
   padding: 12px;
-  transition:
-    background var(--dur-2) var(--ease),
-    border-color var(--dur-2) var(--ease),
-    transform var(--dur-2) var(--ease);
 }
 .indicator-picker button:hover {
   background: var(--surface);
@@ -4067,9 +3318,6 @@ input[type="file"]::file-selector-button {
   flex-direction: column;
   text-align: center;
   flex: 0 0 auto;
-  transition:
-    transform var(--dur-2) var(--ease),
-    border-color var(--dur-2) var(--ease);
 }
 .series-cards > div:hover {
   transform: translateY(-3px);
@@ -4183,11 +3431,10 @@ input[type="file"]::file-selector-button {
   stroke-width: 2.4;
 }
 .kaltara-map path.active {
-  fill: var(--series-2);
-  stroke: var(--surface);
+  stroke: var(--bx-blue-ink);
   stroke-width: 2.8;
   filter: drop-shadow(
-    0 4px 12px color-mix(in srgb, var(--series-2) 45%, transparent)
+    0 4px 12px color-mix(in srgb, var(--bx-blue-ink) 45%, transparent)
   );
 }
 /* Kotak biru yang muncul saat wilayah diklik adalah cincin fokus bawaan
@@ -4466,17 +3713,6 @@ input[type="file"]::file-selector-button {
   color: var(--text);
   padding: 12px 14px 11px 17px;
   box-shadow: var(--e1);
-  transition:
-    transform var(--dur-3) var(--ease),
-    box-shadow var(--dur-3) var(--ease),
-    border-color var(--dur-3) var(--ease);
-}
-.macro-selector .macro-track > button::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 4px;
-  background: var(--tone);
 }
 .macro-selector .macro-track > button:hover {
   transform: translateY(-3px);
@@ -4604,40 +3840,6 @@ input[type="file"]::file-selector-button {
   flex-direction: row;
   align-items: center;
 }
-.validity-toolbar .search {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  flex: 0 1 440px;
-  min-width: 280px;
-  padding: 0 13px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  color: var(--muted-text);
-  transition:
-    border-color var(--dur-2) var(--ease),
-    box-shadow var(--dur-2) var(--ease);
-}
-.validity-toolbar .search:focus-within {
-  border-color: var(--line-focus);
-  box-shadow: 0 0 0 3px var(--brand-soft);
-}
-.validity-toolbar .search svg {
-  flex: 0 0 auto;
-}
-.validity-toolbar .search input {
-  width: 100%;
-  min-width: 0;
-  height: 42px;
-  padding: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--text);
-  font-size: var(--fs-sm);
-}
-
 .validity-table {
   width: 100%;
   border-collapse: collapse;
@@ -4806,21 +4008,10 @@ input[type="file"]::file-selector-button {
   border-radius: var(--r-sm);
   background: var(--surface);
   color: var(--info);
-  transition: all var(--dur-2) var(--ease);
+  transition: background-color var(--dur-2) var(--ease);
 }
 .metadata-eye:hover {
   background: var(--info-soft);
-  transform: translateY(-2px);
-}
-.metadata-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  display: grid;
-  place-items: center;
-  padding: clamp(12px, 3vw, 32px);
-  background: color-mix(in srgb, var(--ink) 72%, transparent);
-  backdrop-filter: blur(7px);
 }
 .metadata-modal {
   width: min(1040px, 100%);
@@ -5006,14 +4197,17 @@ input[type="file"]::file-selector-button {
 }
 .metadata-values {
   margin-top: var(--sp-5);
-  max-height: 340px;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
+}
+.metadata-values > div {
+  max-height: 340px;
+  overscroll-behavior-x: contain;
 }
 .metadata-values table {
   min-width: 680px;
 }
-.empty-inline {
+.metadata-empty-inline {
   padding: var(--sp-5);
   color: var(--muted-text);
 }
@@ -5051,9 +4245,6 @@ input[type="file"]::file-selector-button {
   border-radius: var(--r-pill);
   background: var(--brand-soft);
   align-self: flex-start;
-  transition:
-    transform var(--dur-2) var(--ease),
-    background var(--dur-2) var(--ease);
 }
 .back:hover {
   transform: translateX(-3px);
@@ -5076,14 +4267,14 @@ input[type="file"]::file-selector-button {
   color: var(--muted-text);
 }
 
-.panel details {
+.portal-surface details {
   border-top: 1px solid var(--line);
   padding: var(--sp-4) 0;
 }
-.panel details:first-of-type {
+.portal-surface details:first-of-type {
   border-top: 0;
 }
-.panel summary {
+.portal-surface summary {
   font-size: var(--fs-sm);
   font-weight: 700;
   cursor: pointer;
@@ -5093,23 +4284,22 @@ input[type="file"]::file-selector-button {
   align-items: center;
   gap: var(--sp-3);
 }
-.panel summary::-webkit-details-marker {
+.portal-surface summary::-webkit-details-marker {
   display: none;
 }
-.panel summary::after {
+.portal-surface summary::after {
   content: "";
   width: 9px;
   height: 9px;
   border-right: 2px solid var(--muted-text);
   border-bottom: 2px solid var(--muted-text);
   transform: rotate(45deg);
-  transition: transform var(--dur-2) var(--ease);
   flex: 0 0 auto;
 }
-.panel details[open] summary::after {
+.portal-surface details[open] summary::after {
   transform: rotate(-135deg);
 }
-.panel details p {
+.portal-surface details p {
   margin-top: var(--sp-3);
   font-size: var(--fs-sm);
   line-height: var(--lh-relaxed);
@@ -5144,7 +4334,7 @@ input[type="file"]::file-selector-button {
   text-decoration: underline;
 }
 
-.button-link {
+.detail-action-link {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -5155,11 +4345,10 @@ input[type="file"]::file-selector-button {
   font-size: var(--fs-caption);
   font-weight: 700;
   text-decoration: none;
-  transition: all var(--dur-2) var(--ease);
+  transition: background-color var(--dur-2) var(--ease);
 }
-.button-link:hover {
+.detail-action-link:hover {
   background: color-mix(in srgb, var(--brand) 18%, transparent);
-  transform: translateY(-2px);
 }
 
 /* ----------------------------------------------------------------------------
@@ -5256,15 +4445,7 @@ input[type="file"]::file-selector-button {
    24. Ruang kerja & autentikasi
    -------------------------------------------------------------------------- */
 
-/* Lapisan hias halaman masuk dulu hidup di dalam panggungnya, yang memakai
-   `overflow: hidden` — jadi aurora dan motif kawung terpotong rata tepat di
-   garis atas kaki halaman, meninggalkan pita kosong yang terlihat seperti
-   latar yang belum selesai.
-
-   Sekarang pembungkus halamanlah yang menjadi konteks penumpukan, dan kedua
-   lapisan itu dipasang `fixed` di belakang seluruh isi — termasuk di belakang
-   kaki halaman. Hasilnya satu bidang latar yang utuh dari bilah atas sampai
-   baris hak cipta, tanpa sambungan. */
+/* Pembungkus halaman masuk menjaga bidang latar utuh hingga kaki halaman. */
 .login-app {
   min-height: 100vh;
   position: relative;
@@ -5273,9 +4454,7 @@ input[type="file"]::file-selector-button {
 .login-app .site-footer {
   position: relative;
 }
-/* Panggung masuk mengisi sisa tinggi layar setelah bilah atas dan kaki
-   halaman, jadi kartunya terlihat utuh tanpa perlu digulir. Lapisan hiasnya
-   dibiarkan meluber ke bawah — lihat catatan pada .login-app. */
+/* Panggung masuk mengisi sisa tinggi layar setelah bilah atas dan kaki. */
 .login-stage {
   position: relative;
   flex: 1;
@@ -5284,20 +4463,6 @@ input[type="file"]::file-selector-button {
   max-width: none;
   margin: 0;
   padding: clamp(20px, 3vw, 40px) var(--gutter);
-}
-.login-stage > .batik-layer,
-.login-stage > .aurora {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.login-stage > .batik-layer {
-  z-index: -1;
-  color: var(--brand);
-}
-.login-stage > .aurora {
-  z-index: -2;
 }
 
 /* Kartu masuk dibaca dari atas ke bawah dalam satu kolom: lambang, sapaan,
@@ -5311,7 +4476,7 @@ input[type="file"]::file-selector-button {
   text-align: left;
   border: 1px solid color-mix(in srgb, var(--brand) 16%, var(--line));
   box-shadow: var(--e3);
-  animation: pop var(--dur-4) var(--ease-spring) both;
+  animation: pop var(--dur-4) var(--ease) both;
 }
 
 .login-head {
@@ -5324,7 +4489,6 @@ input[type="file"]::file-selector-button {
   margin: 0 auto 10px;
   display: block;
   object-fit: contain;
-  animation: float-y 6s var(--ease-inout) infinite;
 }
 .role-login h1 {
   font-size: clamp(1.375rem, 1.2rem + 0.5vw, 1.625rem);
@@ -5411,9 +4575,6 @@ input[type="file"]::file-selector-button {
   font-weight: 700;
   letter-spacing: 0.01em;
   box-shadow: var(--e-brand);
-  transition:
-    transform var(--dur-2) var(--ease),
-    box-shadow var(--dur-2) var(--ease);
 }
 .login-submit:hover {
   transform: translateY(-2px);
@@ -5532,13 +4693,14 @@ input[type="file"]::file-selector-button {
   padding: 9px 14px;
   font-size: var(--fs-caption);
   font-weight: 700;
-  transition: all var(--dur-2) var(--ease);
+  transition:
+    border-color var(--dur-2) var(--ease),
+    color var(--dur-2) var(--ease);
 }
 .row-actions button:hover,
 .workspace-table td > button:hover {
   border-color: var(--line-strong);
   color: var(--text);
-  transform: translateY(-1px);
 }
 .danger-outline {
   color: var(--danger) !important;
@@ -5563,8 +4725,7 @@ input[type="file"]::file-selector-button {
 }
 .role-form input,
 .role-form select,
-.role-form textarea,
-.role-form .smart-select-control {
+.role-form textarea {
   background: var(--surface-2);
 }
 .form-hint {
@@ -5581,7 +4742,6 @@ input[type="file"]::file-selector-button {
   font-size: var(--fs-sm);
   font-weight: 800;
   box-shadow: var(--e-brand);
-  transition: transform var(--dur-2) var(--ease);
 }
 .role-form > button:hover {
   transform: translateY(-2px);
@@ -5703,7 +4863,10 @@ input[type="file"]::file-selector-button {
   border-radius: 6px;
   background: var(--surface);
   flex: 0 0 auto;
-  transition: all var(--dur-2) var(--ease);
+  transition:
+    background-color var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease),
+    box-shadow var(--dur-2) var(--ease);
 }
 .indicator-toggle input:checked + .indicator-toggle-box {
   background: var(--brand);
@@ -5798,14 +4961,6 @@ input[type="file"]::file-selector-button {
   cursor: not-allowed;
   transform: none !important;
 }
-.indicator-delete-notification {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 1000;
-  width: min(440px, calc(100vw - 32px));
-  animation: indicator-notification-in 0.2s var(--ease) both;
-}
 .indicator-delete-dialog {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -5890,10 +5045,6 @@ input[type="file"]::file-selector-button {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
-  .indicator-delete-notification {
-    right: 16px;
-    bottom: 16px;
-  }
 }
 .file-field {
   border: 1px dashed color-mix(in srgb, var(--brand) 42%, var(--line));
@@ -5955,10 +5106,6 @@ input[type="file"]::file-selector-button {
   border-radius: 12px;
   color: var(--ink);
   text-decoration: none;
-  transition:
-    border-color 0.18s ease,
-    background 0.18s ease,
-    transform 0.18s ease;
 }
 
 .operator-menu a:hover,
@@ -6006,7 +5153,6 @@ input[type="file"]::file-selector-button {
   padding: 12px 14px 12px 46px;
   margin-bottom: 26px;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--brand);
   border-radius: var(--r-sm);
   background: var(--surface-2);
 }
@@ -6172,6 +5318,11 @@ input[type="file"]::file-selector-button {
   font-size: var(--fs-sm);
   vertical-align: top;
 }
+.value-table :is(th, td).numeric-cell,
+.workspace-table :is(th, td).numeric-cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 .workspace-table tbody tr {
   transition: background var(--dur-1) var(--ease);
 }
@@ -6247,63 +5398,6 @@ input[type="file"]::file-selector-button {
   background: var(--danger-soft);
   color: var(--danger);
 }
-
-.evidence-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: var(--scrim);
-  display: grid;
-  place-items: center;
-  padding: var(--sp-5);
-  backdrop-filter: blur(6px);
-  animation: fade var(--dur-2) var(--ease) both;
-}
-.evidence-modal > div {
-  width: min(580px, 100%);
-  max-height: 82vh;
-  overflow: auto;
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  padding: var(--sp-6);
-  box-shadow: var(--e4);
-  animation: pop var(--dur-3) var(--ease-spring) both;
-}
-.evidence-modal header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--sp-4);
-  border-bottom: 1px solid var(--line);
-  padding-bottom: var(--sp-4);
-  margin-bottom: var(--sp-3);
-}
-.evidence-modal header span {
-  font-size: var(--fs-caption);
-  color: var(--muted-text);
-}
-.evidence-modal header h3 {
-  font-size: var(--fs-md);
-  margin-top: 4px;
-}
-.evidence-modal header button {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-  color: var(--muted-text);
-  font-size: 22px;
-  line-height: 1;
-  transition: all var(--dur-2) var(--ease);
-}
-.evidence-modal header button:hover {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
 .evidence-file {
   width: 100%;
   display: flex;
@@ -6316,11 +5410,10 @@ input[type="file"]::file-selector-button {
   padding: var(--sp-4);
   text-align: left;
   margin-top: var(--sp-2);
-  transition: all var(--dur-2) var(--ease);
+  transition: border-color var(--dur-2) var(--ease);
 }
 .evidence-file:hover {
   border-color: var(--info);
-  transform: translateX(3px);
 }
 .evidence-file b {
   display: block;
@@ -6337,39 +5430,6 @@ input[type="file"]::file-selector-button {
 /* ----------------------------------------------------------------------------
    25. Pesan sistem, kosong, memuat
    -------------------------------------------------------------------------- */
-
-.notice {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-3);
-  padding: var(--sp-4) var(--sp-5);
-  border-radius: var(--r-md);
-  font-size: var(--fs-sm);
-  line-height: var(--lh-normal);
-  background: var(--brand-soft);
-  border: 1px solid color-mix(in srgb, var(--brand) 24%, transparent);
-  color: var(--brand);
-  animation: rise var(--dur-3) var(--ease) both;
-}
-.notice svg {
-  flex: 0 0 auto;
-  margin-top: 1px;
-}
-.notice.warning {
-  background: var(--warn-soft);
-  border-color: color-mix(in srgb, var(--warn) 30%, transparent);
-  color: var(--warn);
-}
-.notice.info {
-  background: var(--info-soft);
-  border-color: color-mix(in srgb, var(--info) 28%, transparent);
-  color: var(--info);
-}
-.notice.success {
-  background: var(--success-soft);
-  border-color: color-mix(in srgb, var(--success) 30%, transparent);
-  color: var(--success);
-}
 
 /* Ruang kerja tidak memakai pita kepala halaman. Bilah atasnya sticky —
    ia tetap memakan ruang alir — jadi yang dibutuhkan hanya sedikit napas
@@ -6390,76 +5450,7 @@ input[type="file"]::file-selector-button {
   background: var(--danger-soft);
   animation: rise var(--dur-3) var(--ease) both;
 }
-
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 6px;
-  padding: var(--sp-10) var(--sp-5);
-  color: var(--muted-text);
-  border-radius: var(--r-md);
-  border: 1px dashed var(--line-strong);
-  background: var(--surface-2);
-  min-height: 210px;
-}
-.empty.is-compact {
-  min-height: 160px;
-  padding: var(--sp-6) var(--sp-4);
-}
-.empty-icon {
-  width: 52px;
-  height: 52px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--r-md);
-  background: var(--surface-3);
-  color: var(--muted-soft);
-  margin-bottom: var(--sp-2);
-  animation: float-y 3.4s var(--ease-inout) infinite;
-}
-.empty.is-compact .empty-icon {
-  width: 42px;
-  height: 42px;
-}
-.empty b {
-  font-size: var(--fs-body);
-  color: var(--text-2);
-}
-.empty span {
-  font-size: var(--fs-caption);
-  max-width: 42ch;
-}
-
-.empty-state {
-  padding: var(--sp-10);
-  text-align: center;
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  border: 1px dashed var(--line-strong);
-  color: var(--muted-text);
-  font-size: var(--fs-sm);
-}
-
-.skeleton {
-  display: block;
-  background: linear-gradient(
-    100deg,
-    var(--surface-3) 30%,
-    var(--surface-2) 50%,
-    var(--surface-3) 70%
-  );
-  background-size: 220% 100%;
-  animation: shimmer 1.5s linear infinite;
-}
-.skeleton-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--sp-4);
-}
-.skeleton-card {
+.home-skeleton-card {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -6495,41 +5486,6 @@ input[type="file"]::file-selector-button {
   animation-delay: 0s, calc(var(--i) * 70ms);
   transform-origin: 50% 100%;
 }
-.loading {
-  padding: var(--sp-6);
-  border-radius: var(--r-md);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  font-size: var(--fs-sm);
-  color: var(--muted-text);
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: var(--r-pill);
-  font-size: var(--fs-caption);
-  font-weight: 700;
-}
-.chip-neutral {
-  background: var(--surface-3);
-  color: var(--text-2);
-}
-.chip-brand {
-  background: var(--brand-soft);
-  color: var(--brand);
-}
-.chip-warn {
-  background: var(--warn-soft);
-  color: var(--warn);
-}
-.chip-danger {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-
 /* ----------------------------------------------------------------------------
    26. Footer
    -------------------------------------------------------------------------- */
@@ -6647,9 +5603,6 @@ input[type="file"]::file-selector-button {
      sedikit supaya tidak menyilaukan di sebelah permukaan gelap. */
   filter: saturate(0.92);
 }
-:root[data-theme="dark"] .footer-map iframe {
-  filter: saturate(0.82) brightness(0.86);
-}
 .footer-map-link {
   display: flex;
   align-items: center;
@@ -6678,7 +5631,6 @@ input[type="file"]::file-selector-button {
 .footer-map-link svg {
   color: var(--brand-strong);
   flex: 0 0 auto;
-  transition: transform var(--dur-2) var(--ease);
 }
 .footer-map-link:hover svg {
   transform: translate(3px, -3px);
@@ -6765,21 +5717,6 @@ input[type="file"]::file-selector-button {
     ),
     radial-gradient(circle at 98% 72%, rgba(245, 130, 32, 0.1), transparent 26%);
 }
-.home-hero::after {
-  content: "";
-  position: absolute;
-  width: 420px;
-  height: 420px;
-  right: -120px;
-  top: -170px;
-  z-index: 2;
-  border: 1px solid rgba(255, 246, 241, 0.2);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 42px rgba(255, 246, 241, 0.035),
-    0 0 0 88px rgba(255, 246, 241, 0.025);
-  animation: orbit-soft 14s ease-in-out infinite alternate;
-}
 .home-doors {
   border-color: rgba(20, 148, 211, 0.16);
   box-shadow: 0 24px 70px rgba(7, 93, 145, 0.14);
@@ -6791,7 +5728,7 @@ input[type="file"]::file-selector-button {
 .home-door-icon {
   border-radius: 50%;
 }
-.panel,
+.portal-surface,
 .macro-card,
 .vision-card {
   box-shadow: 0 12px 38px rgba(24, 68, 94, 0.07);
@@ -6808,15 +5745,6 @@ input[type="file"]::file-selector-button {
     var(--surface-2),
     color-mix(in srgb, var(--tone) 10%, var(--surface))
   );
-}
-
-@keyframes orbit-soft {
-  from {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  to {
-    transform: translate3d(-24px, 28px, 0) rotate(12deg);
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -6860,7 +5788,6 @@ input[type="file"]::file-selector-button {
   inset: 5px;
   pointer-events: none;
   border-top: 2px solid color-mix(in srgb, var(--tone) 72%, transparent);
-  border-right: 2px solid color-mix(in srgb, var(--tone) 32%, transparent);
   border-radius: 0 24px 24px 0;
   opacity: 0.72;
   transition:
@@ -6922,17 +5849,6 @@ input[type="file"]::file-selector-button {
 }
 
 /* Dialog reset kata sandi mengikuti bahasa visual aplikasi. */
-.password-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 150;
-  display: grid;
-  place-items: center;
-  padding: var(--sp-5);
-  background: var(--scrim);
-  backdrop-filter: blur(7px);
-  animation: fade var(--dur-2) var(--ease) both;
-}
 .password-modal {
   width: min(520px, 100%);
   padding: clamp(20px, 3vw, 30px);
@@ -6941,7 +5857,7 @@ input[type="file"]::file-selector-button {
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--e4);
-  animation: pop var(--dur-3) var(--ease-spring) both;
+  animation: pop var(--dur-3) var(--ease) both;
 }
 .password-modal header {
   display: grid;
@@ -7076,9 +5992,6 @@ input[type="file"]::file-selector-button {
    tagline dan paragraf. Selisihnya kecil — 85ms per huruf — cukup untuk
    terbaca sebagai nama yang dituliskan, bukan gambar yang dipasang. */
 @media (prefers-reduced-motion: no-preference) {
-  .home-hero-eyebrow {
-    animation: rise var(--dur-4) var(--ease) 120ms both;
-  }
   .home-door {
     animation: feature-from-side 0.62s var(--ease) both;
     animation-delay: calc(160ms + var(--i) * 90ms);
@@ -7090,16 +6003,6 @@ input[type="file"]::file-selector-button {
     animation-delay: calc(var(--i, 0) * 65ms);
   }
 }
-@keyframes copy-from-right {
-  from {
-    opacity: 0;
-    transform: translate3d(42px, 0, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 @keyframes feature-from-side {
   from {
     opacity: 0;
@@ -7109,181 +6012,6 @@ input[type="file"]::file-selector-button {
     opacity: 1;
     transform: none;
   }
-}
-
-/* ----------------------------------------------------------------------------
-   26b. Menu pilihan yang bisa diketik
-   ----------------------------------------------------------------------------
-   Badan tombolnya sengaja sepadan dengan `.field select` yang digantikannya —
-   tinggi, sudut, dan garis tepi yang sama — supaya barisan isian tidak pecah
-   menjadi dua gaya. Yang berbeda hanya daftarnya: digambar sendiri, jadi ia
-   bisa memuat kode indikator, keterangan kecil, dan penebalan bagian yang
-   cocok dengan ketikan.
-   -------------------------------------------------------------------------- */
-
-.smart-select {
-  position: relative;
-  display: flex;
-  min-width: 0;
-}
-.smart-select-control {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-2);
-  padding: 0 11px 0 14px;
-  font-weight: 600;
-  text-align: left;
-}
-.smart-select-control > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.smart-select-control > span.is-placeholder {
-  color: var(--muted-soft);
-  font-weight: 500;
-}
-.smart-select-control > svg {
-  flex: 0 0 auto;
-  color: var(--muted-text);
-  transition: transform var(--dur-2) var(--ease);
-}
-.smart-select:not(.is-open) > .smart-select-control:hover:not(:disabled) {
-  border-color: var(--line-strong);
-}
-.smart-select.is-open .smart-select-control > svg {
-  transform: rotate(180deg);
-  color: var(--brand);
-}
-
-/* Posisinya dihitung oleh komponennya dan dipasang sebagai gaya sebaris; yang
-   ditetapkan di sini hanya bentuk dan batas tingginya. */
-.smart-select-popup {
-  position: fixed;
-  z-index: 140;
-  display: flex;
-  flex-direction: column;
-  max-height: var(--popup-height, 340px);
-  overflow: hidden;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-md);
-  background: var(--surface);
-  box-shadow: var(--e3);
-  animation: pop var(--dur-2) var(--ease) both;
-}
-.smart-select-popup:focus {
-  outline: none;
-}
-
-.smart-select-search {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  flex: 0 0 auto;
-  padding: 0 13px;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted-text);
-}
-.smart-select-search input {
-  width: 100%;
-  min-width: 0;
-  height: 42px;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--text);
-  font-size: var(--fs-sm);
-}
-.smart-select-search input::placeholder {
-  color: var(--muted-soft);
-}
-
-.smart-select-list {
-  list-style: none;
-  margin: 0;
-  padding: 5px;
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-.smart-select-list button {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 10px;
-  border: 0;
-  border-radius: var(--r-xs);
-  background: transparent;
-  color: var(--text);
-  text-align: left;
-  font-size: var(--fs-caption);
-  line-height: var(--lh-snug);
-}
-.smart-select-list button > i {
-  flex: 0 0 auto;
-  min-width: 46px;
-  font-style: normal;
-  font-family: var(--font-num);
-  font-size: var(--fs-label);
-  font-weight: 700;
-  color: var(--brand);
-}
-.smart-select-list button > span {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.smart-select-list button > span small {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted-text);
-  font-size: var(--fs-label);
-}
-.smart-select-list button > svg {
-  flex: 0 0 auto;
-  opacity: 0;
-  color: var(--brand);
-}
-/* Sorotan mengikuti papan tik DAN tetikus sekaligus, jadi hanya satu baris
-   yang pernah tersorot — tanpa itu, baris di bawah kursor dan baris yang
-   ditunjuk panah bisa menyala berbarengan dan Enter terasa tidak terduga. */
-.smart-select-list button[data-active="true"] {
-  background: var(--surface-3);
-}
-.smart-select-list button.is-selected {
-  font-weight: 700;
-  color: var(--brand-strong);
-}
-.smart-select-list button.is-selected > svg {
-  opacity: 1;
-}
-.smart-select-list mark {
-  background: color-mix(in srgb, var(--brand) 26%, transparent);
-  color: inherit;
-  border-radius: 3px;
-  padding: 0 1px;
-  font-weight: 800;
-}
-.smart-select-empty {
-  padding: 18px 12px;
-  text-align: center;
-  color: var(--muted-text);
-  font-size: var(--fs-caption);
-}
-
-.select-pair .smart-select {
-  flex: 1 1 210px;
-  max-width: 340px;
-}
-.section-head-actions .smart-select {
-  min-width: 190px;
-  max-width: 320px;
-}
-.validity-toolbar .field .smart-select {
-  flex: 1 1 auto;
-  min-width: 190px;
 }
 
 /* ----------------------------------------------------------------------------
@@ -7363,7 +6091,6 @@ input[type="file"]::file-selector-button {
     grid-template-columns: minmax(0, 1fr);
   }
   .metric-grid,
-  .skeleton-grid,
   .availability-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -7403,29 +6130,6 @@ input[type="file"]::file-selector-button {
   }
 }
 
-@media (max-width: 980px) {
-  .home-hero-grid {
-    grid-template-columns: 1fr;
-    gap: var(--sp-6);
-  }
-  /* Satu lajur: garis pemisahnya pindah ke atas sebagai garis mendatar,
-     karena garis tegak di kiri tidak lagi memisahkan apa pun. */
-  .home-hero-copy {
-    padding-left: 0;
-    padding-top: var(--sp-5);
-  }
-  .home-hero-copy::before {
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: auto;
-    width: auto;
-    height: 1px;
-    max-width: 220px;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.34), transparent);
-  }
-}
-
 @media (max-width: 860px) {
   :root {
     --topbar-h: 62px;
@@ -7450,7 +6154,6 @@ input[type="file"]::file-selector-button {
     display: none;
   }
   .metric-grid,
-  .skeleton-grid,
   .team-grid,
   .gap-cards,
   .availability-grid,
@@ -7544,14 +6247,6 @@ input[type="file"]::file-selector-button {
   .hero {
     border-radius: var(--r-lg);
   }
-  .home-hero {
-    padding-bottom: clamp(72px, 16vw, 96px);
-  }
-  .home-hero-identity {
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
-  }
   .macro-track {
     grid-auto-columns: 100%;
   }
@@ -7627,9 +6322,6 @@ input[type="file"]::file-selector-button {
   box-shadow: var(--e-brand);
   cursor: pointer;
   white-space: nowrap;
-  transition:
-    transform var(--dur-2) var(--ease),
-    opacity var(--dur-2) var(--ease);
 }
 .unggah-tombol:hover:not(:disabled) {
   transform: translateY(-2px);
@@ -7699,14 +6391,9 @@ input[type="file"]::file-selector-button {
 
 @media print {
   .topbar,
-  .nav-drawer,
-  .aurora,
-  .batik-layer,
   .wave-edge,
   .download-actions,
   .filters,
-  .home-hero-media,
-  .home-hero-veil,
   .footer-map iframe {
     display: none !important;
   }
@@ -7721,7 +6408,7 @@ input[type="file"]::file-selector-button {
   body {
     background: #fff;
   }
-  .panel {
+  .portal-surface {
     box-shadow: none;
     border-color: #ccc;
     break-inside: avoid;
@@ -7730,16 +6417,6 @@ input[type="file"]::file-selector-button {
     background: none;
     color: #000;
     box-shadow: none;
-  }
-  .home-hero {
-    background: none;
-    color: #000;
-    padding-bottom: var(--sp-6);
-  }
-  .home-hero-identity h1,
-  .home-hero-quote {
-    color: #000;
-    text-shadow: none;
   }
   .home-doors {
     margin-top: 0;

@@ -80,11 +80,14 @@ def profil_saya(pengguna: ProfilPengguna = Depends(pengguna_saat_ini)) -> dict[s
 def ganti_password(
     password_lama: str = Form(...),
     password_baru: str = Form(...),
+    password_ulang: str = Form(...),
     # Satu-satunya rute istimewa yang boleh dipakai akun berbendera: kalau
     # ditutup juga, akun itu tidak punya cara keluar dari kewajibannya.
     pengguna: ProfilPengguna = Depends(wajib_peran(*PERAN_INTERNAL, izinkan_wajib_ganti=True)),
     session: Session = Depends(get_session),
 ) -> dict[str, str]:
+    if password_ulang != password_baru:
+        raise HTTPException(422, "Konfirmasi kata sandi baru belum sama.")
     if not svc.password_layak(password_baru):
         raise HTTPException(422, svc.PESAN_PASSWORD_PENDEK)
     akun = repo_pengguna.ambil(session, id_terautentikasi(pengguna))

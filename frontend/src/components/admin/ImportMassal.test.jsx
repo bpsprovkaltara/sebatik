@@ -172,6 +172,7 @@ describe("ImportMassal — operator", () => {
     render(<ImportMassal me={OPERATOR} />);
     await act(async () => {});
     expect(wadah.textContent).toContain("Alasan: angka tidak cocok");
+    expect(wadah.querySelector('[data-uji="lihat-batch"]')).toBeNull();
   });
 
   it("operator provinsi tidak mendapat form unggah dan diberi arahan", async () => {
@@ -230,21 +231,41 @@ describe("ImportMassal — verifikator", () => {
     );
     await act(async () => tombol.click());
 
-    expect(wadah.querySelector('[data-uji="pratinjau-massal"]')).toBeTruthy();
     expect(
-      wadah.querySelector('[data-uji="tabel-massal-berubah"]'),
+      document.querySelector('[data-uji="pratinjau-massal"]'),
     ).toBeTruthy();
-    expect(wadah.querySelector('[data-uji="tabel-massal-baru"]')).toBeTruthy();
-    expect(wadah.textContent).toContain("usulan#12");
-    expect(wadah.textContent).toContain("surat.pdf");
+    expect(
+      document.querySelector('[data-uji="tabel-massal-berubah"]'),
+    ).toBeTruthy();
+    expect(
+      document.querySelector('[data-uji="tabel-massal-baru"]'),
+    ).toBeTruthy();
+    expect(document.body.textContent).toContain("usulan#12");
+    expect(document.body.textContent).toContain("surat.pdf");
+    const ringkasan = document.querySelector('[data-uji="ringkasan-massal"]');
+    expect(
+      [...ringkasan.querySelectorAll("div")].find((node) =>
+        node.textContent.includes("NILAI VALID"),
+      ).textContent,
+    ).toBe("214NILAI VALID");
+    expect(
+      [...ringkasan.querySelectorAll("div")].find((node) =>
+        node.textContent.includes("POTENSI KONFLIK"),
+      ).textContent,
+    ).toBe("1POTENSI KONFLIK");
     /* Baris yang benar-benar baru tidak boleh diklaim berasal dari master/ETL. */
-    const barisBaru = wadah.querySelector(
+    const barisBaru = document.querySelector(
       '[data-uji="tabel-massal-baru"] tbody tr',
     );
     expect(barisBaru.textContent).not.toContain("master/ETL");
+    expect(barisBaru.cells[3].textContent).toBe("Belum tersedia");
 
+    expect(
+      document.querySelector('[data-uji="tombol-setujui-massal"]').disabled,
+    ).toBe(true);
+    await act(async () => document.querySelector('[role="checkbox"]').click());
     await act(async () =>
-      wadah.querySelector('[data-uji="tombol-setujui-massal"]').click(),
+      document.querySelector('[data-uji="tombol-setujui-massal"]').click(),
     );
     expect(putuskan).toHaveBeenCalledTimes(1);
     expect(putuskan.mock.calls[0][0]).toBe(3);
@@ -260,10 +281,6 @@ describe("ImportMassal — verifikator", () => {
     const putuskan = vi
       .spyOn(endpoints, "verifikasiUsulanMassal")
       .mockResolvedValue({ status: "DITOLAK" });
-    vi.stubGlobal(
-      "prompt",
-      vi.fn().mockReturnValueOnce("").mockReturnValueOnce("angka tidak cocok"),
-    );
     render(<ImportMassal me={VERIFIKATOR} />);
     await act(async () => {});
 
@@ -272,16 +289,126 @@ describe("ImportMassal — verifikator", () => {
     );
     await act(async () => tombol.click());
 
-    await act(async () =>
-      wadah.querySelector('[data-uji="tombol-tolak-massal"]').click(),
-    );
+    const radios = document.querySelectorAll('input[name="keputusan-massal"]');
+    await act(async () => radios[1].click());
+    expect(
+      document.querySelector('[data-uji="tombol-tolak-massal"]').disabled,
+    ).toBe(true);
     expect(putuskan).not.toHaveBeenCalled();
 
+    await act(async () => {
+      const textarea = document.querySelector(".portal-review-reason textarea");
+      Object.getOwnPropertyDescriptor(
+        HTMLTextAreaElement.prototype,
+        "value",
+      ).set.call(textarea, "angka tidak cocok");
+      textarea.dispatchEvent(new Event("input", { bubbles: true }));
+    });
     await act(async () =>
-      wadah.querySelector('[data-uji="tombol-tolak-massal"]').click(),
+      document.querySelector('[data-uji="tombol-tolak-massal"]').click(),
     );
     expect(putuskan).toHaveBeenCalledTimes(1);
     expect(putuskan.mock.calls[0][1].get("alasan")).toBe("angka tidak cocok");
-    vi.unstubAllGlobals();
+  });
+
+  it("menahan keputusan ganda dan mempertahankan pilihan saat server gagal", async () => {
+    vi.spyOn(endpoints, "daftarUsulanMassal").mockResolvedValue({
+      data: [BATCH],
+    });
+    vi.spyOn(endpoints, "detailUsulanMassal").mockResolvedValue(DETAIL);
+    vi.spyOn(endpoints, "buktiUsulanMassal").mockResolvedValue({ data: [] });
+    let gagal;
+    const putuskan = vi
+      .spyOn(endpoints, "verifikasiUsulanMassal")
+      .mockImplementationOnce(
+        () =>
+          new Promise((_, reject) => {
+            gagal = reject;
+          }),
+      )
+      .mockResolvedValueOnce({ status: "DISETUJUI" });
+    render(<ImportMassal me={VERIFIKATOR} />);
+    await act(async () => {});
+    await act(async () =>
+      wadah.querySelector('[data-uji="lihat-batch"]').click(),
+    );
+    const dialog = document.querySelector('[role="dialog"]');
+    act(() => dialog.querySelector('[role="checkbox"]').click());
+    const setujui = dialog.querySelector('[data-uji="tombol-setujui-massal"]');
+    act(() => {
+      setujui.click();
+      setujui.click();
+    });
+    expect(putuskan).toHaveBeenCalledTimes(1);
+    expect(dialog.getAttribute("data-state")).toBe("open");
+    expect(
+      [...dialog.querySelectorAll("button")].find(
+        (node) => node.textContent === "Tutup",
+      ).disabled,
+    ).toBe(true);
+
+    await act(async () => gagal(new Error("Koneksi terputus")));
+    expect(document.querySelector('[role="dialog"]')).toBeTruthy();
+    expect(
+      dialog.querySelector('[role="checkbox"]').getAttribute("data-state"),
+    ).toBe("checked");
+    expect(dialog.textContent).toContain("Koneksi terputus");
+    await act(async () =>
+      dialog.querySelector('[data-uji="tombol-setujui-massal"]').click(),
+    );
+    expect(putuskan).toHaveBeenCalledTimes(2);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it("mereset keputusan ketika berpindah batch", async () => {
+    const kedua = { ...BATCH, id: 4, nama_file_asli: "kedua.xlsx" };
+    vi.spyOn(endpoints, "daftarUsulanMassal").mockResolvedValue({
+      data: [BATCH, kedua],
+    });
+    vi.spyOn(endpoints, "detailUsulanMassal").mockImplementation((id) =>
+      Promise.resolve({
+        ...DETAIL,
+        id,
+        nama_file_asli: id === 3 ? "pemenuhan.xlsx" : "kedua.xlsx",
+      }),
+    );
+    vi.spyOn(endpoints, "buktiUsulanMassal").mockResolvedValue({ data: [] });
+    render(<ImportMassal me={VERIFIKATOR} />);
+    await act(async () => {});
+    await act(async () =>
+      wadah
+        .querySelector('[data-uji="batch-3"] [data-uji="lihat-batch"]')
+        .click(),
+    );
+    act(() =>
+      document.querySelectorAll('input[name="keputusan-massal"]')[1].click(),
+    );
+    act(() => {
+      const textarea = document.querySelector(".portal-review-reason textarea");
+      Object.getOwnPropertyDescriptor(
+        HTMLTextAreaElement.prototype,
+        "value",
+      ).set.call(textarea, "Alasan awal");
+      textarea.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    act(() =>
+      [...document.querySelector('[role="dialog"]').querySelectorAll("button")]
+        .find((node) => node.textContent === "Tutup")
+        .click(),
+    );
+    await act(async () =>
+      wadah
+        .querySelector('[data-uji="batch-4"] [data-uji="lihat-batch"]')
+        .click(),
+    );
+    const dialog = document.querySelector('[role="dialog"]');
+    expect(dialog.textContent).toContain("Pratinjau batch #4");
+    expect(
+      dialog.querySelectorAll('input[name="keputusan-massal"]')[0].checked,
+    ).toBe(true);
+    expect(
+      dialog.querySelector('[role="checkbox"]').getAttribute("data-state"),
+    ).toBe("unchecked");
+    expect(dialog.querySelector(".portal-review-reason textarea")).toBeNull();
   });
 });

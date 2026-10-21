@@ -1,12 +1,11 @@
-/* Combobox generik pengganti SmartSelect (tiket 03): expand-step, jadi ia
-   berdiri di samping SmartSelect sampai seluruh konsumennya bermigrasi.
+/* Combobox portal.
 
    Dua jalur di balik satu kontrak: daftar pendek (< 8 opsi, atau
    `searchable` false) memakai Radix Select — nilai form dibawa select native
    Radix, tanpa input tersembunyi tambahan; daftar panjang memakai
    Popover + Command cmdk dengan satu input tersembunyi bernama. Nilai
    dinormalisasi ke string tanpa uji truthiness (angka 0 valid → "0") dan
-   selalu kembali ke konsumen sebagai string, mengikuti kontrak lama. */
+   selalu kembali ke konsumen sebagai string. */
 import { useMemo, useState } from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 
@@ -38,8 +37,7 @@ const SEARCH_FROM = 8;
 const keString = (x) => (x === null || x === undefined ? "" : String(x));
 
 const kata = (kueri) => kueri.trim().toLowerCase().split(/\s+/).filter(Boolean);
-/* Pencarian mencocokkan label dan kode; kata kunci boleh banyak dan semua
-   harus terkandung (kebiasaan lama SmartSelect). */
+/* Pencarian mencocokkan label dan kode; semua kata kunci harus terkandung. */
 const jerami = (opsi) => `${opsi.label} ${opsi.code || ""}`.toLowerCase();
 
 /* Saringan milik komponen sendiri (cmdk dimatikan lewat shouldFilter)
@@ -86,6 +84,12 @@ export function Combobox({
   const nilai = keString(terkendali ? value : sendiri);
   const terpilih = options.find((x) => keString(x.value) === nilai);
   const mencari = searchable ?? options.length >= SEARCH_FROM;
+  const punyaKosong = options.some((x) => keString(x.value) === "");
+  /* Radix Select melarang SelectItem bernilai kosong. Nilai internal ini
+     dipilih di luar nilai opsi lain; form tetap menerima string kosong. */
+  let penandaKosong = "__pilihan_kosong__";
+  while (options.some((x) => keString(x.value) === penandaKosong))
+    penandaKosong += "_";
 
   const daftar = useMemo(() => saringOpsi(options, kueri), [options, kueri]);
 
@@ -108,11 +112,21 @@ export function Combobox({
   if (!mencari) {
     return (
       <Select
-        value={nilai}
-        onValueChange={pilih}
-        name={name}
+        value={punyaKosong && nilai === "" ? penandaKosong : nilai}
+        onValueChange={(berikut) =>
+          pilih(punyaKosong && berikut === penandaKosong ? "" : berikut)
+        }
+        name={punyaKosong ? undefined : name}
         disabled={disabled || !options.length}
       >
+        {punyaKosong && name && (
+          <input
+            type="hidden"
+            name={name}
+            value={nilai}
+            disabled={disabled || !options.length}
+          />
+        )}
         <SelectTrigger
           id={id}
           aria-label={ariaLabel}
@@ -123,7 +137,10 @@ export function Combobox({
         </SelectTrigger>
         <SelectContent>
           {options.map((opsi) => (
-            <SelectItem key={keString(opsi.value)} value={keString(opsi.value)}>
+            <SelectItem
+              key={keString(opsi.value)}
+              value={keString(opsi.value) || penandaKosong}
+            >
               {opsi.label}
             </SelectItem>
           ))}

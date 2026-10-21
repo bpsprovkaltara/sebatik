@@ -3,7 +3,7 @@
    Lingkungannya disebut di sini, per berkas, supaya `vitest run` tetap berjalan
    apa adanya tanpa memaksa seluruh proyek memuat jsdom.
 
-   Panel memakai Reveal yang menggantungkan diri pada IntersectionObserver,
+   WorkspacePanel memakai Reveal yang menggantungkan diri pada IntersectionObserver,
    yang tidak ada di jsdom. Pengamat itu diganti tiruan supaya yang diperiksa
    adalah hal yang benar-benar bisa salah: apakah ambang yang diminta pemanggil
    benar-benar sampai ke pengamat. Tes Reveal sendiri ikut pindah ke module
@@ -11,8 +11,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRoot } from "react-dom/client";
 import { act } from "react";
-import { Panel } from "./ui";
-import { SECTION_REVEAL } from "./components/motion/Reveal";
+import { WorkspacePanel } from "./WorkspacePanel";
+import { SECTION_REVEAL } from "../motion/Reveal";
 
 let observed;
 class FakeObserver {
@@ -50,12 +50,12 @@ afterEach(() => {
 
 const render = (element) => act(() => root.render(element));
 
-describe("Panel", () => {
+describe("WorkspacePanel", () => {
   it("ikut meneruskan `observe`, bukan menelannya", () => {
     render(
-      <Panel title="Judul" observe={SECTION_REVEAL}>
+      <WorkspacePanel title="Judul" observe={SECTION_REVEAL}>
         isi
-      </Panel>,
+      </WorkspacePanel>,
     );
     expect(observed[0].options.rootMargin).toBe(SECTION_REVEAL.rootMargin);
   });

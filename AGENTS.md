@@ -99,7 +99,7 @@ Seri tiket redesign UI/UX berjalan dari `.scratch/sebatik-ui-ux/issues/NN-*.md` 
 
 Cari konteks sebelum edit; bila .codegraph ada gunakan CodeGraph dengan projectPath sebelum rg. Saat ini tidak ada index; jangan membuat tanpa keputusan pemilik. Gunakan rtk untuk output rutin/context-mode untuk keluaran besar. Komentar dan commit Indonesia, alasan lebih berguna daripada pengulangan kode. Backend from __future__ import annotations, Mapped, fungsi Indonesia pada modul baru; tabel/kolom snake_case dan enum models/enums.py. Frontend fungsi tanpa class, halaman memakai api/endpoints.js.
 
-Browser agent mengikuti ../../AGENTS.md: Chrome yang sudah berjalan dengan extension, satu agent browser; jangan spawn Chromium sebagai fallback. Prosedur CDP developer historis di dokumen E2E tidak membatalkan aturan workspace. Saat handoff panggil annotator review_changes dan tangani request_changes/reject.
+Browser E2E lokal memakai Chromium headless dengan profil terisolasi (`SEBATIK_E2E_BROWSER=chromium-headless`); instruksi dan perintahnya di docs/pengujian/e2e-lokal.md. Akses Chrome pengguna lewat extension/CDP hanya bila diminta eksplisit. Satu agent browser pada satu waktu. Saat handoff panggil annotator review_changes dan tangani request_changes/reject.
 
 ## Verifikasi
 
@@ -124,15 +124,13 @@ Scope dipenuhi, invariant/peran/kontrak dijaga, verifikasi relevan terbaru terca
 ## Skills
 
 <!-- SKILL-ROUTING:START -->
-Routing MANUAL sesuai ../../TOOLING.md; daftar berdasarkan folder lokal nyata, tidak disinkronkan lewat skill-sync global. Superpowers/metodologi global tidak diduplikasi. Impeccable global dipakai untuk PRODUCT/DESIGN root; salinan lokal frontend tetap ada dan tidak diklaim sebagai versi global.
+Routing MANUAL sesuai ../../TOOLING.md. Skill lokal repo hanya `fastapi` di root `.claude/skills/` dan `impeccable` (salinan lokal, tidak diklaim sebagai versi global) di `frontend/.claude/skills/`; `api-design`, `backend-patterns`, dan `vercel-react-best-practices` sudah global — dimuat semua harness. Superpowers/metodologi global tidak diduplikasi. Impeccable global dipakai untuk PRODUCT/DESIGN root.
 
-| Skill root .claude/skills/ | Pemakaian |
+| Skill | Pemakaian |
 |---|---|
 | api-design | REST: resource, status code, pagination/filter/versioning |
 | backend-patterns | Backend dan query |
 | fastapi | Pydantic/dependency/streaming/serve frontend |
 
-### Skill subfolder
-
-frontend/.claude/skills/ berisi impeccable dan vercel-react-best-practices; routing ini untuk sesi yang dibuka dari frontend. Harness yang menelusuri parent juga melihat skill root; cek discovery harness aktif, jangan menganggap semua harness memuat otomatis. CLAUDE.md tetap symlink AGENTS.md.
+Sesi yang dibuka dari `frontend/` tetap melihat skill root; harness yang menelusuri parent juga melihat skill root — cek discovery harness aktif, jangan menganggap semua harness memuat otomatis. CLAUDE.md tetap symlink AGENTS.md.
 <!-- SKILL-ROUTING:END -->

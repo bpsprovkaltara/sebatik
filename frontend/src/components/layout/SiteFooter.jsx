@@ -22,8 +22,6 @@ const FOOTER_CONTACT = [
   [Phone, "Telepon", "(0552) 2033254 · WhatsApp 0822-5442-6005"],
 ];
 
-/* Tautan kaki hanya pada varian kantor (beranda): halaman dalam sudah
-   memiliki navigasi atas yang sama. */
 const FOOTER_LINKS = [
   ["Jelajah Indikator", ke(RUTE.indikator)],
   ["Evaluasi Capaian", ke(RUTE.capaian)],
@@ -33,10 +31,10 @@ const FOOTER_LINKS = [
 
 const BPS_KALTARA = "https://kaltara.bps.go.id";
 
-export function SiteFooter({ office = false }) {
+export function SiteFooter({ compact = false }) {
   return (
-    <footer className={`site-footer${office ? "" : " is-slim"}`}>
-      {office && (
+    <footer className={`site-footer${compact ? " is-compact" : ""}`}>
+      {!compact && (
         <div className="footer-panel">
           <div className="footer-info">
             <div className="footer-brand">
@@ -125,9 +123,3 @@ export function SiteFooter({ office = false }) {
     </footer>
   );
 }
-
-/* Kepala halaman sengaja hanya memuat satu kalimat. Nama fiturnya sudah
-   terbaca di navigasi dan di judul tab, jadi mengulangnya sebagai judul besar
-   cuma menambah tinggi tanpa menambah keterangan. Yang tersisa adalah kalimat
-   yang benar-benar menjelaskan isi halaman, diberi ruang untuk bernapas.
-   Properti `title` tetap diterima karena dipakai untuk judul dokumen. */

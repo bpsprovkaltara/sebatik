@@ -15,7 +15,7 @@ from ..repositories import tata_kelola as repo_tata_kelola
 from ..repositories import wilayah as repo_wilayah
 from ..repositories.pengguna import ProfilPengguna
 from ..schemas.umum import StatusResponse
-from ..schemas.usulan import DaftarBuktiResponse, DaftarUsulanResponse, UsulanDibuatResponse
+from ..schemas.usulan import DaftarBuktiResponse, DaftarUsulanResponse, NilaiSaatIniResponse, UsulanDibuatResponse
 from ..services import Penolakan
 from ..services import bukti as svc_bukti
 from ..services import periode as svc_periode
@@ -125,6 +125,19 @@ def _usulan_dapat_diakses(session: Session, pengguna: ProfilPengguna, usulan_id:
     if pengguna.peran == Peran.OPERATOR and usulan.pengusul_id != pengguna.id:
         raise HTTPException(403, "Bukti bukan milik usulan Anda")
     return usulan
+
+
+@router.get("/admin/usulan/{usulan_id}/nilai-saat-ini", response_model=NilaiSaatIniResponse)
+def nilai_saat_ini_usulan(
+    usulan_id: int,
+    pengguna: ProfilPengguna = Depends(boleh_memutuskan),
+    session: Session = Depends(get_session),
+) -> dict[str, float | str | None]:
+    """Bandingkan usulan dengan fakta terbit pada kunci yang persis sama."""
+    hasil = svc_verifikasi.nilai_saat_ini(session, usulan_id=usulan_id, wilayah_verifikator=pengguna.wilayah_kode)
+    if isinstance(hasil, Penolakan):
+        raise HTTPException(hasil.kode, hasil.pesan)
+    return hasil
 
 
 @router.get("/admin/usulan/{usulan_id}/bukti", response_model=DaftarBuktiResponse)

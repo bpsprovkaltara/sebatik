@@ -10,7 +10,7 @@ Pagination daftar indikator memakai data, total, page, page_size. ID master tiga
 
 POST /auth/login memakai form OAuth2 username/password. Respons: {"access_token":"<token>","token_type":"bearer","peran":"OPERATOR","harus_ganti_password":true}; token refresh tidak dalam JSON, hanya cookie httpOnly. Token akses HS256, TTL default 2 jam; refresh 24 jam, SameSite strict, path /api/v1/auth, secure di produksi. Kirim Authorization: Bearer <token>. api/client.js menyegarkan sekali pada 401 lalu mengulang; logout lewat keluarSesi.
 
-Akun nonaktif/token tidak valid ditolak 401. Peran tidak cocok/kewajiban ganti sandi ditolak 403; ganti-password diizinkan untuk akun internal yang wajib mengganti. Panjang sandi 12–128 karakter. Login dibatasi setelah 5 kegagalan/menit per IP+username, 429 pada percobaan berikutnya; batas masih memori per proses.
+Akun nonaktif/token tidak valid ditolak 401. Peran tidak cocok/kewajiban ganti sandi ditolak 403; ganti-password diizinkan untuk akun internal yang wajib mengganti. Panjang sandi 12–128 karakter. `POST /auth/ganti-password` wajib menerima `password_ulang` yang sama dengan `password_baru`; beda konfirmasi ditolak 422. Login dibatasi setelah 5 kegagalan/menit per IP+username, 429 pada percobaan berikutnya; batas masih memori per proses.
 
 ADMIN mengelola akun/master/upload dan dapat mengusulkan/melihat data. OPERATOR hanya mengusulkan wilayahnya dan melihat usulan miliknya. Hanya VERIFIKATOR berwilayah 65 yang memutus usulan tunggal/massal; larangan keputusan diri tetap berlaku. Nama prefix /admin/usulan tidak berarti hanya ADMIN. PENGUNJUNG membaca publik.
 
@@ -111,11 +111,12 @@ Semua ADMIN. Multipart file .xlsx, maksimal default 30 MiB, format/signature dip
 |---|---|---|
 | GET | `/api/v1/admin/usulan` | DaftarUsulanResponse |
 | GET | `/api/v1/admin/usulan/{usulan_id}/bukti` | DaftarBuktiResponse |
+| GET | `/api/v1/admin/usulan/{usulan_id}/nilai-saat-ini` | NilaiSaatIniResponse |
 | GET | `/api/v1/admin/usulan/{usulan_id}/bukti/{bukti_id}` | unduhan |
 | POST | `/api/v1/admin/usulan/{usulan_id}/verifikasi` | StatusResponse |
 | POST | `/api/v1/admin/usulan` | UsulanDibuatResponse |
 
-POST multipart: id_indikator, tahun, jenis realisasi/target, nilai, sumber, opsional periode/catatan/wilayah_kode, list bukti. ADMIN/OPERATOR boleh mengusulkan; operator tidak memilih wilayah lain. Bukti wajib, default maksimum 10 MiB per berkas; format PDF/JPEG/PNG/XLSX diverifikasi service. Angka/tahun/periode diperiksa sesuai periodisitas. GET/bukti untuk ADMIN/OPERATOR/VERIFIKATOR dengan akses objek; operator hanya miliknya. Verifikasi hanya VERIFIKATOR berwilayah 65, form status DISETUJUI/DITOLAK dan alasan penolakan, tidak diri sendiri; status/audit/satu fakta dalam satu transaksi.
+POST multipart: id_indikator, tahun, jenis realisasi/target, nilai, sumber, opsional periode/catatan/wilayah_kode, list bukti. ADMIN/OPERATOR boleh mengusulkan; operator tidak memilih wilayah lain. Bukti wajib, default maksimum 10 MiB per berkas; format PDF/JPEG/PNG/XLSX diverifikasi service. Angka/tahun/periode diperiksa sesuai periodisitas. GET/bukti untuk ADMIN/OPERATOR/VERIFIKATOR dengan akses objek; operator hanya miliknya. GET/nilai-saat-ini khusus VERIFIKATOR provinsi mengembalikan `nilai` dan `nilai_teks` dari fakta disetujui pada indikator, wilayah, tahun, jenis, dan periode yang sama persis; keduanya NULL bila belum ada. Verifikasi hanya VERIFIKATOR berwilayah 65, form status DISETUJUI/DITOLAK dan alasan penolakan, tidak diri sendiri; status/audit/satu fakta dalam satu transaksi.
 
 ## Usulan massal
 

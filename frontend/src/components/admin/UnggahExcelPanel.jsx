@@ -1,6 +1,31 @@
 import { useEffect, useRef, useState } from "react";
-import { FileSpreadsheet, ShieldCheck, Upload } from "lucide-react";
-import { EmptyState, Panel } from "../../ui";
+import { FileSpreadsheet, Inbox, ShieldCheck, Upload } from "lucide-react";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "../ui/empty";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../ui/table";
+import { WorkspacePanel } from "../layout/WorkspacePanel";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../ui/alert-dialog";
 import {
   pratinjauUnggahan,
   riwayatUnggahan,
@@ -32,7 +57,8 @@ export function pesanGalatUnggah(error, cadangan) {
   return error?.message || cadangan;
 }
 
-const angka = (nilai) => (nilai === null || nilai === undefined ? "—" : nilai);
+const angka = (nilai) =>
+  nilai === null || nilai === undefined ? "Belum tersedia" : nilai;
 
 /* Log butuh jam, bukan sekadar tanggal: satu berkas bisa diunggah dan
    diterapkan pada hari yang sama. */
@@ -46,43 +72,45 @@ function waktuTeks(nilai) {
 function TabelNilai({ baris, konflik = false, uji }) {
   const tampil = baris.slice(0, BATAS_BARIS);
   return (
-    <div className="table-scroll" data-uji={uji}>
-      <table className="workspace-table">
-        <thead>
-          <tr>
-            <th>Indikator</th>
-            <th>Tahun</th>
-            <th>Jenis</th>
-            <th>Periode</th>
-            <th>Lama</th>
-            <th>Baru</th>
-            {konflik && <th>Sumber</th>}
-          </tr>
-        </thead>
-        <tbody>
+    <div className="overflow-auto overscroll-x-contain" data-uji={uji}>
+      <Table className="workspace-table">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Indikator</TableHead>
+            <TableHead className="numeric-cell">Tahun</TableHead>
+            <TableHead>Jenis</TableHead>
+            <TableHead className="numeric-cell">Periode</TableHead>
+            <TableHead className="numeric-cell">Lama</TableHead>
+            <TableHead className="numeric-cell">Baru</TableHead>
+            {konflik && <TableHead>Sumber</TableHead>}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {tampil.map((item) => (
-            <tr
+            <TableRow
               key={`${item.id}-${item.tahun}-${item.jenis}-${item.periode ?? "tahunan"}`}
             >
-              <td>
+              <TableCell>
                 <b>{item.id}</b>
-              </td>
-              <td>{item.tahun}</td>
-              <td>{item.jenis}</td>
-              <td>{item.periode ?? "—"}</td>
-              <td>{angka(item.lama)}</td>
-              <td>{angka(item.baru)}</td>
+              </TableCell>
+              <TableCell className="numeric-cell">{item.tahun}</TableCell>
+              <TableCell>{item.jenis}</TableCell>
+              <TableCell className="numeric-cell">
+                {item.periode ?? "Tahunan"}
+              </TableCell>
+              <TableCell className="numeric-cell">{angka(item.lama)}</TableCell>
+              <TableCell className="numeric-cell">{angka(item.baru)}</TableCell>
               {konflik && (
-                <td>
+                <TableCell>
                   <span className="indicator-state proxy">
                     hasil verifikasi #{item.usulan_id}
                   </span>
-                </td>
+                </TableCell>
               )}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
       {baris.length > tampil.length && (
         <p className="form-hint">
           … dan {baris.length - tampil.length} baris lainnya
@@ -95,6 +123,7 @@ function TabelNilai({ baris, konflik = false, uji }) {
 export function UnggahExcelPanel({ onNotify, onSelesai }) {
   const [pratinjau, setPratinjau] = useState(null);
   const [sibuk, setSibuk] = useState(false);
+  const [konfirmasi, setKonfirmasi] = useState(false);
   const [riwayat, setRiwayat] = useState([]);
   /* Pesan juga ditahan di dalam panel. `onNotify` merender notice di puncak
      halaman admin yang panjang — kalau unggahan gagal, admin yang sedang
@@ -143,17 +172,13 @@ export function UnggahExcelPanel({ onNotify, onSelesai }) {
   };
 
   const setujui = async () => {
-    if (
-      !confirm(
-        "Muat dataset ini ke basis data? Nilai indikator akan diperbarui.",
-      )
-    )
-      return;
+    if (!pratinjau || sibuk) return;
     setSibuk(true);
     try {
       await setujuiUnggahan(pratinjau.id);
       lapor("Dataset berhasil dimuat.", "success");
       setPratinjau(null);
+      setKonfirmasi(false);
       if (inputRef.current) inputRef.current.value = "";
       muatRiwayat();
       onSelesai?.();
@@ -184,7 +209,7 @@ export function UnggahExcelPanel({ onNotify, onSelesai }) {
   const ringkasan = diff?.ringkasan;
 
   return (
-    <Panel
+    <WorkspacePanel
       delay={40}
       kicker="Unggah massal"
       title="Unggah Excel indikator"
@@ -291,7 +316,7 @@ export function UnggahExcelPanel({ onNotify, onSelesai }) {
             <button
               type="button"
               data-uji="tombol-setujui"
-              onClick={setujui}
+              onClick={() => setKonfirmasi(true)}
               disabled={sibuk}
             >
               {sibuk ? "Memuat…" : "Setujui & muat"}
@@ -300,27 +325,57 @@ export function UnggahExcelPanel({ onNotify, onSelesai }) {
         </div>
       )}
 
+      <AlertDialog
+        open={konfirmasi}
+        onOpenChange={(open) => {
+          if (!sibuk) setKonfirmasi(open);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Muat dataset ini?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Nilai indikator akan diperbarui sesuai pratinjau. Nilai usulan
+              yang sudah disetujui tetap dilindungi.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={sibuk}>Kembali</AlertDialogCancel>
+            <AlertDialogAction
+              data-uji="konfirmasi-setujui"
+              onClick={(event) => {
+                event.preventDefault();
+                setujui();
+              }}
+              disabled={sibuk}
+            >
+              {sibuk ? "Memuat…" : "Ya, muat dataset"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <h4 className="unggah-riwayat">Riwayat unggahan</h4>
       {riwayat.length ? (
-        <div className="table-scroll">
-          <table className="workspace-table">
-            <thead>
-              <tr>
-                <th>Berkas</th>
-                <th>Diunggah</th>
-                <th>Perubahan diterapkan</th>
-                <th>Hasil</th>
-                <th>Oleh</th>
-              </tr>
-            </thead>
-            <tbody>
+        <div className="overflow-auto overscroll-x-contain">
+          <Table className="workspace-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Berkas</TableHead>
+                <TableHead>Diunggah</TableHead>
+                <TableHead>Perubahan diterapkan</TableHead>
+                <TableHead>Hasil</TableHead>
+                <TableHead>Oleh</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {riwayat.map((item) => (
-                <tr key={item.id}>
-                  <td>
+                <TableRow key={item.id}>
+                  <TableCell>
                     <FileSpreadsheet size={14} /> {item.nama_file_asli}
-                  </td>
-                  <td>{waktuTeks(item.diunggah_pada)}</td>
-                  <td data-uji={`status-unggahan-${item.id}`}>
+                  </TableCell>
+                  <TableCell>{waktuTeks(item.diunggah_pada)}</TableCell>
+                  <TableCell data-uji={`status-unggahan-${item.id}`}>
                     {item.status === "DITOLAK" ? (
                       <span className="unggah-belum">
                         ditolak — {item.alasan_penolakan}
@@ -330,8 +385,8 @@ export function UnggahExcelPanel({ onNotify, onSelesai }) {
                     ) : (
                       <span className="unggah-belum">belum diterapkan</span>
                     )}
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     {item.diterapkan_pada ? (
                       <>
                         {item.nilai_dimuat ?? 0} nilai dimuat
@@ -342,20 +397,26 @@ export function UnggahExcelPanel({ onNotify, onSelesai }) {
                     ) : (
                       "—"
                     )}
-                  </td>
-                  <td>{item.oleh || "sistem"}</td>
-                </tr>
+                  </TableCell>
+                  <TableCell>{item.oleh || "sistem"}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       ) : (
-        <EmptyState
-          compact
-          title="Belum ada unggahan"
-          desc="Riwayat unggahan Excel akan tampil di sini."
-        />
+        <Empty className="min-h-40 gap-3 p-4">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Inbox size={20} />
+            </EmptyMedia>
+            <EmptyTitle>Belum ada unggahan</EmptyTitle>
+            <EmptyDescription>
+              Riwayat unggahan Excel akan tampil di sini.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       )}
-    </Panel>
+    </WorkspacePanel>
   );
 }

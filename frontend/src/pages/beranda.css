@@ -1,34 +1,6 @@
-/* Beranda, portal statistik daerah (redesign 2026-10).
-
-   Bahasa visual baru yang berdiri sendiri, terpisah dari styles.css lama
-   (Ombak Kaltara). Setiap aturan diawali .bx supaya mengalahkan aturan elemen
-   global lama (h1–h4, main, input:not(...)) tanpa !important dan tanpa
-   bocor ke halaman lain. Acuan mutu: SingStat dan ONS. Kontras diukur
-   (WCAG): teks biasa ≥ 4.5:1. #148FCC (3.6:1 di atas putih) hanya untuk
-   bidang, batang, garis aktif, dan fokus; teks memakai biru yang diperdalam. */
+/* Komponen khusus Beranda; token, bilah atas, dan kaki ada di portal.css. */
 
 .bx {
-  --bx-blue: #148fcc;
-  --bx-blue-band: #0a6699; /* putih di atasnya 6.2:1 */
-  --bx-blue-ink: #0a5c8a; /* di atas putih 7.2:1 */
-  --bx-blue-deep: #0b3d5c;
-  --bx-blue-tint: #e8f4fb;
-  --bx-ink: #17212b;
-  --bx-ink-2: #4a5866; /* 7.3:1 */
-  --bx-ink-3: #5b6875; /* 5.7:1, teks kecil sekunder */
-  --bx-line: #dce3ea;
-  --bx-line-strong: #c3ced8;
-  --bx-ground: #f4f6f8;
-  --bx-white: #ffffff;
-  --bx-radius: 8px;
-  --bx-radius-lg: 12px;
-  --bx-page: 1200px;
-  --bx-gutter: clamp(16px, 4vw, 40px);
-  --bx-font:
-    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    sans-serif;
-  --bx-ease: cubic-bezier(0.16, 1, 0.3, 1);
-
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -39,10 +11,6 @@
   font-size: 1rem;
   line-height: 1.5;
   caret-color: var(--bx-blue);
-}
-/* Latar gradien lama di body tidak boleh mengintip dari balik beranda. */
-body:has(.bx) {
-  background: #f4f6f8;
 }
 .bx ::selection {
   background: #cfe8f6;
@@ -60,111 +28,6 @@ body:has(.bx) {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
-}
-
-/* --- Header ---------------------------------------------------------------- */
-.bx .topbar {
-  height: 72px;
-  padding: 0 max(var(--bx-gutter), calc((100% - var(--bx-page)) / 2));
-  background: var(--bx-white);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border-bottom: 1px solid var(--bx-line);
-  box-shadow: none;
-}
-.bx .topbar[data-scrolled="true"] {
-  box-shadow: none;
-}
-.bx .scroll-progress {
-  display: none;
-}
-.bx .brand:hover {
-  transform: none;
-}
-.bx .brand-mark {
-  width: 40px;
-  height: 40px;
-}
-.bx .brand-name b {
-  font-size: 1.0625rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--bx-blue-deep);
-}
-.bx .brand-name small {
-  font-size: 0.8125rem;
-  color: var(--bx-ink-3);
-  letter-spacing: 0;
-}
-.bx .nav-desktop {
-  height: 100%;
-  gap: 4px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-}
-.bx .nav-desktop a {
-  height: 100%;
-  padding: 0 14px;
-  border-radius: 0;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--bx-ink);
-  box-shadow: none;
-  background: none;
-}
-.bx .nav-desktop a::after {
-  left: 14px;
-  right: 14px;
-  bottom: 0;
-  width: auto;
-  height: 3px;
-  border-radius: 0;
-  transform: none;
-  background: var(--bx-blue);
-  opacity: 0;
-  transition: opacity 160ms var(--bx-ease);
-}
-.bx .nav-desktop a:hover {
-  background: none;
-  color: var(--bx-blue-ink);
-}
-.bx .nav-desktop a:hover::after {
-  width: auto;
-  opacity: 0.4;
-}
-.bx .nav-desktop a.active {
-  color: var(--bx-blue-ink);
-  font-weight: 600;
-  background: none;
-  box-shadow: none;
-}
-.bx .nav-desktop a.active::after {
-  opacity: 1;
-}
-.bx .nav-desktop .nav-auth {
-  color: var(--bx-blue-ink);
-}
-/* Toggle tema sudah tiada; di desktop wadah alat hanya berisi pemicu menu
-   seluler yang tersembunyi, jadi wadahnya ikut disembunyikan agar tidak
-   menyisakan celah di ujung kanan. Di layar sempit pemicu itu didorong ke
-   kanan (aturan lama mengira navigasi desktop masih mengambil ruang). */
-@media (min-width: 1181px) {
-  .bx .topbar-tools {
-    display: none;
-  }
-}
-@media (max-width: 1180px) {
-  .bx .topbar .topbar-tools {
-    margin-left: auto;
-  }
-}
-.bx .icon-btn {
-  border-radius: var(--bx-radius);
-  border-color: var(--bx-line);
-  background: var(--bx-white);
-  box-shadow: none;
 }
 
 /* --- Kerangka -------------------------------------------------------------- */
@@ -525,7 +388,7 @@ body:has(.bx) {
 .bx .bx-figure-grid > li:not(:nth-child(4n)) {
   border-right: 1px solid var(--bx-line);
 }
-.bx .bx-figure {
+.app .bx-figure {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -536,17 +399,17 @@ body:has(.bx) {
   text-decoration: none;
   transition: background 160ms var(--bx-ease);
 }
-.bx a.bx-figure:hover {
+.app a.bx-figure:hover {
   background: #f7fafc;
 }
-.bx a.bx-figure:hover .bx-figure-name {
+.app a.bx-figure:hover .bx-figure-name {
   color: var(--bx-blue-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 /* Nama dibatasi dua baris agar angka di satu deret jatuh pada garis yang
    sama; nama lengkap tetap ada di atribut title dan dibaca pembaca layar. */
-.bx .bx-figure-name {
+.app .bx-figure-name {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -557,7 +420,7 @@ body:has(.bx) {
   line-height: 1.3;
   color: var(--bx-ink);
 }
-.bx .bx-figure-value {
+.app .bx-figure-value {
   margin-top: 4px;
   font-size: clamp(1.75rem, 1.3rem + 1.2vw, 2.25rem);
   font-weight: 700;
@@ -566,26 +429,26 @@ body:has(.bx) {
   font-variant-numeric: tabular-nums;
   color: var(--bx-blue); /* 3.6:1, lolos AA teks besar (≥ 28px tebal) */
 }
-.bx .bx-figure-unit {
+.app .bx-figure-unit {
   font-size: 0.5em;
   font-weight: 600;
   letter-spacing: 0;
   color: var(--bx-ink-2);
 }
-.bx .bx-figure-value.is-empty {
+.app .bx-figure-value.is-empty {
   font-size: 1.125rem;
   font-weight: 600;
   letter-spacing: 0;
   color: var(--bx-ink-3);
   padding: 6px 0;
 }
-.bx .bx-figure-meta,
-.bx .bx-figure-target {
+.app .bx-figure-meta,
+.app .bx-figure-target {
   font-variant-numeric: tabular-nums;
   font-size: 0.8125rem;
   color: var(--bx-ink-3);
 }
-.bx .bx-figure-change {
+.app .bx-figure-change {
   display: flex;
   align-items: flex-start;
   gap: 4px;
@@ -596,12 +459,12 @@ body:has(.bx) {
   color: var(--bx-ink-2);
   font-variant-numeric: tabular-nums;
 }
-.bx .bx-figure-change svg {
+.app .bx-figure-change svg {
   flex: none;
   margin-top: 1px;
   color: var(--bx-ink);
 }
-.bx .bx-figure.is-loading {
+.app .bx-figure.is-loading {
   min-height: 188px;
   background: linear-gradient(90deg, #f1f4f7, #e8edf2, #f1f4f7) 0 0 / 200% 100%;
   animation: bx-shimmer 1.4s linear infinite;
@@ -1074,138 +937,6 @@ body:has(.bx) {
   transform: translateX(3px);
 }
 
-/* --- Kaki halaman ---------------------------------------------------------- */
-/* Pita biru tua dengan lingkar konsentris dan kisi titik — bahasa ornamen
-   yang sama dengan pita judul, menutup halaman tanpa kartu tambahan. */
-.bx .site-footer {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  margin: 0;
-  padding: 56px max(var(--bx-gutter), calc((100% - var(--bx-page)) / 2)) 24px;
-  background: var(--bx-blue-deep);
-  color: #e3f1fa;
-  border: 0;
-  border-top: 4px solid var(--bx-blue);
-}
-.bx .site-footer::before,
-.bx .site-footer::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-}
-.bx .site-footer::before {
-  left: -160px;
-  bottom: -260px;
-  width: 560px;
-  height: 560px;
-  border-radius: 50%;
-  background: repeating-radial-gradient(
-    circle,
-    transparent 0 46px,
-    rgba(255, 255, 255, 0.07) 46px 47px
-  );
-}
-.bx .site-footer::after {
-  top: 0;
-  right: 0;
-  width: 46%;
-  height: 100%;
-  background-image: radial-gradient(
-    rgba(255, 255, 255, 0.12) 1.2px,
-    transparent 1.5px
-  );
-  background-size: 20px 20px;
-  -webkit-mask-image: linear-gradient(to left, #000, transparent);
-  mask-image: linear-gradient(to left, #000, transparent);
-}
-.bx .site-footer .footer-panel {
-  max-width: none;
-  margin: 0;
-  padding: 0 0 40px;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.7fr) minmax(0, 1.25fr);
-  align-items: start;
-  gap: clamp(24px, 4vw, 56px);
-  background: none;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-.bx .site-footer .footer-brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 24px;
-}
-.bx .site-footer .footer-brand img {
-  flex: none;
-  width: 52px;
-  height: 52px;
-}
-.bx .site-footer h2 {
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.25;
-  color: var(--bx-white);
-}
-.bx .site-footer h2 em {
-  display: block;
-  font-style: normal;
-  font-weight: 400;
-  color: #c7e3f3;
-}
-.bx .site-footer .footer-contact dt,
-.bx .site-footer .footer-contact dd,
-.bx .site-footer .footer-contact a {
-  color: #e3f1fa;
-}
-.bx .site-footer .footer-contact dt span {
-  letter-spacing: 0;
-  text-transform: none;
-  font-weight: 600;
-}
-.bx .site-footer .footer-links h3 {
-  margin-bottom: 12px;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--bx-white);
-}
-.bx .site-footer .footer-links ul {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.bx .site-footer .footer-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  color: #e3f1fa;
-  text-decoration: none;
-}
-.bx .site-footer .footer-links a:hover {
-  color: var(--bx-white);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.bx .site-footer .footer-map {
-  border-radius: var(--bx-radius);
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: none;
-}
-.bx .site-footer .footer-base {
-  border-top-color: rgba(255, 255, 255, 0.2);
-}
-.bx .site-footer .footer-base,
-.bx .site-footer .footer-base > small,
-.bx .site-footer .footer-base a {
-  color: #c7e3f3;
-}
-
 /* --- Gerak ----------------------------------------------------------------- */
 /* Satu momen gerak: batang kelengkapan tumbuh saat halaman dimuat. Angka dan
    teks tetap terlihat sejak awal; tanpa preferensi gerak, batang langsung
@@ -1239,7 +970,7 @@ body:has(.bx) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bx .bx-figure.is-loading {
+  .app .bx-figure.is-loading {
     animation: none;
   }
 }
@@ -1287,12 +1018,6 @@ body:has(.bx) {
   .bx .bx-tabs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .bx .site-footer .footer-panel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .bx .site-footer .footer-map {
-    grid-column: 1 / -1;
-  }
   .bx .bx-figure-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1311,9 +1036,6 @@ body:has(.bx) {
   }
 }
 @media (max-width: 640px) {
-  .bx .topbar {
-    height: 64px;
-  }
   .bx .bx-hero {
     padding: 32px 0 96px;
   }
@@ -1394,9 +1116,6 @@ body:has(.bx) {
   }
   .bx .bx-tab-icon {
     display: none;
-  }
-  .bx .site-footer .footer-panel {
-    grid-template-columns: minmax(0, 1fr);
   }
   .bx .bx-avail-now,
   .bx .bx-avail-trend {

@@ -15,8 +15,8 @@ def masuk_ui(page: Any, username: str, sandi: str) -> None:
 
 
 def pilih_opsi(page: Any, label_aria: str, teks: str) -> None:
-    """Pilih satu opsi SmartSelect: tombol pemicu ber-aria-label, opsi ber-role option."""
-    page.get_by_role("button", name=label_aria).click()
+    """Pilih opsi Combobox, baik pemicu Select maupun Popover."""
+    page.get_by_label(label_aria).click()
     page.get_by_role("option", name=re.compile(re.escape(teks))).click()
 
 

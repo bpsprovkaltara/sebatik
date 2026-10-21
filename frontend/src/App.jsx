@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import {
   HashRouter,
   Navigate,
@@ -8,17 +8,34 @@ import {
 } from "react-router-dom";
 
 import { AuthProvider } from "./context/AuthContext";
-import { ThemeProvider } from "./context/ThemeContext";
 import { Toaster } from "./components/ui/sonner";
+import { Skeleton } from "./components/ui/skeleton";
 import { RUTE, alihkanTautanLama } from "./lib/rute";
-import AdminPage from "./pages/AdminPage";
-import AnalyticsPage from "./pages/AnalyticsPage";
-import CapaianPage from "./pages/CapaianPage";
-import DetailPage from "./pages/DetailPage";
+import { sinkronkanWarnaBrowser } from "./theme";
 import HomePage from "./pages/HomePage";
-import IndicatorExplorerPage from "./pages/IndicatorExplorerPage";
-import InsightPage from "./pages/InsightPage";
-import ValidityPage from "./pages/ValidityPage";
+const AdminPage = lazy(() => import("./pages/AdminPage"));
+const AnalyticsPage = lazy(() => import("./pages/AnalyticsPage"));
+const CapaianPage = lazy(() => import("./pages/CapaianPage"));
+const DetailPage = lazy(() => import("./pages/DetailPage"));
+const IndicatorExplorerPage = lazy(
+  () => import("./pages/IndicatorExplorerPage"),
+);
+const InsightPage = lazy(() => import("./pages/InsightPage"));
+const ValidityPage = lazy(() => import("./pages/ValidityPage"));
+
+function MemuatHalaman() {
+  return (
+    <main
+      className="portal-route-loading"
+      role="status"
+      aria-label="Memuat halaman"
+    >
+      <Skeleton className="portal-route-loading-bar" />
+      <Skeleton className="portal-route-loading-heading" />
+      <Skeleton className="portal-route-loading-card" />
+    </main>
+  );
+}
 
 /* Pindah halaman selalu kembali ke puncak. Tanpa ini, membuka indikator dari
    posisi gulir tengah membuat halaman baru terbuka di tengah badannya. */
@@ -31,6 +48,7 @@ function GulirKeAtas() {
 }
 
 export default function App() {
+  useEffect(sinkronkanWarnaBrowser, []);
   /* Tautan lama ('#capaian') dialihkan ke bentuk baru supaya penanda buku yang
      sudah tersebar tidak berujung halaman kosong. Pendengar hashchange ikut
      dipasang karena tautan semacam itu juga bisa diklik dari dalam aplikasi,
@@ -46,10 +64,10 @@ export default function App() {
   }, []);
 
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <HashRouter>
-          <GulirKeAtas />
+    <AuthProvider>
+      <HashRouter>
+        <GulirKeAtas />
+        <Suspense fallback={<MemuatHalaman />}>
           <Routes>
             <Route path={RUTE.beranda} element={<HomePage />} />
             <Route path={RUTE.indikator} element={<IndicatorExplorerPage />} />
@@ -61,10 +79,10 @@ export default function App() {
             <Route path={RUTE.masuk} element={<AdminPage />} />
             <Route path="*" element={<Navigate to={RUTE.beranda} replace />} />
           </Routes>
-        </HashRouter>
-        {/* Toast global hasil async; temanya mengikuti ThemeContext. */}
-        <Toaster />
-      </AuthProvider>
-    </ThemeProvider>
+        </Suspense>
+      </HashRouter>
+      {/* Toast global memakai satu tema terang portal. */}
+      <Toaster />
+    </AuthProvider>
   );
 }

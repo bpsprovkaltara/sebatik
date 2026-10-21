@@ -1,15 +1,13 @@
 /* ============================================================================
    SEBATIK — Token warna data
    ----------------------------------------------------------------------------
-   Tema: "Ombak" — biru laut Sulawesi sebagai warna utama. Hijau dipensiunkan
-   dari peran tema dan disimpan khusus sebagai penanda status "baik", sehingga
-   ia tidak pernah bersaing makna dengan warna identitas.
+   Palet portal statistik. Hijau dipakai hanya sebagai penanda status "baik".
 
    Seluruh palet sudah divalidasi terhadap enam pemeriksaan visualisasi data:
    pita lightness OKLCH, ambang chroma, keterpisahan protanopia/deuteranopia
    (OKLab dE), ambang penglihatan normal (dE >= 15), dan kontras WCAG >= 3:1.
 
-   Permukaan acuan: terang #FFFFFF, gelap #0F1B26.
+   Permukaan acuan: #FFFFFF.
 
    Filosofi warna:
    - Ketersediaan data = skala ORDINAL satu rona (biru). Makin pekat berarti
@@ -21,11 +19,6 @@
      dan tidak memuat hijau agar tidak menyamar sebagai status.
    ========================================================================== */
 
-const readTheme = () => {
-  if (typeof document === "undefined") return "light";
-  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-};
-
 /* --- Ketersediaan data ---------------------------------------------------- */
 
 export const STATUS_ORDER = [
@@ -35,22 +28,14 @@ export const STATUS_ORDER = [
   "Tidak Tersedia",
 ];
 
-/* Rampa ordinal satu keluarga: pekat = paling rinci. Dipakai sebagai nilai
-   bawaan sekaligus memenuhi kontrak token yang diuji pada App.test.jsx. */
+/* Tiga tingkat tersedia memakai biru ordinal: pekat = paling rinci.
+   Tidak tersedia dan belum dicatat memakai abu sejuk yang terpisah. */
 export const STATUS_COLORS = {
-  "Tersedia s.d Kabupaten/Kota": "#C4626B",
-  "Tersedia s.d Provinsi": "#DF7F83",
-  "Tersedia Nasional": "#FEBE98",
-  "Tidak Tersedia": "#FA7472",
-  "Belum Tersedia": "#A79C95",
-};
-
-export const STATUS_COLORS_DARK = {
-  "Tersedia s.d Kabupaten/Kota": "#FEBE98",
-  "Tersedia s.d Provinsi": "#DF7F83",
-  "Tersedia Nasional": "#C4626B",
-  "Tidak Tersedia": "#FA7472",
-  "Belum Tersedia": "#8B7B73",
+  "Tersedia s.d Kabupaten/Kota": "#075D91",
+  "Tersedia s.d Provinsi": "#137EA9",
+  "Tersedia Nasional": "#3B91B0",
+  "Tidak Tersedia": "#647D8A",
+  "Belum Tersedia": "#8396A1",
 };
 
 export const STATUS_SHORT = {
@@ -82,17 +67,8 @@ export const CAPAIAN_COLORS = {
   BELUM_ADA_DATA: "#76636D",
 };
 
-export const CAPAIAN_COLORS_DARK = {
-  TERCAPAI: "#68D391",
-  MENDEKATI: "#F6C453",
-  PERLU_PERHATIAN: "#FC8181",
-  BELUM_ADA_DATA: "#947888",
-};
-
 /* --- Palet kategorikal ---------------------------------------------------- */
-/* Urutan slot tetap, jangan diacak dan jangan didaur ulang untuk seri ke-7.
-   Seluruh slot memakai rona palet; versi terang dipekatkan agar mark terbaca
-   di atas permukaan krem, versi gelap memakai warna palet apa adanya. */
+/* Urutan slot tetap, jangan diacak dan jangan didaur ulang untuk seri ke-7. */
 
 export const SERIES_LIGHT = [
   "#1494D3",
@@ -102,55 +78,41 @@ export const SERIES_LIGHT = [
   "#E34A6F",
   "#5E7CE2",
 ];
-export const SERIES_DARK = [
-  "#42B8F0",
-  "#FF9B45",
-  "#4CC8BB",
-  "#C66BE1",
-  "#F06B8B",
-  "#8299F0",
-];
-
-/* Alias lama agar pemakaian di App tetap jalan. */
-export const TEAM_ACCENTS = SERIES_LIGHT;
 
 /* --- Pasangan diverging (naik/turun terhadap arah target) ----------------- */
 /* Selalu dipasangkan dengan posisi terhadap garis nol dan legenda bertulis. */
 
 export const TREND_COLORS = {
-  light: { positive: "#2F855A", negative: "#C53030", neutral: "#76636D" },
-  dark: { positive: "#68D391", negative: "#FC8181", neutral: "#947888" },
+  positive: "#2F855A",
+  negative: "#C53030",
+  neutral: "#76636D",
 };
 
 /* --- Rona tunggal untuk skala sekuensial (peta & heatmap) ----------------- */
 
-export const SEQUENTIAL = {
-  light: ["#E5F5FC", "#B9E4F7", "#75C7EF", "#42ADE0", "#148FCC", "#075D91"],
-  dark: ["#102C3D", "#164560", "#075D91", "#148FCC", "#75C7EF", "#DDF3FF"],
-};
+export const SEQUENTIAL = [
+  "#E5F5FC",
+  "#B9E4F7",
+  "#75C7EF",
+  "#42ADE0",
+  "#148FCC",
+  "#075D91",
+];
 
 /* --- Pengakses ------------------------------------------------------------ */
 
-export const seriesColor = (index, theme = readTheme()) => {
-  const ramp = theme === "dark" ? SERIES_DARK : SERIES_LIGHT;
-  return ramp[index % ramp.length];
-};
+export const seriesColor = (index) => SERIES_LIGHT[index % SERIES_LIGHT.length];
 
-export const statusColor = (status, theme = readTheme()) => {
-  const ramp = theme === "dark" ? STATUS_COLORS_DARK : STATUS_COLORS;
-  return ramp[status] || ramp["Belum Tersedia"];
-};
+export const statusColor = (status) =>
+  STATUS_COLORS[status] || STATUS_COLORS["Belum Tersedia"];
 
-export const capaianColor = (status, theme = readTheme()) => {
-  const ramp = theme === "dark" ? CAPAIAN_COLORS_DARK : CAPAIAN_COLORS;
-  return ramp[status] || ramp.BELUM_ADA_DATA;
-};
+export const capaianColor = (status) =>
+  CAPAIAN_COLORS[status] || CAPAIAN_COLORS.BELUM_ADA_DATA;
 
-export const trendColor = (kind, theme = readTheme()) =>
-  (theme === "dark" ? TREND_COLORS.dark : TREND_COLORS.light)[kind];
+export const trendColor = (kind) => TREND_COLORS[kind];
 
-export const sequentialColor = (ratio, theme = readTheme()) => {
-  const ramp = theme === "dark" ? SEQUENTIAL.dark : SEQUENTIAL.light;
+export const sequentialColor = (ratio) => {
+  const ramp = SEQUENTIAL;
   const clamped = Number.isFinite(ratio) ? Math.min(1, Math.max(0, ratio)) : 0;
   return ramp[Math.round(clamped * (ramp.length - 1))];
 };
@@ -158,8 +120,7 @@ export const sequentialColor = (ratio, theme = readTheme()) => {
 export const shortStatus = (status) => STATUS_SHORT[status] || status;
 export const statusHint = (status) => STATUS_HINT[status] || "";
 
-/* Nama variabel CSS agar elemen DOM (badge, sel matriks, legenda) ikut
-   berganti warna otomatis saat tema ditukar, tanpa perlu render ulang React. */
+/* Nama variabel CSS untuk status, matriks, dan legenda. */
 export const STATUS_VAR = {
   "Tersedia s.d Kabupaten/Kota": "var(--status-kabkota)",
   "Tersedia s.d Provinsi": "var(--status-provinsi)",

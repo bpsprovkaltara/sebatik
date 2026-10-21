@@ -4,7 +4,22 @@ import { createRoot } from "react-dom/client";
 import { act } from "react";
 
 import { PilihanPeriode } from "./PilihanPeriode";
-import { bukaSmartSelect, pilihOpsi } from "../../test-utils/smartSelect";
+vi.mock("../ui/combobox", () => ({
+  Combobox: ({ name, value, onChange, options }) => (
+    <select
+      name={name}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    >
+      <option value="">Pilih periode rilis</option>
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  ),
+}));
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -28,7 +43,7 @@ afterEach(() => {
 describe("PilihanPeriode", () => {
   it("menyembunyikan pilihan untuk nilai tahunan dan mengirim periode kosong", () => {
     render(<PilihanPeriode pilihan={[]} value="" onChange={() => {}} />);
-    expect(wadah.querySelector(".smart-select")).toBeNull();
+    expect(wadah.querySelector("select")).toBeNull();
     expect(wadah.querySelector('input[name="periode"]').value).toBe("");
   });
 
@@ -38,14 +53,11 @@ describe("PilihanPeriode", () => {
       { periode: 2, label: "September" },
     ];
     render(<PilihanPeriode pilihan={pilihan} value="" onChange={() => {}} />);
-    bukaSmartSelect(wadah, "periode");
-    const label = [
-      ...document.querySelectorAll('.smart-select-popup [role="option"]'),
-    ].map((x) => x.textContent);
+    const label = [...wadah.querySelectorAll("option")]
+      .slice(1)
+      .map((x) => x.textContent);
     expect(label).toEqual(["Maret", "September"]);
-    expect(
-      document.querySelector(".smart-select-popup").textContent,
-    ).not.toContain("Semester");
+    expect(wadah.textContent).not.toContain("Semester");
   });
 
   it("meneruskan urutan periode yang dipilih", () => {
@@ -60,7 +72,11 @@ describe("PilihanPeriode", () => {
         onChange={ubah}
       />,
     );
-    pilihOpsi(wadah, "periode", "Semester 2");
+    act(() => {
+      const select = wadah.querySelector("select");
+      select.value = "2";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
     expect(ubah).toHaveBeenCalledWith("2");
   });
 });

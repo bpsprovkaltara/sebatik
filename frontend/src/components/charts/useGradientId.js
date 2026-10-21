@@ -1,8 +1,7 @@
 /* ============================================================================
    SEBATIK — Id gradasi unik untuk Recharts
    ----------------------------------------------------------------------------
-   Helper non-generic: dipindah dari ui.jsx agar barrel itu tinggal primitif
-   generik yang menunggu cutover shadcn. Isi dan perilaku tidak berubah.
+   Setiap grafik memerlukan id gradasi berbeda agar tidak saling bertabrakan.
    ========================================================================== */
 
 import { useMemo } from "react";

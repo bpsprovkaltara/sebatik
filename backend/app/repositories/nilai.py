@@ -63,6 +63,22 @@ def ambil(
     return session.scalars(stmt).first()
 
 
+def ambil_tepat(
+    session: Session,
+    id_indikator: str,
+    wilayah_kode: str,
+    tahun: int,
+    jenis: str,
+    periode: int | None,
+) -> NilaiIndikator | None:
+    """Nilai disetujui dengan kunci alami yang sama persis seperti usulan."""
+    stmt = _lingkup(select(NilaiIndikator), id_indikator, wilayah_kode, jenis, tahunan=False).where(
+        NilaiIndikator.tahun == tahun,
+        NilaiIndikator.periode == periode if periode is not None else NilaiIndikator.periode.is_(None),
+    )
+    return session.scalars(stmt).first()
+
+
 def nilai_periode_terbaru(
     session: Session,
     id_indikator: str,

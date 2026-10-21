@@ -97,6 +97,54 @@ describe("Combobox", () => {
     expect(nilaiForm("wilayah")).toBe("6501");
     expect(pemicu.getAttribute("aria-expanded")).toBe("false");
   });
+  it("daftar pendek dapat memilih kembali nilai kosong tanpa mengirim penanda internal", async () => {
+    const onChange = vi.fn();
+    render(
+      <form>
+        <Combobox
+          name="periodisitas"
+          defaultValue="TAHUNAN"
+          options={[
+            { value: "", label: "Belum ditetapkan" },
+            { value: "TAHUNAN", label: "Tahunan" },
+          ]}
+          onChange={onChange}
+          ariaLabel="Periodisitas"
+        />
+      </form>,
+    );
+    const pemicu = pemicuSelect();
+    await tekan(pemicu, "Enter");
+    expect(itemSelect().map((x) => x.textContent)).toEqual([
+      "Belum ditetapkan",
+      "Tahunan",
+    ]);
+    await act(async () => itemSelect()[0].click());
+    expect(onChange).toHaveBeenCalledWith("");
+    expect(nilaiForm("periodisitas")).toBe("");
+    expect(pemicu.textContent).toContain("Belum ditetapkan");
+    expect(
+      container.querySelectorAll('input[name="periodisitas"]'),
+    ).toHaveLength(1);
+  });
+  it("daftar pendek yang dinonaktifkan tidak mengirim nilai tersembunyi", () => {
+    render(
+      <form>
+        <Combobox
+          name="periodisitas"
+          defaultValue="TAHUNAN"
+          options={[
+            { value: "", label: "Belum ditetapkan" },
+            { value: "TAHUNAN", label: "Tahunan" },
+          ]}
+          ariaLabel="Periodisitas"
+          disabled
+        />
+      </form>,
+    );
+    expect(pemicuSelect().disabled).toBe(true);
+    expect(nilaiForm("periodisitas")).toBeNull();
+  });
   it("terkendali: tampilan mengikuti prop, onChange menerima string", async () => {
     const onChange = vi.fn();
     render(

@@ -5,7 +5,35 @@ import { act } from "react";
 
 import { IndikatorManager, pesanGalat } from "./IndikatorManager";
 import * as endpoints from "../../api/endpoints";
-import { pilihOpsi } from "../../test-utils/smartSelect";
+vi.mock("../ui/combobox", () => ({
+  Combobox: ({ name, value, defaultValue, onChange, options, ariaLabel }) => (
+    <select
+      name={name}
+      {...(value === undefined
+        ? { defaultValue: defaultValue ?? "" }
+        : { value })}
+      aria-label={ariaLabel}
+      onChange={(event) => onChange?.(event.target.value)}
+    >
+      <option value="">Pilih</option>
+      {options
+        .filter((option) => option.value !== "")
+        .map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+    </select>
+  ),
+}));
+
+function pilihOpsi(wadah, name, value) {
+  act(() => {
+    const select = wadah.querySelector(`select[name="${name}"]`);
+    select.value = value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 

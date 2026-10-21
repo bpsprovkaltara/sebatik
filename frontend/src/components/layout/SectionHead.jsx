@@ -1,8 +1,7 @@
 /* ============================================================================
    SEBATIK — Kepala bagian dan label kecilnya
    ----------------------------------------------------------------------------
-   Helper non-generic: dipindah dari ui.jsx agar barrel itu tinggal primitif
-   generik yang menunggu cutover shadcn. Isi dan perilaku tidak berubah.
+   Judul dan label bagian pada halaman portal.
    ========================================================================== */
 
 /* Label kecil di atas judul. Bentuknya pil bertitik, bukan huruf kapital yang

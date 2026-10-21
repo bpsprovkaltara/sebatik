@@ -109,7 +109,7 @@ export function Topbar({ active }) {
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <button
-                className="icon-btn nav-toggle"
+                className="nav-icon-toggle nav-toggle"
                 aria-label="Menu navigasi"
               >
                 <Menu size={19} />

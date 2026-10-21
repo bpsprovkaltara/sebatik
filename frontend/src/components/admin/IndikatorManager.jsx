@@ -1,8 +1,39 @@
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-import { Info, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
-import { EmptyState, Panel } from "../../ui";
-import { SmartSelect } from "../ui/SmartSelect";
+import {
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useId,
+  useState,
+} from "react";
+import { Inbox, Info, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "../ui/empty";
+import { WorkspacePanel } from "../layout/WorkspacePanel";
+import { Combobox } from "../ui/combobox";
+import { Field, FieldLabel } from "../ui/field";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../ui/table";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../ui/alert-dialog";
 import {
   buatIndikatorAdmin,
   daftarIndikatorAdmin,
@@ -12,12 +43,20 @@ import {
   perbaruiIndikatorAdmin,
 } from "../../api/endpoints";
 
-const Field = ({ label, wide = false, children }) => (
-  <label className={`indicator-field${wide ? " indicator-field-wide" : ""}`}>
-    <span>{label}</span>
-    {children}
-  </label>
-);
+function IndicatorField({ label, wide = false, children }) {
+  const id = useId();
+  const control =
+    isValidElement(children) &&
+    (children.type === "input" ||
+      children.type === "textarea" ||
+      children.type === Combobox);
+  return (
+    <Field className={`indicator-field${wide ? " indicator-field-wide" : ""}`}>
+      <FieldLabel htmlFor={control ? id : undefined}>{label}</FieldLabel>
+      {control ? cloneElement(children, { id }) : children}
+    </Field>
+  );
+}
 
 const FIELD_TERSEMBUNYI = [
   ["nama_asli", "nama_asli"],
@@ -74,7 +113,7 @@ function BulanRilis({ periodisitas, awal }) {
   if (!jumlah) return null;
   const cocok = Array.isArray(awal) && awal.length === jumlah ? awal : [];
   return (
-    <Field
+    <IndicatorField
       label={
         jumlah === 1
           ? "Bulan rilis (opsional)"
@@ -84,7 +123,7 @@ function BulanRilis({ periodisitas, awal }) {
     >
       <div className="form-pair">
         {Array.from({ length: jumlah }, (_, i) => (
-          <SmartSelect
+          <Combobox
             key={`${periodisitas}-${i}`}
             name="bulan_rilis_bagian"
             defaultValue={cocok[i] ? String(cocok[i]) : ""}
@@ -94,7 +133,7 @@ function BulanRilis({ periodisitas, awal }) {
           />
         ))}
       </div>
-    </Field>
+    </IndicatorField>
   );
 }
 
@@ -157,7 +196,7 @@ function FormIndikator({ editing, options, onCancel, onSaved, onError }) {
   const submit = async (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    /* SmartSelect tidak ikut validasi bawaan browser, jadi kolom wajibnya
+    /* Combobox tidak ikut validasi bawaan browser, jadi kolom wajibnya
        diperiksa di sini — bukan diserahkan ke `required` yang tak berlaku
        pada input hidden. */
     if (!form.get("kelompok") || !form.get("kelompok_makro")) {
@@ -232,23 +271,23 @@ function FormIndikator({ editing, options, onCancel, onSaved, onError }) {
             </div>
           ) : (
             <>
-              <Field label="ID indikator *">
+              <IndicatorField label="ID indikator *">
                 <input
                   name="id_indikator"
                   placeholder="Contoh: ISV-087"
                   required
                   defaultValue=""
                 />
-              </Field>
-              <Field label="Kategori *">
-                <SmartSelect
+              </IndicatorField>
+              <IndicatorField label="Kategori *">
+                <Combobox
                   name="kategori"
                   defaultValue="ISV"
                   options={OPSI_KATEGORI}
                   ariaLabel="Kategori indikator"
                 />
-              </Field>
-              <Field label="Nomor urut *">
+              </IndicatorField>
+              <IndicatorField label="Nomor urut *">
                 <input
                   name="nomor"
                   type="number"
@@ -256,24 +295,24 @@ function FormIndikator({ editing, options, onCancel, onSaved, onError }) {
                   placeholder="87"
                   required
                 />
-              </Field>
+              </IndicatorField>
             </>
           )}
-          <Field label="Nama indikator *" wide>
+          <IndicatorField label="Nama indikator *" wide>
             <input
               name="nama_indikator"
               required
               defaultValue={editing?.nama_indikator || ""}
             />
-          </Field>
-          <Field label="Kode indikator">
+          </IndicatorField>
+          <IndicatorField label="Kode indikator">
             <input
               name="kode_indikator"
               defaultValue={editing?.kode_indikator || ""}
             />
-          </Field>
-          <Field label="Kelompok / pilar *">
-            <SmartSelect
+          </IndicatorField>
+          <IndicatorField label="Kelompok / pilar *">
+            <Combobox
               name="kelompok"
               defaultValue={editing?.kelompok || ""}
               options={(options.kelompok || []).map((item) => ({
@@ -283,9 +322,9 @@ function FormIndikator({ editing, options, onCancel, onSaved, onError }) {
               ariaLabel="Kelompok / pilar"
               placeholder="Pilih kelompok / pilar"
             />
-          </Field>
-          <Field label="Kelompok makro *">
-            <SmartSelect
+          </IndicatorField>
+          <IndicatorField label="Kelompok makro *">
+            <Combobox
               name="kelompok_makro"
               defaultValue={editing?.kelompok_makro || ""}
               options={(options.kelompok_makro || []).map((item) => ({
@@ -295,50 +334,50 @@ function FormIndikator({ editing, options, onCancel, onSaved, onError }) {
               ariaLabel="Kelompok makro"
               placeholder="Pilih kelompok makro"
             />
-          </Field>
-          <Field label="Arah pembangunan (ISV)">
+          </IndicatorField>
+          <IndicatorField label="Arah pembangunan (ISV)">
             <input
               name="arah_pembangunan"
               defaultValue={editing?.arah_pembangunan || ""}
             />
-          </Field>
-          <Field label="Arah Indonesia Emas (IUP)">
+          </IndicatorField>
+          <IndicatorField label="Arah Indonesia Emas (IUP)">
             <input name="arah_ie" defaultValue={editing?.arah_ie || ""} />
-          </Field>
-          <Field label="Sasaran visi">
+          </IndicatorField>
+          <IndicatorField label="Sasaran visi">
             <input
               name="sasaran_visi"
               defaultValue={editing?.sasaran_visi || ""}
             />
-          </Field>
-          <Field label="Misi / agenda">
+          </IndicatorField>
+          <IndicatorField label="Misi / agenda">
             <input
               name="misi_agenda"
               defaultValue={editing?.misi_agenda || ""}
             />
-          </Field>
-          <Field label="Indikator induk">
+          </IndicatorField>
+          <IndicatorField label="Indikator induk">
             <input
               name="indikator_induk"
               defaultValue={editing?.indikator_induk || ""}
             />
-          </Field>
-          <Field label="Satuan">
+          </IndicatorField>
+          <IndicatorField label="Satuan">
             <input
               name="satuan"
               placeholder="Contoh: Persen (%)"
               defaultValue={editing?.satuan || ""}
             />
-          </Field>
-          <Field label="Periodisitas rilis">
-            <SmartSelect
+          </IndicatorField>
+          <IndicatorField label="Periodisitas rilis">
+            <Combobox
               name="periodisitas"
               value={periodisitas}
               onChange={setPeriodisitas}
               options={OPSI_PERIODISITAS}
               ariaLabel="Periodisitas rilis"
             />
-          </Field>
+          </IndicatorField>
           <BulanRilis periodisitas={periodisitas} awal={editing?.bulan_rilis} />
           <label className="indicator-toggle indicator-field-wide">
             <input
@@ -354,113 +393,113 @@ function FormIndikator({ editing, options, onCancel, onSaved, onError }) {
               </small>
             </span>
           </label>
-          <Field label="Nama indikator proxy" wide>
+          <IndicatorField label="Nama indikator proxy" wide>
             <input
               name="nama_proxy"
               placeholder="Isi bila indikator proxy diaktifkan"
               defaultValue={editing?.nama_proxy || ""}
             />
-          </Field>
+          </IndicatorField>
         </div>
       </fieldset>
 
       <fieldset className="indicator-form-section">
         <legend>Kepemilikan &amp; ketersediaan</legend>
         <div className="indicator-form-grid">
-          <Field label="Penghasil indikator">
+          <IndicatorField label="Penghasil indikator">
             <input name="penghasil" defaultValue={editing?.penghasil || ""} />
-          </Field>
-          <Field label="OPD pengampu (Kaltara)">
+          </IndicatorField>
+          <IndicatorField label="OPD pengampu (Kaltara)">
             <input
               name="opd_pengampu"
               defaultValue={editing?.opd_pengampu || ""}
             />
-          </Field>
-          <Field label="Tim PJK">
+          </IndicatorField>
+          <IndicatorField label="Tim PJK">
             <input name="tim_pjk" defaultValue={editing?.tim_pjk || ""} />
-          </Field>
-          <Field label="Sumber data">
+          </IndicatorField>
+          <IndicatorField label="Sumber data">
             <input
               name="sumber_data"
               defaultValue={editing?.sumber_data || ""}
             />
-          </Field>
-          <Field label="Frekuensi">
+          </IndicatorField>
+          <IndicatorField label="Frekuensi">
             <input name="frekuensi" defaultValue={editing?.frekuensi || ""} />
-          </Field>
-          <Field label="Status ketersediaan">
+          </IndicatorField>
+          <IndicatorField label="Status ketersediaan">
             <input
               name="status_ketersediaan"
               defaultValue={editing?.status_ketersediaan || ""}
             />
-          </Field>
-          <Field label="Status metadata">
+          </IndicatorField>
+          <IndicatorField label="Status metadata">
             <input
               name="status_metadata"
               defaultValue={editing?.status_metadata || ""}
             />
-          </Field>
-          <Field label="Periode data">
+          </IndicatorField>
+          <IndicatorField label="Periode data">
             <input
               name="periode_data"
               defaultValue={editing?.periode_data || ""}
             />
-          </Field>
-          <Field label="Tahun data terakhir">
+          </IndicatorField>
+          <IndicatorField label="Tahun data terakhir">
             <input
               name="tahun_terakhir"
               type="number"
               defaultValue={editing?.tahun_terakhir || ""}
             />
-          </Field>
-          <Field label="Catatan teknis" wide>
+          </IndicatorField>
+          <IndicatorField label="Catatan teknis" wide>
             <textarea
               name="catatan_teknis"
               defaultValue={editing?.catatan_teknis || ""}
             />
-          </Field>
+          </IndicatorField>
         </div>
       </fieldset>
 
       <fieldset className="indicator-form-section">
         <legend>Metadata &amp; definisi</legend>
         <div className="indicator-form-grid">
-          <Field label="Definisi" wide>
+          <IndicatorField label="Definisi" wide>
             <textarea
               name="definisi"
               defaultValue={editing?.metadata?.definisi || ""}
             />
-          </Field>
-          <Field label="Interpretasi" wide>
+          </IndicatorField>
+          <IndicatorField label="Interpretasi" wide>
             <textarea
               name="interpretasi"
               defaultValue={editing?.metadata?.interpretasi || ""}
             />
-          </Field>
-          <Field label="Rumus dan keterangan notasi" wide>
+          </IndicatorField>
+          <IndicatorField label="Rumus dan keterangan notasi" wide>
             <textarea
               name="rumus"
               defaultValue={editing?.metadata?.rumus || ""}
             />
-          </Field>
-          <Field label="Rumus perhitungan mentah" wide>
+          </IndicatorField>
+          <IndicatorField label="Rumus perhitungan mentah" wide>
             <textarea
               name="rumus_mentah"
               defaultValue={editing?.metadata?.rumus_mentah || ""}
             />
-          </Field>
-          <Field label="Rumus LaTeX">
+          </IndicatorField>
+          <IndicatorField label="Rumus LaTeX">
             <input
               name="rumus_latex"
               defaultValue={editing?.metadata?.rumus_latex || ""}
             />
-          </Field>
-          <Field label="Sumber metadata">
+          </IndicatorField>
+          <IndicatorField label="Sumber metadata">
             <input
               name="sumber_metadata"
               defaultValue={editing?.metadata?.sumber_metadata || ""}
             />
-          </Field>
+          </IndicatorField>
         </div>
         <div className="manual-verification">
           <Info size={20} aria-hidden="true" />
@@ -576,7 +615,7 @@ export function IndikatorManager() {
   };
 
   return (
-    <Panel
+    <WorkspacePanel
       delay={40}
       kicker="Manajemen indikator"
       title="Daftar indikator"
@@ -610,29 +649,29 @@ export function IndikatorManager() {
       {loading ? (
         <p>Memuat...</p>
       ) : rows.length ? (
-        <div className="table-scroll">
-          <table className="workspace-table">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Nama</th>
-                <th>Kategori</th>
-                <th>Kelompok</th>
-                <th>Status ketersediaan</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
+        <div className="overflow-auto overscroll-x-contain">
+          <Table className="workspace-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead>ID</TableHead>
+                <TableHead>Nama</TableHead>
+                <TableHead>Kategori</TableHead>
+                <TableHead>Kelompok</TableHead>
+                <TableHead>Status ketersediaan</TableHead>
+                <TableHead>Aksi</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((row) => (
-                <tr key={row.id_indikator}>
-                  <td>
+                <TableRow key={row.id_indikator}>
+                  <TableCell>
                     <b>{row.id_indikator}</b>
-                  </td>
-                  <td>{row.nama_indikator}</td>
-                  <td>{row.kategori}</td>
-                  <td>{row.kelompok || "—"}</td>
-                  <td>{row.status_ketersediaan || "—"}</td>
-                  <td>
+                  </TableCell>
+                  <TableCell>{row.nama_indikator}</TableCell>
+                  <TableCell>{row.kategori}</TableCell>
+                  <TableCell>{row.kelompok || "—"}</TableCell>
+                  <TableCell>{row.status_ketersediaan || "—"}</TableCell>
+                  <TableCell>
                     <div className="row-actions">
                       <button
                         type="button"
@@ -658,61 +697,56 @@ export function IndikatorManager() {
                         <Trash2 size={16} aria-hidden="true" />
                       </button>
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       ) : (
-        <EmptyState
-          title="Belum ada indikator"
-          desc="Tambahkan indikator pertama lewat tombol di atas."
-        />
+        <Empty className="min-h-52 gap-4">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Inbox size={26} />
+            </EmptyMedia>
+            <EmptyTitle>Belum ada indikator</EmptyTitle>
+            <EmptyDescription>
+              Tambahkan indikator pertama lewat tombol di atas.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       )}
 
-      {pendingDelete &&
-        createPortal(
-          <div className="indicator-delete-notification" role="presentation">
-            <section
-              className="indicator-delete-dialog"
-              role="alertdialog"
-              aria-labelledby="indicator-delete-title"
-              aria-describedby="indicator-delete-description"
+      <AlertDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(open) => {
+          if (!open && !deleting) setPendingDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Hapus indikator?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Indikator <b>{pendingDelete?.id_indikator}</b> —{" "}
+              {pendingDelete?.nama_indikator} beserta histori nilai dan usulan
+              terkait akan dihapus permanen.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Batal</AlertDialogCancel>
+            <AlertDialogAction
+              className="indicator-confirm-delete"
+              onClick={(event) => {
+                event.preventDefault();
+                remove();
+              }}
+              disabled={deleting}
             >
-              <span className="indicator-delete-icon">
-                <Trash2 size={22} />
-              </span>
-              <div className="indicator-delete-copy">
-                <h2 id="indicator-delete-title">Hapus indikator?</h2>
-                <p id="indicator-delete-description">
-                  Indikator <b>{pendingDelete.id_indikator}</b> —{" "}
-                  {pendingDelete.nama_indikator} beserta histori nilai dan
-                  usulan terkait akan dihapus permanen.
-                </p>
-              </div>
-              <div className="indicator-delete-actions">
-                <button
-                  type="button"
-                  className="indicator-cancel"
-                  onClick={() => setPendingDelete(null)}
-                  disabled={deleting}
-                >
-                  Batal
-                </button>
-                <button
-                  type="button"
-                  className="indicator-confirm-delete"
-                  onClick={remove}
-                  disabled={deleting}
-                >
-                  {deleting ? "Menghapus..." : "Ya, hapus"}
-                </button>
-              </div>
-            </section>
-          </div>,
-          document.body,
-        )}
-    </Panel>
+              {deleting ? "Menghapus..." : "Ya, hapus"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </WorkspacePanel>
   );
 }

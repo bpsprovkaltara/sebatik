@@ -1,56 +1,78 @@
-import { EmptyState } from "../../ui";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "../ui/empty";
 import { Eye, ListChecks } from "lucide-react";
 import { dateText, fmt } from "../../lib/format";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../ui/table";
 
 export function SubmissionTable({
   rows,
   canDecide = false,
-  onEvidence,
-  onDecision,
+  onReview,
   onCorrect,
 }) {
   return (
-    <div className="table-scroll">
-      <table className="workspace-table">
-        <thead>
-          <tr>
-            <th>Indikator</th>
-            <th>Wilayah / pengusul</th>
-            <th>Realisasi</th>
-            <th>Bukti</th>
-            <th>Status</th>
-            <th>Keputusan / aksi</th>
-          </tr>
-        </thead>
-        <tbody>
+    <div className="overflow-auto overscroll-x-contain">
+      <Table className="workspace-table">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Indikator</TableHead>
+            <TableHead>Wilayah / pengusul</TableHead>
+            <TableHead className="numeric-cell">Realisasi</TableHead>
+            <TableHead>Bukti</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Keputusan / aksi</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((row) => (
-            <tr key={row.id} data-uji={`usulan-${row.id}`}>
-              <td>
+            <TableRow key={row.id} data-uji={`usulan-${row.id}`}>
+              <TableCell>
                 <b>{row.id_indikator}</b>
                 <small>
                   Usulan #{row.id} · {dateText(row.dibuat_pada)}
                 </small>
-              </td>
-              <td>
+              </TableCell>
+              <TableCell>
                 {row.wilayah}
                 <small>{row.pengusul}</small>
-              </td>
-              <td>
-                <b>{fmt.format(row.nilai)}</b>
+              </TableCell>
+              <TableCell className="numeric-cell">
+                <b>
+                  {row.nilai == null
+                    ? row.nilai_teks || "Belum tersedia"
+                    : fmt.format(row.nilai)}
+                </b>
                 <small>
                   {row.tahun} · {row.sumber}
                 </small>
-              </td>
-              <td>
-                <button
-                  className="evidence-button"
-                  onClick={() => onEvidence(row)}
-                >
-                  <Eye size={14} />
-                  {row.jumlah_bukti} file
-                </button>
-              </td>
-              <td>
+              </TableCell>
+              <TableCell>
+                {canDecide ? (
+                  <span>{row.jumlah_bukti} file</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="evidence-button"
+                    onClick={(event) => onReview(row, event.currentTarget)}
+                  >
+                    <Eye size={14} aria-hidden="true" />
+                    Lihat {row.jumlah_bukti} file
+                  </button>
+                )}
+              </TableCell>
+              <TableCell>
                 <span
                   data-uji="status-usulan"
                   className={`submission-status ${row.status.toLowerCase()}`}
@@ -60,23 +82,16 @@ export function SubmissionTable({
                 {row.alasan_verifikasi && (
                   <small>Alasan: {row.alasan_verifikasi}</small>
                 )}
-              </td>
-              <td>
+              </TableCell>
+              <TableCell>
                 {canDecide && row.status === "MENUNGGU_VERIFIKASI" ? (
                   <div className="row-actions">
                     <button
-                      className="approve"
-                      data-uji="setujui-usulan"
-                      onClick={() => onDecision(row, "DISETUJUI")}
+                      type="button"
+                      data-uji="tinjau-usulan"
+                      onClick={(event) => onReview(row, event.currentTarget)}
                     >
-                      Setujui
-                    </button>
-                    <button
-                      className="reject"
-                      data-uji="tolak-usulan"
-                      onClick={() => onDecision(row, "DITOLAK")}
-                    >
-                      Tolak
+                      Tinjau
                     </button>
                   </div>
                 ) : onCorrect && row.status !== "MENUNGGU_VERIFIKASI" ? (
@@ -88,18 +103,23 @@ export function SubmissionTable({
                       : "Menunggu verifikator"}
                   </small>
                 )}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
       {!rows.length && (
-        <EmptyState
-          icon={ListChecks}
-          compact
-          title="Belum ada usulan"
-          desc="Usulan yang dikirim operator akan tampil di sini."
-        />
+        <Empty className="min-h-40 gap-3 p-4">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <ListChecks size={20} />
+            </EmptyMedia>
+            <EmptyTitle>Belum ada usulan</EmptyTitle>
+            <EmptyDescription>
+              Usulan yang dikirim operator akan tampil di sini.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       )}
     </div>
   );

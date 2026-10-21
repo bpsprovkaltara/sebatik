@@ -179,9 +179,11 @@ describe("UnggahExcelPanel", () => {
     expect(baris).toHaveLength(3);
     expect(baris[0].textContent).toContain("1");
     expect(baris[1].textContent).toContain("2");
-    // Baris tahunan: kolom Periode kosong ('—'), `lama` teks asli tampil apa
-    // adanya, `baru` None tampil sebagai '—' — bukan NaN atau kosong diam-diam.
+    // Baris tahunan memakai label periode; nilai baru yang kosong tidak
+    // disamarkan sebagai nol atau tanda hubung.
+    expect(baris[2].textContent).toContain("Tahunan");
     expect(baris[2].textContent).toContain("3.9;3.85");
+    expect(baris[2].textContent).toContain("Belum tersedia");
     expect(tabel.textContent).not.toContain("NaN");
   });
 
@@ -216,7 +218,6 @@ describe("UnggahExcelPanel", () => {
     const setujui = vi
       .spyOn(endpoints, "setujuiUnggahan")
       .mockResolvedValue({ status: "DISETUJUI" });
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     const selesai = vi.fn();
     render(<UnggahExcelPanel onNotify={() => {}} onSelesai={selesai} />);
     await act(async () => {});
@@ -227,6 +228,10 @@ describe("UnggahExcelPanel", () => {
     );
     await act(async () =>
       wadah.querySelector('[data-uji="tombol-setujui"]').click(),
+    );
+    expect(setujui).not.toHaveBeenCalled();
+    await act(async () =>
+      document.querySelector('[data-uji="konfirmasi-setujui"]').click(),
     );
 
     expect(setujui).toHaveBeenCalledWith(7);
@@ -242,7 +247,6 @@ describe("UnggahExcelPanel", () => {
     const setujui = vi
       .spyOn(endpoints, "setujuiUnggahan")
       .mockResolvedValue({ status: "DISETUJUI" });
-    vi.spyOn(window, "confirm").mockReturnValue(false);
     render(<UnggahExcelPanel onNotify={() => {}} />);
     await act(async () => {});
 
@@ -252,6 +256,9 @@ describe("UnggahExcelPanel", () => {
     );
     await act(async () =>
       wadah.querySelector('[data-uji="tombol-setujui"]').click(),
+    );
+    await act(async () =>
+      document.querySelector('[role="alertdialog"] button').click(),
     );
 
     expect(setujui).not.toHaveBeenCalled();

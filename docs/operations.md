@@ -87,7 +87,7 @@ Catat manifest/checksum/waktu/keputusan dan backup sebelum muat. Loader memakai 
 
 ## Scheduled tasks
 
-Service backup memakai loop pg_dump setiap 86400 detik; retensi 30 berkas hanya dipangkas setelah dump sukses. Ini bukan cron terpisah. Instance PostgreSQL eksternal tidak memiliki jadwal backup dalam Compose varian. Replikasi dump keluar host tetap tugas operator; kebijakan offsite: diisi operator — belum ditetapkan.
+Service backup memakai loop pg_dump setiap 86400 detik; retensi 30 berkas hanya dipangkas setelah dump sukses. Dump ditulis ke `dump-sementara.dump` dan baru dinamai `sebatik-*.dump` setelah `pg_dump` selesai; kegagalan menghapus berkas sementara supaya cadangan 0-byte tidak menjadi dump terbaru. Ini bukan cron terpisah. Instance PostgreSQL eksternal tidak memiliki jadwal backup dalam Compose varian. Replikasi dump keluar host tetap tugas operator; kebijakan offsite: diisi operator — belum ditetapkan.
 
 ## Health check dan monitoring
 

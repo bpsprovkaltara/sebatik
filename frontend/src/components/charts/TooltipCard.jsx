@@ -10,10 +10,7 @@ export function TooltipCard({
   labelPrefix = "",
 }) {
   if (!active || !payload || !payload.length) return null;
-  const rows = payload.filter(
-    (row) => row.value !== null && row.value !== undefined,
-  );
-  if (!rows.length) return null;
+  const rows = payload;
   return (
     <div className="viz-tooltip" role="tooltip">
       {label !== undefined && label !== null && (
@@ -24,9 +21,12 @@ export function TooltipCard({
       )}
       <ul>
         {rows.map((row, index) => {
-          const rendered = formatter
-            ? formatter(row.value, row)
-            : `${row.value}${unit}`;
+          const rendered =
+            row.value === null || row.value === undefined
+              ? "Belum tersedia"
+              : formatter
+                ? formatter(row.value, row)
+                : `${row.value}${unit}`;
           return (
             <li key={`${row.dataKey}-${index}`}>
               <i style={{ background: row.color || row.stroke || row.fill }} />

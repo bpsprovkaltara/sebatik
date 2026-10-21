@@ -1,21 +1,25 @@
-import { CheckCircle2, Eye, EyeOff, KeyRound, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { CheckCircle2, Eye, EyeOff, KeyRound } from "lucide-react";
+import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog";
+import { Field, FieldLabel } from "../ui/field";
+import { Input } from "../ui/input";
 
 export function PasswordResetModal({ user, onClose, onSubmit }) {
-  const [value, setValue] = useState(""),
-    [visible, setVisible] = useState(false),
-    [saving, setSaving] = useState(false);
+  const [value, setValue] = useState("");
+  const [visible, setVisible] = useState(false);
+  const [saving, setSaving] = useState(false);
   const valid = value.length >= 12;
-
-  useEffect(() => {
-    const close = (event) => event.key === "Escape" && !saving && onClose();
-    addEventListener("keydown", close);
-    return () => removeEventListener("keydown", close);
-  }, [onClose, saving]);
 
   const submit = async (event) => {
     event.preventDefault();
-    if (!valid) return;
+    if (!valid || saving) return;
     setSaving(true);
     try {
       await onSubmit(value);
@@ -25,91 +29,86 @@ export function PasswordResetModal({ user, onClose, onSubmit }) {
   };
 
   return (
-    <div
-      className="password-modal-backdrop"
-      onMouseDown={(event) =>
-        event.target === event.currentTarget && !saving && onClose()
-      }
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open && !saving) onClose();
+      }}
     >
-      <form
-        className="password-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="password-modal-title"
-        onSubmit={submit}
+      <DialogContent
+        className="password-modal !max-w-[560px]"
+        onEscapeKeyDown={(event) => {
+          if (saving) event.preventDefault();
+        }}
+        onInteractOutside={(event) => {
+          if (saving) event.preventDefault();
+        }}
       >
-        <header>
+        <DialogHeader>
           <span className="password-modal-icon">
             <KeyRound size={21} />
           </span>
-          <div>
-            <small>Keamanan akun</small>
-            <h2 id="password-modal-title">Atur ulang kata sandi</h2>
-            <p>
-              Buat kata sandi awal baru untuk <b>{user.nama}</b> (
-              {user.username}). Pengguna wajib menggantinya saat login.
-            </p>
+          <DialogTitle>Atur ulang kata sandi</DialogTitle>
+          <DialogDescription>
+            Buat kata sandi awal baru untuk <b>{user.nama}</b> ({user.username}
+            ). Pengguna wajib menggantinya saat login.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit}>
+          <Field>
+            <FieldLabel htmlFor="password-reset-value">
+              Kata sandi baru
+            </FieldLabel>
+            <span className="password-modal-secret">
+              <Input
+                id="password-reset-value"
+                autoFocus
+                type={visible ? "text" : "password"}
+                value={value}
+                onChange={(event) => setValue(event.target.value)}
+                minLength={12}
+                autoComplete="new-password"
+                placeholder="Minimal 12 karakter"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setVisible((current) => !current)}
+                aria-label={
+                  visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
+                }
+              >
+                {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </span>
+          </Field>
+          <div className={`password-rule ${valid ? "is-valid" : ""}`}>
+            <CheckCircle2 size={15} />
+            <span>
+              {valid
+                ? "Kata sandi memenuhi syarat"
+                : `${value.length}/12 karakter minimum`}
+            </span>
           </div>
-          <button
-            type="button"
-            className="password-modal-close"
-            onClick={onClose}
-            disabled={saving}
-            aria-label="Tutup"
-          >
-            <X size={19} />
-          </button>
-        </header>
-        <label className="password-modal-field">
-          <span>Kata sandi baru</span>
-          <span className="password-modal-secret">
-            <input
-              autoFocus
-              type={visible ? "text" : "password"}
-              value={value}
-              onChange={(event) => setValue(event.target.value)}
-              minLength={12}
-              autoComplete="new-password"
-              placeholder="Minimal 12 karakter"
-              required
-            />
+          <DialogFooter>
             <button
               type="button"
-              onClick={() => setVisible((current) => !current)}
-              aria-label={
-                visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
-              }
+              className="password-cancel"
+              onClick={onClose}
+              disabled={saving}
             >
-              {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+              Batal
             </button>
-          </span>
-        </label>
-        <div className={`password-rule ${valid ? "is-valid" : ""}`}>
-          <CheckCircle2 size={15} />
-          <span>
-            {valid
-              ? "Kata sandi memenuhi syarat"
-              : `${value.length}/12 karakter minimum`}
-          </span>
-        </div>
-        <footer>
-          <button
-            type="button"
-            className="password-cancel"
-            onClick={onClose}
-            disabled={saving}
-          >
-            Batal
-          </button>
-          <button
-            type="submit"
-            className="password-save"
-            disabled={!valid || saving}
-          >
-            {saving ? "Menyimpan..." : "Simpan kata sandi"}
-          </button>
-        </footer>
-      </form>
-    </div>
+            <button
+              type="submit"
+              className="password-save"
+              disabled={!valid || saving}
+            >
+              {saving ? "Menyimpan..." : "Simpan kata sandi"}
+            </button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
