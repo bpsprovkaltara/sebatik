@@ -118,14 +118,18 @@ def test_akun_berbendera_diblokir_sampai_sandi_diganti(client, auth):
     tanpa_sandi_lama = client.post(
         "/api/v1/auth/ganti-password",
         headers=berbendera,
-        data={"password_baru": SANDI_BARU_WAJIB},
+        data={"password_baru": SANDI_BARU_WAJIB, "password_ulang": SANDI_BARU_WAJIB},
     )
     assert tanpa_sandi_lama.status_code == 422
 
     sandi_lama_salah = client.post(
         "/api/v1/auth/ganti-password",
         headers=berbendera,
-        data={"password_lama": "Sandi-Lama-Salah-2026!", "password_baru": SANDI_BARU_WAJIB},
+        data={
+            "password_lama": "Sandi-Lama-Salah-2026!",
+            "password_baru": SANDI_BARU_WAJIB,
+            "password_ulang": SANDI_BARU_WAJIB,
+        },
     )
     assert sandi_lama_salah.status_code == 401
     assert "saat ini" in sandi_lama_salah.json()["detail"].lower()
@@ -133,10 +137,30 @@ def test_akun_berbendera_diblokir_sampai_sandi_diganti(client, auth):
     berhasil = client.post(
         "/api/v1/auth/ganti-password",
         headers=berbendera,
-        data={"password_lama": SANDI_AWAL_WAJIB, "password_baru": SANDI_BARU_WAJIB},
+        data={
+            "password_lama": SANDI_AWAL_WAJIB,
+            "password_baru": SANDI_BARU_WAJIB,
+            "password_ulang": SANDI_BARU_WAJIB,
+        },
     )
     assert berhasil.status_code == 200
     assert client.get("/api/v1/admin/usulan", headers=berbendera).status_code == 200
+
+
+@pytest.mark.kasus("KB-52")
+def test_konfirmasi_sandi_baru_beda_ditolak(client, auth):
+    """Konfirmasi beda ditolak server, bukan hanya divalidasi UI."""
+    konfirmasi_beda = client.post(
+        "/api/v1/auth/ganti-password",
+        headers=auth,
+        data={
+            "password_lama": "sandi-lama-tak-dipakai",
+            "password_baru": "Sandi-Baru-2026-Xyz",
+            "password_ulang": "Beda-Sama-Sekali-2026",
+        },
+    )
+    assert konfirmasi_beda.status_code == 422
+    assert konfirmasi_beda.json()["detail"] == "Konfirmasi kata sandi baru belum sama."
 
 
 def test_sandi_terlalu_panjang_tidak_meledakkan_login(client):

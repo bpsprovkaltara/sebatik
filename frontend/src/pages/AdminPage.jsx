@@ -540,7 +540,6 @@ export default function AdminPage() {
       notify("Konfirmasi kata sandi baru belum sama.");
       return;
     }
-    body.delete("password_ulang");
     try {
       await endpoints.gantiPassword(body);
       notifyOk("Kata sandi diganti. Ruang kerja terbuka.");

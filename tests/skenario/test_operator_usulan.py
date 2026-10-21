@@ -155,7 +155,7 @@ def test_nilai_tak_hingga_ditolak(operator, nilai):
 
 
 @pytest.mark.kasus("KB-34")
-@pytest.mark.parametrize("tahun", ["0", "1899", "2101"])
+@pytest.mark.parametrize("tahun", ["0", "1999", "2046"])
 def test_tahun_di_luar_pagar_kewajaran_ditolak(operator, tahun):
     respons = operator.kirim_usulan(tahun=tahun)
     assert respons.status_code == 422
@@ -163,6 +163,6 @@ def test_tahun_di_luar_pagar_kewajaran_ditolak(operator, tahun):
 
 
 @pytest.mark.kasus("KB-34")
-@pytest.mark.parametrize("tahun", ["1900", "2100"])
+@pytest.mark.parametrize("tahun", ["2000", "2045"])
 def test_tahun_di_tepi_pagar_diterima(operator, tahun):
     harus(operator.kirim_usulan(tahun=tahun), 200)

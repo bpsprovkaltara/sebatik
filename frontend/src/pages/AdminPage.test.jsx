@@ -212,6 +212,40 @@ describe("gerbang wajib ganti sandi", () => {
     expect(wilayah).not.toHaveBeenCalled();
   });
 
+  it("mengirim konfirmasi sandi ke server dan menolak yang tidak sama", async () => {
+    vi.spyOn(endpoints, "profilSaya").mockResolvedValue({
+      peran: "OPERATOR",
+      nama: "Operator Baru",
+      harus_ganti_password: true,
+    });
+    const ganti = vi
+      .spyOn(endpoints, "gantiPassword")
+      .mockResolvedValue({ status: "PASSWORD_DIGANTI" });
+
+    const el = await render(<AdminPage />);
+    const form = el.querySelector('[data-uji="form-ganti-sandi"]');
+    isiInput(form, "password_lama", "Sandi-Awal-2026!");
+    isiInput(form, "password_baru", "Sandi-Baru-Sekali-2026!");
+    isiInput(form, "password_ulang", "Sandi-Beda-Sekali-2026!");
+    await kirimFormulir(form);
+
+    expect(ganti).not.toHaveBeenCalled();
+    expect(el.textContent).toContain("Konfirmasi kata sandi baru belum sama.");
+
+    isiInput(form, "password_ulang", "Sandi-Baru-Sekali-2026!");
+    await act(async () => {
+      form.dispatchEvent(
+        new Event("submit", { bubbles: true, cancelable: true }),
+      );
+    });
+
+    expect(ganti).toHaveBeenCalledTimes(1);
+    const body = ganti.mock.calls[0][0];
+    expect(body.get("password_lama")).toBe("Sandi-Awal-2026!");
+    expect(body.get("password_baru")).toBe("Sandi-Baru-Sekali-2026!");
+    expect(body.get("password_ulang")).toBe("Sandi-Baru-Sekali-2026!");
+  });
+
   it("membuka ruang kerja setelah bendera padam", async () => {
     vi.spyOn(endpoints, "profilSaya").mockResolvedValue({
       peran: "OPERATOR",

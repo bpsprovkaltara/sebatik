@@ -30,8 +30,8 @@ def _id_penanda() -> dict[str, list[str]]:
     return hasil
 
 
-def test_katalog_memuat_51_kasus():
-    assert len(_id_katalog()) == 51
+def test_katalog_memuat_52_kasus():
+    assert len(_id_katalog()) == 52
 
 
 def test_setiap_penanda_ada_di_katalog():

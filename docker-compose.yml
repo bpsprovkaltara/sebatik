@@ -60,10 +60,18 @@ services:
     environment:
       PGPASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di .env}
     # pg_dump harian dengan retensi 30 berkas, menggantikan salinan berkas SQLite.
+    # Dump ditulis ke berkas sementara lalu di-rename setelah sukses, supaya
+    # kegagalan (mis. db belum sehat) tidak meninggalkan dump 0-byte yang bisa
+    # keliru dianggap cadangan terbaru saat pemulihan.
     command: >
       sh -c 'while true; do
-        pg_dump -h db -U sebatik -d sebatik -Fc -f /backup/sebatik-$$(date +%Y%m%d-%H%M%S).dump &&
-        ls -1t /backup/sebatik-*.dump | tail -n +31 | xargs -r rm --;
+        rm -f /backup/dump-sementara.dump;
+        if pg_dump -h db -U sebatik -d sebatik -Fc -f /backup/dump-sementara.dump; then
+          mv /backup/dump-sementara.dump /backup/sebatik-$$(date +%Y%m%d-%H%M%S).dump;
+          ls -1t /backup/sebatik-*.dump | tail -n +31 | xargs -r rm --;
+        else
+          rm -f /backup/dump-sementara.dump;
+        fi;
         sleep 86400;
       done'
     volumes:

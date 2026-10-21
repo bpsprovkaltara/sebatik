@@ -49,7 +49,7 @@ class Aktor:
         respons = self.klien.post(
             "/api/v1/auth/ganti-password",
             headers=self.header,
-            data={"password_lama": lama, "password_baru": baru},
+            data={"password_lama": lama, "password_baru": baru, "password_ulang": baru},
         )
         if respons.status_code == 200:
             self.sandi = baru

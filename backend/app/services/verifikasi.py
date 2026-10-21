@@ -27,8 +27,8 @@ KEPUTUSAN_SAH = (StatusVerifikasi.DISETUJUI, StatusVerifikasi.DITOLAK)
 
 # Pagar kewajaran masukan form, bukan tata letak ETL: rentang tahun data tetap
 # hanya di workbook.yaml. Tujuannya menolak salah ketik seperti 0 atau 20245.
-TAHUN_MINIMUM = 1900
-TAHUN_MAKSIMUM = 2100
+TAHUN_MINIMUM = 2000
+TAHUN_MAKSIMUM = 2045
 
 
 def periksa_pengusulan(

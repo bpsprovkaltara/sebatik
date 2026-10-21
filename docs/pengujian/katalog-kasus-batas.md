@@ -61,7 +61,7 @@ Tanda: **A** tes sudah ada sebelum katalog · **B** tes baru · **P** perbaikan 
 | KB-31 | MIME klien tidak cocok dengan isi | Diterima, disajikan dengan `nosniff` (dikunci) | B |
 | KB-32 | Aturan periode (target berperiode, realisasi berkala tanpa periode, di luar rentang, tahunan berperiode) | 422 | A |
 | KB-33 | `nilai` = `nan` / `inf` / `1e309` | 422 | P |
-| KB-34 | `tahun` < 1900 atau > 2100 | 422 | P |
+| KB-34 | `tahun` < 2000 atau > 2045 | 422 | P |
 | KB-35 | Indikator tidak ada / belum terverifikasi | 404 / diterima (dikunci) | B |
 | KB-36 | Dua usulan menunggu untuk kunci yang sama | Keputusan terakhir menang; log mencatat keduanya | B |
 | KB-37 | Operator membuka usulan/bukti operator lain; operator mencoba memutus | 403 | A+B |
@@ -88,3 +88,4 @@ Tanda: **A** tes sudah ada sebelum katalog · **B** tes baru · **P** perbaikan 
 |---|---|---|---|
 | KB-48 | Admin buat operator → operator ganti sandi → kirim usulan → verifikator setuju | `nilai_tahun` detail capaian wilayah (`GET /capaian-explorer/{id}?wilayah_kode=…&tahun=…`) memuat angkanya. Ekspor CSV hanya memuat angka provinsi, jadi tidak dipakai | B |
 | KB-49 | Usulan ditolak | Operator melihat `DITOLAK` + alasan; angka publik tetap | B |
+| KB-52 | Ganti sandi dengan `password_ulang` ≠ `password_baru` | 422 "Konfirmasi kata sandi baru belum sama." (server, bukan hanya UI) | B |
