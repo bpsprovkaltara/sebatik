@@ -3,9 +3,22 @@ import * as endpoints from "../api/endpoints";
 import { chartTheme } from "../theme";
 import { seriesColor } from "../tokens";
 import { TooltipCard } from "../components/charts/TooltipCard";
-import { ChartSkeleton, EmptyState } from "../components/ui/async-state";
+import { ChartSkeleton } from "../components/charts/ChartSkeleton";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "../components/ui/empty";
 import { Reveal } from "../components/motion/Reveal";
-import { AlertTriangle, ArrowLeft, Download, RotateCcw } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Download,
+  Inbox,
+  RotateCcw,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
@@ -84,11 +97,19 @@ export default function DetailPage() {
           </div>
         ) : hasil.status === "not-found" ? (
           <section className="portal-state-card">
-            <EmptyState
-              title="Indikator tidak ditemukan"
-              desc="Periksa tautan indikator atau kembali ke daftar Jelajah Indikator."
-            />
-            <a href={ke(RUTE.indikator)} className="button-link">
+            <Empty className="min-h-52 gap-4">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <Inbox size={26} />
+                </EmptyMedia>
+                <EmptyTitle>Indikator tidak ditemukan</EmptyTitle>
+                <EmptyDescription>
+                  Periksa tautan indikator atau kembali ke daftar Jelajah
+                  Indikator.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+            <a href={ke(RUTE.indikator)} className="detail-action-link">
               <ArrowLeft size={16} /> Kembali ke Jelajah Indikator
             </a>
           </section>
@@ -101,7 +122,7 @@ export default function DetailPage() {
             </AlertDescription>
             <button
               type="button"
-              className="button-link"
+              className="detail-action-link"
               onClick={() => setRetry((value) => value + 1)}
             >
               <RotateCcw size={16} /> Coba lagi
@@ -321,12 +342,15 @@ export default function DetailPage() {
           <CardTitle>
             <h2>Tabel Nilai</h2>
           </CardTitle>
-          <a className="button-link" href={`/api/v1/indikator/${id}/unduh.csv`}>
+          <a
+            className="detail-action-link"
+            href={`/api/v1/indikator/${id}/unduh.csv`}
+          >
             <Download size={15} /> Unduh indikator
           </a>
         </CardHeader>
         <CardContent>
-          <div className="table-scroll">
+          <div className="overflow-auto overscroll-x-contain">
             <table className="value-table">
               <thead>
                 <tr>

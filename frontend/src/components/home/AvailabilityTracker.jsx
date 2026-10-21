@@ -11,7 +11,13 @@ import {
   YAxis,
 } from "recharts";
 import { Database } from "lucide-react";
-import { EmptyState } from "../ui/async-state";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "../ui/empty";
 import { TooltipCard } from "../charts/TooltipCard";
 import { fmt } from "../../lib/format";
 
@@ -22,11 +28,17 @@ export function AvailabilityTracker({ items, year }) {
     items.find((x) => String(x.tahun) === String(year)) || items.at(-1);
   if (!items.length)
     return (
-      <EmptyState
-        icon={Database}
-        title="Ketersediaan belum dapat dihitung"
-        desc="Data realisasi tahunan belum tersedia."
-      />
+      <Empty className="min-h-52 gap-4">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <Database size={26} />
+          </EmptyMedia>
+          <EmptyTitle>Ketersediaan belum dapat dihitung</EmptyTitle>
+          <EmptyDescription>
+            Data realisasi tahunan belum tersedia.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
 
   const pie = [

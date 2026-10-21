@@ -9,7 +9,9 @@ import {
 
 import { AuthProvider } from "./context/AuthContext";
 import { Toaster } from "./components/ui/sonner";
+import { Skeleton } from "./components/ui/skeleton";
 import { RUTE, alihkanTautanLama } from "./lib/rute";
+import { sinkronkanWarnaBrowser } from "./theme";
 import HomePage from "./pages/HomePage";
 const AdminPage = lazy(() => import("./pages/AdminPage"));
 const AnalyticsPage = lazy(() => import("./pages/AnalyticsPage"));
@@ -28,9 +30,9 @@ function MemuatHalaman() {
       role="status"
       aria-label="Memuat halaman"
     >
-      <span className="portal-route-loading-bar" />
-      <span className="portal-route-loading-heading" />
-      <span className="portal-route-loading-card" />
+      <Skeleton className="portal-route-loading-bar" />
+      <Skeleton className="portal-route-loading-heading" />
+      <Skeleton className="portal-route-loading-card" />
     </main>
   );
 }
@@ -46,6 +48,7 @@ function GulirKeAtas() {
 }
 
 export default function App() {
+  useEffect(sinkronkanWarnaBrowser, []);
   /* Tautan lama ('#capaian') dialihkan ke bentuk baru supaya penanda buku yang
      sudah tersebar tidak berujung halaman kosong. Pendengar hashchange ikut
      dipasang karena tautan semacam itu juga bisa diklik dari dalam aplikasi,

@@ -82,11 +82,6 @@ body {
   display: grid;
   gap: 20px;
 }
-.portal-route-loading > span {
-  display: block;
-  background: #e4ebf1;
-  border-radius: 8px;
-}
 .portal-route-loading-bar {
   width: 180px;
   height: 16px;
@@ -404,7 +399,7 @@ body {
 .app .nav-desktop .nav-auth {
   color: var(--bx-blue-ink);
 }
-.app .icon-btn {
+.app .nav-icon-toggle {
   border-radius: var(--bx-radius);
   border-color: var(--bx-line);
   background: var(--bx-white);

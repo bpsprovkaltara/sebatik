@@ -41,13 +41,13 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let root;
 let wadah;
 
-async function render(element) {
+async function render(element, initialEntries = ["/"]) {
   wadah = document.createElement("div");
   document.body.appendChild(wadah);
   root = createRoot(wadah);
   await act(async () =>
     root.render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={initialEntries}>
         <AuthProvider>{element}</AuthProvider>
       </MemoryRouter>,
     ),
@@ -102,6 +102,89 @@ function siapkanVerifikator(rows) {
   vi.spyOn(endpoints, "capaianExplorer").mockResolvedValue({ indikator: [] });
   vi.spyOn(endpoints, "daftarUsulan").mockResolvedValue({ data: rows });
 }
+
+describe("navigasi ruang kerja", () => {
+  const tujuan = (el) =>
+    [...el.querySelectorAll('nav[aria-label="Bagian ruang kerja"] a')].map(
+      (link) => new URLSearchParams(link.hash.split("?")[1]).get("bagian"),
+    );
+
+  it("membatasi bagian operator dan verifikator sesuai peran", async () => {
+    vi.spyOn(endpoints, "profilSaya").mockResolvedValue({
+      peran: "OPERATOR",
+      nama: "Operator",
+      harus_ganti_password: false,
+    });
+    vi.spyOn(endpoints, "wilayah").mockResolvedValue({ data: [] });
+    vi.spyOn(endpoints, "capaianExplorer").mockResolvedValue({ indikator: [] });
+    vi.spyOn(endpoints, "daftarUsulan").mockResolvedValue({ data: [] });
+    const el = await render(<AdminPage />);
+    expect(tujuan(el)).toEqual([
+      "ringkasan",
+      "input-satuan",
+      "riwayat",
+      "import-massal",
+    ]);
+    expect(el.querySelector("#pengguna")).toBeNull();
+  });
+
+  it("hanya memberi verifikator navigasi dan tindakan verifikasi", async () => {
+    siapkanVerifikator([usulanTinjauan(11)]);
+    const el = await render(<AdminPage />);
+    expect(tujuan(el)).toEqual(["verifikasi-satuan", "verifikasi-massal"]);
+    expect(el.querySelector('[data-uji="tinjau-usulan"]')).toBeTruthy();
+    expect(el.querySelector("#pengguna")).toBeNull();
+  });
+
+  it("mengabaikan bagian admin yang diminta lewat URL oleh operator", async () => {
+    vi.spyOn(endpoints, "profilSaya").mockResolvedValue({
+      peran: "OPERATOR",
+      nama: "Operator",
+      harus_ganti_password: false,
+    });
+    vi.spyOn(endpoints, "wilayah").mockResolvedValue({ data: [] });
+    vi.spyOn(endpoints, "capaianExplorer").mockResolvedValue({ indikator: [] });
+    vi.spyOn(endpoints, "daftarUsulan").mockResolvedValue({ data: [] });
+    const el = await render(<AdminPage />, ["/masuk?bagian=indikator"]);
+    expect(
+      el.querySelector(
+        'nav[aria-label="Bagian ruang kerja"] [aria-current="page"]',
+      )?.textContent,
+    ).toContain("Ringkasan");
+    expect(el.querySelector("#indikator")).toBeNull();
+  });
+
+  it("menampilkan antrean admin tanpa tindakan keputusan", async () => {
+    vi.spyOn(endpoints, "profilSaya").mockResolvedValue({
+      id: 1,
+      peran: "ADMIN",
+      nama: "Administrator",
+      harus_ganti_password: false,
+    });
+    vi.spyOn(endpoints, "wilayah").mockResolvedValue({ data: [] });
+    vi.spyOn(endpoints, "capaianExplorer").mockResolvedValue({ indikator: [] });
+    vi.spyOn(endpoints, "daftarUsulan").mockResolvedValue({
+      data: [usulanTinjauan(12)],
+    });
+    vi.spyOn(endpoints, "daftarPengguna").mockResolvedValue({ data: [] });
+    vi.spyOn(endpoints, "logAudit").mockResolvedValue({ data: [] });
+    const keputusan = vi.spyOn(endpoints, "verifikasiUsulan");
+    const el = await render(<AdminPage />);
+    expect(tujuan(el)).toEqual([
+      "ringkasan",
+      "pengguna",
+      "unggah-master",
+      "antrean",
+      "audit",
+      "indikator",
+    ]);
+    expect(el.querySelector('[data-uji="usulan-12"]')).toBeTruthy();
+    expect(el.querySelector('[data-uji="tinjau-usulan"]')).toBeNull();
+    expect(keputusan).not.toHaveBeenCalled();
+    expect(el.querySelector('label[for="akun-username"]')).toBeTruthy();
+    expect(el.querySelector('label[for="akun-peran"]')).toBeTruthy();
+  });
+});
 
 /* Akun yang masih menyandang bendera ditolak 403 di seluruh rute istimewa.
    Ruang kerja tidak boleh dirender — bukan hanya karena tampilannya kosong,

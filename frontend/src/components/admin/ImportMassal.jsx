@@ -1,9 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { Download, FileSpreadsheet, Upload } from "lucide-react";
-import { EmptyState } from "../ui/async-state";
+import { Download, FileSpreadsheet, Inbox, Upload } from "lucide-react";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "../ui/empty";
 import { Alert, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button";
-import { Panel } from "../layout/Panel";
+import { WorkspacePanel } from "../layout/WorkspacePanel";
 import {
   Dialog,
   DialogContent,
@@ -66,7 +72,7 @@ function bukaBerkas(blob, namaBerkas) {
 function TabelDiff({ baris, uji }) {
   const tampil = baris.slice(0, BATAS_BARIS);
   return (
-    <div className="table-scroll" data-uji={uji}>
+    <div className="overflow-auto overscroll-x-contain" data-uji={uji}>
       <table className="workspace-table">
         <thead>
           <tr>
@@ -312,7 +318,7 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
     : riwayat;
 
   return (
-    <Panel
+    <WorkspacePanel
       delay={40}
       kicker="Import massal"
       title="Berkas Pemenuhan Data per wilayah"
@@ -556,7 +562,7 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
         {bolehMemutus ? "Antrean batch" : "Riwayat batch"}
       </h4>
       {antrean.length ? (
-        <div className="table-scroll">
+        <div className="overflow-auto overscroll-x-contain">
           <table className="workspace-table">
             <thead>
               <tr>
@@ -612,12 +618,18 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
           </table>
         </div>
       ) : (
-        <EmptyState
-          compact
-          title="Belum ada berkas massal"
-          desc="Berkas Pemenuhan Data yang dikirim operator akan tampil di sini."
-        />
+        <Empty className="min-h-40 gap-3 p-4">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Inbox size={20} />
+            </EmptyMedia>
+            <EmptyTitle>Belum ada berkas massal</EmptyTitle>
+            <EmptyDescription>
+              Berkas Pemenuhan Data yang dikirim operator akan tampil di sini.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       )}
-    </Panel>
+    </WorkspacePanel>
   );
 }

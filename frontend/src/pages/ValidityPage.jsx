@@ -1,7 +1,14 @@
 import { RUTE } from "../lib/rute";
 import { useToken } from "../auth";
 import * as endpoints from "../api/endpoints";
-import { ChartSkeleton, EmptyState } from "../components/ui/async-state";
+import { ChartSkeleton } from "../components/charts/ChartSkeleton";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "../components/ui/empty";
 import { Combobox } from "../components/ui/combobox";
 import {
   Card,
@@ -194,7 +201,7 @@ export default function ValidityPage() {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="table-scroll portal-validity-desktop">
+          <div className="overflow-auto overscroll-x-contain portal-validity-desktop">
             <Table className="validity-table">
               <TableHeader>
                 <TableRow>
@@ -278,12 +285,17 @@ export default function ValidityPage() {
             ))}
           </div>
           {data && !data.data?.length && (
-            <EmptyState
-              icon={Search}
-              compact
-              title="Tidak ada indikator yang cocok"
-              desc="Ubah kata kunci atau pilih wilayah lain."
-            />
+            <Empty className="min-h-40 gap-3 p-4">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <Search size={20} />
+                </EmptyMedia>
+                <EmptyTitle>Tidak ada indikator yang cocok</EmptyTitle>
+                <EmptyDescription>
+                  Ubah kata kunci atau pilih wilayah lain.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           )}
         </CardContent>
       </Card>

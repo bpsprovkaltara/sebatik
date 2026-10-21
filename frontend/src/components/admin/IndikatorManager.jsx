@@ -5,11 +5,25 @@ import {
   useId,
   useState,
 } from "react";
-import { Info, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
-import { EmptyState } from "../ui/async-state";
-import { Panel } from "../layout/Panel";
+import { Inbox, Info, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "../ui/empty";
+import { WorkspacePanel } from "../layout/WorkspacePanel";
 import { Combobox } from "../ui/combobox";
 import { Field, FieldLabel } from "../ui/field";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../ui/table";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -601,7 +615,7 @@ export function IndikatorManager() {
   };
 
   return (
-    <Panel
+    <WorkspacePanel
       delay={40}
       kicker="Manajemen indikator"
       title="Daftar indikator"
@@ -635,29 +649,29 @@ export function IndikatorManager() {
       {loading ? (
         <p>Memuat...</p>
       ) : rows.length ? (
-        <div className="table-scroll">
-          <table className="workspace-table">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Nama</th>
-                <th>Kategori</th>
-                <th>Kelompok</th>
-                <th>Status ketersediaan</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
+        <div className="overflow-auto overscroll-x-contain">
+          <Table className="workspace-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead>ID</TableHead>
+                <TableHead>Nama</TableHead>
+                <TableHead>Kategori</TableHead>
+                <TableHead>Kelompok</TableHead>
+                <TableHead>Status ketersediaan</TableHead>
+                <TableHead>Aksi</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((row) => (
-                <tr key={row.id_indikator}>
-                  <td>
+                <TableRow key={row.id_indikator}>
+                  <TableCell>
                     <b>{row.id_indikator}</b>
-                  </td>
-                  <td>{row.nama_indikator}</td>
-                  <td>{row.kategori}</td>
-                  <td>{row.kelompok || "—"}</td>
-                  <td>{row.status_ketersediaan || "—"}</td>
-                  <td>
+                  </TableCell>
+                  <TableCell>{row.nama_indikator}</TableCell>
+                  <TableCell>{row.kategori}</TableCell>
+                  <TableCell>{row.kelompok || "—"}</TableCell>
+                  <TableCell>{row.status_ketersediaan || "—"}</TableCell>
+                  <TableCell>
                     <div className="row-actions">
                       <button
                         type="button"
@@ -683,17 +697,24 @@ export function IndikatorManager() {
                         <Trash2 size={16} aria-hidden="true" />
                       </button>
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       ) : (
-        <EmptyState
-          title="Belum ada indikator"
-          desc="Tambahkan indikator pertama lewat tombol di atas."
-        />
+        <Empty className="min-h-52 gap-4">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Inbox size={26} />
+            </EmptyMedia>
+            <EmptyTitle>Belum ada indikator</EmptyTitle>
+            <EmptyDescription>
+              Tambahkan indikator pertama lewat tombol di atas.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       )}
 
       <AlertDialog
@@ -726,6 +747,6 @@ export function IndikatorManager() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Panel>
+    </WorkspacePanel>
   );
 }

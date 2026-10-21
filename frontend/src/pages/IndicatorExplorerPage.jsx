@@ -3,7 +3,14 @@ import * as endpoints from "../api/endpoints";
 import { chartTheme } from "../theme";
 import { seriesColor } from "../tokens";
 import { TooltipCard } from "../components/charts/TooltipCard";
-import { ChartSkeleton, EmptyState } from "../components/ui/async-state";
+import { ChartSkeleton } from "../components/charts/ChartSkeleton";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "../components/ui/empty";
 import { VizPanel } from "../components/charts/VizPanel";
 import {
   Card,
@@ -571,11 +578,19 @@ export default function IndicatorExplorerPage() {
                     <ChartLegend content={<ChartLegendContent />} />
                   </BarChart>
                 ) : (
-                  <EmptyState
-                    icon={Building2}
-                    title="Data kabupaten/kota belum tersedia"
-                    desc="Grafik akan terisi setelah data wilayah diverifikasi."
-                  />
+                  <Empty className="min-h-52 gap-4">
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon">
+                        <Building2 size={26} />
+                      </EmptyMedia>
+                      <EmptyTitle>
+                        Data kabupaten/kota belum tersedia
+                      </EmptyTitle>
+                      <EmptyDescription>
+                        Grafik akan terisi setelah data wilayah diverifikasi.
+                      </EmptyDescription>
+                    </EmptyHeader>
+                  </Empty>
                 )}
               </VizPanel>
               <VizPanel

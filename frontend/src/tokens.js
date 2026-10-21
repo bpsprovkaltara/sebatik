@@ -79,13 +79,6 @@ export const SERIES_LIGHT = [
   "#5E7CE2",
 ];
 
-export const CHART_LIGHT = {
-  surface: "#FFFFFF",
-  grid: "#DCE3EA",
-  axis: "#5B6875",
-  baseline: "#C3CED8",
-  cursor: "rgba(20,143,204,.10)",
-};
 /* --- Pasangan diverging (naik/turun terhadap arah target) ----------------- */
 /* Selalu dipasangkan dengan posisi terhadap garis nol dan legenda bertulis. */
 

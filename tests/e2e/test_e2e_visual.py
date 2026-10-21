@@ -1,7 +1,7 @@
-"""Regresi gambar portal dengan dunia uji segar dan Chrome yang sudah terbuka.
+"""Regresi gambar portal dengan dunia uji segar dan Chromium headless.
 
 Perbarui acuan secara eksplisit:
-SEBATIK_E2E_CDP=auto SEBATIK_E2E_UPDATE_VISUAL=1 \
+SEBATIK_E2E_BROWSER=chromium-headless SEBATIK_E2E_UPDATE_VISUAL=1 \
   .venv-sebatik/bin/python -m pytest tests/e2e/test_e2e_visual.py
 """
 

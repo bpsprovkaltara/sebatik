@@ -508,9 +508,8 @@ label {
   *,
   *::before,
   *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+    animation: none !important;
+    transition: none !important;
   }
   .reveal {
     opacity: 1;
@@ -853,27 +852,6 @@ main {
   background: var(--danger);
 }
 
-.nav-drawer-panel .nav-auth {
-  margin-top: var(--sp-2);
-  padding-top: calc(15px + var(--sp-2));
-  border-top: 1px solid var(--line);
-  border-radius: var(--r-md);
-}
-/* Sama seperti di bilah atas: hanya kendali sesi pertama yang membawa garis
-   pemisah dari daftar halaman di atasnya. */
-.nav-drawer-panel .nav-auth ~ .nav-auth {
-  margin-top: 0;
-  padding-top: 15px;
-  border-top: 0;
-}
-.nav-drawer-panel .nav-auth.is-out {
-  color: var(--danger);
-}
-.nav-drawer-panel .nav-auth.is-out:hover {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-
 .topbar-tools {
   display: flex;
   align-items: center;
@@ -887,7 +865,7 @@ main {
   margin-left: auto;
 }
 
-.icon-btn {
+.nav-icon-toggle {
   width: 40px;
   height: 40px;
   display: grid;
@@ -897,104 +875,21 @@ main {
   border: 1px solid var(--line);
   color: var(--text-2);
 }
-.icon-btn:hover {
+.nav-icon-toggle:hover {
   color: var(--brand);
   border-color: color-mix(in srgb, var(--brand) 40%, var(--line));
   background: var(--brand-softer);
   transform: translateY(-2px);
 }
-.icon-btn:active {
+.nav-icon-toggle:active {
   transform: translateY(0) scale(0.94);
 }
-.icon-btn svg {
-}
-.icon-btn:hover svg {
+.nav-icon-toggle:hover svg {
   transform: rotate(-14deg) scale(1.08);
 }
 
 .nav-toggle {
   display: none;
-}
-
-/* Laci navigasi seluler */
-.nav-drawer {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: grid;
-  grid-template-rows: 1fr;
-  pointer-events: none;
-}
-.nav-drawer-scrim {
-  position: absolute;
-  inset: 0;
-  background: var(--scrim);
-  backdrop-filter: blur(6px);
-  opacity: 0;
-  transition: opacity var(--dur-3) var(--ease);
-}
-.nav-drawer-panel {
-  position: absolute;
-  inset: 0 0 auto;
-  padding: calc(var(--topbar-h) + var(--sp-4)) var(--gutter) var(--sp-8);
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-  border-radius: 0 0 var(--r-xl) var(--r-xl);
-  box-shadow: var(--e4);
-  transform: translateY(-102%);
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-}
-.nav-drawer[data-open="true"] {
-  pointer-events: auto;
-}
-.nav-drawer[data-open="true"] .nav-drawer-scrim {
-  opacity: 1;
-}
-.nav-drawer[data-open="true"] .nav-drawer-panel {
-  transform: none;
-}
-.nav-drawer-panel a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  padding: 15px 16px;
-  border-radius: var(--r-md);
-  font-size: var(--fs-md);
-  font-weight: 700;
-  color: var(--text-2);
-  text-decoration: none;
-  border: 1px solid transparent;
-  transition:
-    background var(--dur-2) var(--ease),
-    color var(--dur-2) var(--ease);
-}
-.nav-drawer[data-open="true"] .nav-drawer-panel a {
-  animation: slide-in var(--dur-3) var(--ease) both;
-  animation-delay: calc(var(--i) * 45ms + 90ms);
-}
-.nav-drawer-panel a:hover {
-  background: var(--surface-2);
-  color: var(--text);
-}
-.nav-drawer-panel a.active {
-  background: var(--brand-soft);
-  color: var(--brand);
-  border-color: color-mix(in srgb, var(--brand) 28%, transparent);
-}
-.nav-drawer-panel a span {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-}
-.nav-drawer-note {
-  margin-top: var(--sp-4);
-  padding-top: var(--sp-4);
-  border-top: 1px solid var(--line);
-  font-size: var(--fs-caption);
-  color: var(--muted-text);
 }
 
 /* ----------------------------------------------------------------------------
@@ -1876,8 +1771,7 @@ main {
   border-radius: 3px;
 }
 
-.matrix-scroll,
-.table-scroll {
+.matrix-scroll {
   overflow: auto;
   overscroll-behavior-x: contain;
 }
@@ -2139,15 +2033,6 @@ main {
    15. Tabel indikator & kontrol saring
    -------------------------------------------------------------------------- */
 
-.table-panel {
-  padding: 0;
-  overflow: hidden;
-}
-.table-panel > .section-head {
-  padding: clamp(18px, 2.2vw, 26px) clamp(18px, 2.2vw, 26px) 0;
-  margin-bottom: var(--sp-4);
-}
-
 .download-actions {
   display: flex;
   gap: var(--sp-2);
@@ -2164,12 +2049,14 @@ main {
   text-decoration: none;
   color: var(--text-2);
   background: var(--surface);
-  transition: all var(--dur-2) var(--ease);
+  transition:
+    border-color var(--dur-2) var(--ease),
+    color var(--dur-2) var(--ease),
+    box-shadow var(--dur-2) var(--ease);
 }
 .download-actions a:hover {
   border-color: var(--line-strong);
   color: var(--text);
-  transform: translateY(-2px);
   box-shadow: var(--e1);
 }
 .download-actions a.primary {
@@ -2366,12 +2253,13 @@ main {
   border: 1px solid var(--line);
   font-size: var(--fs-caption);
   font-weight: 700;
-  transition: all var(--dur-2) var(--ease);
+  transition:
+    border-color var(--dur-2) var(--ease),
+    color var(--dur-2) var(--ease);
 }
 .pagination button:hover:not(:disabled) {
   border-color: var(--line-focus);
   color: var(--brand);
-  transform: translateY(-2px);
 }
 .pagination button:disabled {
   opacity: 0.42;
@@ -4120,11 +4008,10 @@ input[type="file"]::file-selector-button {
   border-radius: var(--r-sm);
   background: var(--surface);
   color: var(--info);
-  transition: all var(--dur-2) var(--ease);
+  transition: background-color var(--dur-2) var(--ease);
 }
 .metadata-eye:hover {
   background: var(--info-soft);
-  transform: translateY(-2px);
 }
 .metadata-modal {
   width: min(1040px, 100%);
@@ -4444,7 +4331,7 @@ input[type="file"]::file-selector-button {
   text-decoration: underline;
 }
 
-.button-link {
+.detail-action-link {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -4455,11 +4342,10 @@ input[type="file"]::file-selector-button {
   font-size: var(--fs-caption);
   font-weight: 700;
   text-decoration: none;
-  transition: all var(--dur-2) var(--ease);
+  transition: background-color var(--dur-2) var(--ease);
 }
-.button-link:hover {
+.detail-action-link:hover {
   background: color-mix(in srgb, var(--brand) 18%, transparent);
-  transform: translateY(-2px);
 }
 
 /* ----------------------------------------------------------------------------
@@ -4804,13 +4690,14 @@ input[type="file"]::file-selector-button {
   padding: 9px 14px;
   font-size: var(--fs-caption);
   font-weight: 700;
-  transition: all var(--dur-2) var(--ease);
+  transition:
+    border-color var(--dur-2) var(--ease),
+    color var(--dur-2) var(--ease);
 }
 .row-actions button:hover,
 .workspace-table td > button:hover {
   border-color: var(--line-strong);
   color: var(--text);
-  transform: translateY(-1px);
 }
 .danger-outline {
   color: var(--danger) !important;
@@ -4973,7 +4860,10 @@ input[type="file"]::file-selector-button {
   border-radius: 6px;
   background: var(--surface);
   flex: 0 0 auto;
-  transition: all var(--dur-2) var(--ease);
+  transition:
+    background-color var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease),
+    box-shadow var(--dur-2) var(--ease);
 }
 .indicator-toggle input:checked + .indicator-toggle-box {
   background: var(--brand);
@@ -5512,11 +5402,10 @@ input[type="file"]::file-selector-button {
   padding: var(--sp-4);
   text-align: left;
   margin-top: var(--sp-2);
-  transition: all var(--dur-2) var(--ease);
+  transition: border-color var(--dur-2) var(--ease);
 }
 .evidence-file:hover {
   border-color: var(--info);
-  transform: translateX(3px);
 }
 .evidence-file b {
   display: block;
@@ -5589,31 +5478,6 @@ input[type="file"]::file-selector-button {
   animation-delay: 0s, calc(var(--i) * 70ms);
   transform-origin: 50% 100%;
 }
-.loading {
-  padding: var(--sp-6);
-  border-radius: var(--r-md);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  font-size: var(--fs-sm);
-  color: var(--muted-text);
-}
-.chip-neutral {
-  background: var(--surface-3);
-  color: var(--text-2);
-}
-.chip-brand {
-  background: var(--brand-soft);
-  color: var(--brand);
-}
-.chip-warn {
-  background: var(--warn-soft);
-  color: var(--warn);
-}
-.chip-danger {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-
 /* ----------------------------------------------------------------------------
    26. Footer
    -------------------------------------------------------------------------- */
@@ -5875,15 +5739,6 @@ input[type="file"]::file-selector-button {
   );
 }
 
-@keyframes orbit-soft {
-  from {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  to {
-    transform: translate3d(-24px, 28px, 0) rotate(12deg);
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .home-door {
     animation: card-arrive 0.7s var(--ease) both;
@@ -6138,16 +5993,6 @@ input[type="file"]::file-selector-button {
   }
   .macro-card {
     animation-delay: calc(var(--i, 0) * 65ms);
-  }
-}
-@keyframes copy-from-right {
-  from {
-    opacity: 0;
-    transform: translate3d(42px, 0, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 @keyframes feature-from-side {
@@ -6538,7 +6383,6 @@ input[type="file"]::file-selector-button {
 
 @media print {
   .topbar,
-  .nav-drawer,
   .wave-edge,
   .download-actions,
   .filters,

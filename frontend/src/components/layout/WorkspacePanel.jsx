@@ -1,7 +1,7 @@
 import { Reveal } from "../motion/Reveal";
 import { SectionHead } from "./SectionHead";
 
-export function Panel({
+export function WorkspacePanel({
   kicker,
   kickerTone,
   title,

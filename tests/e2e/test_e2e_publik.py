@@ -1,4 +1,4 @@
-"""Regresi portal publik pada fixture dan Chrome yang sudah berjalan."""
+"""Regresi portal publik pada fixture segar dan browser E2E terisolasi."""
 
 from __future__ import annotations
 
@@ -18,6 +18,9 @@ def test_navigasi_seluler_menjaga_fokus_dan_tidak_meluap(halaman):
     pemicu = halaman.get_by_role("button", name="Menu navigasi")
     expect(pemicu).to_have_attribute("aria-expanded", "false")
     expect(halaman.get_by_role("navigation", name="Navigasi seluler")).to_have_count(0)
+    pemicu.focus()
+    halaman.keyboard.press("Tab")
+    assert halaman.evaluate("!document.activeElement?.closest('[aria-label=\"Navigasi seluler\"]')")
 
     pemicu.click()
     nav = halaman.get_by_role("navigation", name="Navigasi seluler")
@@ -47,10 +50,17 @@ def test_mutu_data_kartu_seluler_dan_pencarian(halaman, lebar):
     expect(halaman.get_by_role("heading", name="Mutu Data", level=1)).to_be_visible()
     kartu = halaman.locator(".portal-validity-mobile .portal-validity-row").first
     expect(kartu).to_be_visible()
+    expect(kartu.locator(".portal-validity-name")).not_to_be_empty()
+    expect(kartu.locator("small").first).not_to_be_empty()
     for label in ["Instansi pengampu", "Validasi", "Pembaruan", "Status indikator", "Metadata"]:
         expect(kartu.get_by_text(label, exact=True)).to_be_visible()
+    expect(kartu.locator("dt")).to_have_count(5)
     assert kartu.locator("small").first.inner_text()
     cari = halaman.get_by_label("Cari indikator")
+    bidang = halaman.locator(".portal-search-field").bounding_box()
+    baris = halaman.locator(".portal-validity-toolbar").bounding_box()
+    assert bidang is not None and baris is not None
+    assert abs(bidang["width"] - baris["width"]) <= 1
     assert 44 <= cari.evaluate("node => node.getBoundingClientRect().height") <= 64
     for kontrol in (
         halaman.get_by_role("button", name="Menu navigasi"),
@@ -63,14 +73,24 @@ def test_mutu_data_kartu_seluler_dan_pencarian(halaman, lebar):
 
 def test_evaluasi_mempertahankan_konteks_dan_tabel_data(halaman):
     halaman.goto("/#/capaian")
-    expect(halaman.get_by_role("navigation", name="Mode evaluasi")).to_be_visible()
-    pilih_opsi(halaman, "Wilayah", "Bulungan")
-    expect(halaman).to_have_url(re.compile(r"wilayah_kode=6501"))
+    nav = halaman.get_by_role("navigation", name="Mode evaluasi")
+    expect(nav).to_be_visible()
+    expect(nav.get_by_role("link", name="Insight")).to_be_visible()
+    expect(nav.get_by_role("link", name="Analitik")).to_be_visible()
     panel = halaman.locator(".viz-panel").filter(has=halaman.get_by_role("button", name="Lihat tabel data")).first
     panel.get_by_role("button", name="Lihat tabel data").click()
     expect(panel.get_by_role("table")).to_be_visible()
-    expect(panel.get_by_role("row").first).to_be_visible()
-    halaman.get_by_role("navigation", name="Mode evaluasi").get_by_role("link", name="Insight").click()
+    # Fixture ISV-001 mempunyai realisasi 101 pada 2024; batang perubahan
+    # memakai seri yang sama dengan baris tabel, bukan data contoh terpisah.
+    baris_2024 = panel.get_by_role("row").filter(has_text="2024")
+    expect(baris_2024).to_contain_text("101")
+    expect(panel.locator(".recharts-bar-rectangle")).to_have_count(1)
+
+    pilih_opsi(halaman, "Wilayah", "Bulungan")
+    expect(halaman).to_have_url(re.compile(r"wilayah_kode=6501"))
+    nav.get_by_role("link", name="Insight").click()
+    expect(halaman).to_have_url(re.compile(r"wilayah_kode=6501"))
+    halaman.get_by_role("navigation", name="Mode evaluasi").get_by_role("link", name="Analitik").click()
     expect(halaman).to_have_url(re.compile(r"wilayah_kode=6501"))
 
 

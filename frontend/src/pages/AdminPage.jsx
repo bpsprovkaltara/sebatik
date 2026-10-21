@@ -1,13 +1,32 @@
 import { RUTE, ke } from "../lib/rute";
 import { clearToken, setToken, useToken } from "../auth";
 import * as endpoints from "../api/endpoints";
-import { EmptyState } from "../components/ui/async-state";
-import { Panel } from "../components/layout/Panel";
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "../components/ui/empty";
+import { WorkspacePanel } from "../components/layout/WorkspacePanel";
 import { PortalNotice } from "../components/layout/PortalNotice";
 import { Reveal } from "../components/motion/Reveal";
 import { SectionHead } from "../components/layout/SectionHead";
 import { Combobox } from "../components/ui/combobox";
-import { Field, FieldGroup, FieldLabel } from "../components/ui/field";
+import {
+  Field,
+  FieldGroup,
+  FieldLabel,
+  FieldTitle,
+} from "../components/ui/field";
+import { Input } from "../components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../components/ui/table";
 import {
   Card,
   CardContent,
@@ -630,44 +649,77 @@ export default function AdminPage() {
                 title="Tambahkan pengguna"
                 desc="Operator dapat ditempatkan di provinsi atau kabupaten/kota. Verifikator hanya di provinsi."
               />
-              <input name="username" placeholder="Username" required />
-              <input name="nama" placeholder="Nama lengkap" required />
-              <input
-                name="password"
-                type="password"
-                placeholder="Kata sandi awal (min. 12 karakter)"
-                required
-              />
-              <Combobox
-                name="peran"
-                value={accountRole}
-                onChange={setAccountRole}
-                options={[
-                  { value: "OPERATOR", label: "Operator" },
-                  { value: "VERIFIKATOR", label: "Verifikator" },
-                  { value: "ADMIN", label: "Admin" },
-                ]}
-                ariaLabel="Peran akun"
-              />
-              {accountRole !== "ADMIN" &&
-                (accountRole === "VERIFIKATOR" ? (
-                  <>
-                    <input type="hidden" name="wilayah_kode" value="65" />
-                    <div className="locked-field">
-                      Provinsi Kalimantan Utara
-                    </div>
-                  </>
-                ) : (
-                  <Combobox
-                    name="wilayah_kode"
-                    options={regions.map((x) => ({
-                      value: x.kode,
-                      label: x.nama,
-                    }))}
-                    ariaLabel="Wilayah operator"
-                    placeholder="Pilih wilayah operator"
+              <FieldGroup>
+                <Field>
+                  <FieldLabel htmlFor="akun-username">Nama pengguna</FieldLabel>
+                  <Input
+                    id="akun-username"
+                    name="username"
+                    autoComplete="username"
+                    required
                   />
-                ))}
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="akun-nama">Nama lengkap</FieldLabel>
+                  <Input id="akun-nama" name="nama" required />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="akun-password">
+                    Kata sandi awal
+                  </FieldLabel>
+                  <Input
+                    id="akun-password"
+                    name="password"
+                    type="password"
+                    minLength={12}
+                    autoComplete="new-password"
+                    required
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="akun-peran">Peran akun</FieldLabel>
+                  <Combobox
+                    id="akun-peran"
+                    name="peran"
+                    value={accountRole}
+                    onChange={setAccountRole}
+                    options={[
+                      { value: "OPERATOR", label: "Operator" },
+                      { value: "VERIFIKATOR", label: "Verifikator" },
+                      { value: "ADMIN", label: "Admin" },
+                    ]}
+                    ariaLabel="Peran akun"
+                  />
+                </Field>
+                {accountRole !== "ADMIN" &&
+                  (accountRole === "VERIFIKATOR" ? (
+                    <>
+                      <input type="hidden" name="wilayah_kode" value="65" />
+                      <Field>
+                        <FieldTitle>Wilayah verifikator</FieldTitle>
+                        <div className="locked-field">
+                          Provinsi Kalimantan Utara
+                        </div>
+                      </Field>
+                    </>
+                  ) : (
+                    <Field>
+                      <FieldLabel htmlFor="akun-wilayah">
+                        Wilayah operator
+                      </FieldLabel>
+                      <Combobox
+                        id="akun-wilayah"
+                        name="wilayah_kode"
+                        options={regions.map((x) => ({
+                          value: x.kode,
+                          label: x.nama,
+                        }))}
+                        ariaLabel="Wilayah operator"
+                        placeholder="Pilih wilayah operator"
+                      />
+                    </Field>
+                  ))}
+              </FieldGroup>
               <button>Buat akun</button>
             </Reveal>
 
@@ -694,40 +746,40 @@ export default function AdminPage() {
             </Reveal>
           </section>
 
-          <Panel
+          <WorkspacePanel
             id="pengguna"
             delay={40}
             kicker="Pengguna"
             title="Daftar akun dan akses"
           >
-            <div className="table-scroll">
-              <table className="workspace-table">
-                <thead>
-                  <tr>
-                    <th>Pengguna</th>
-                    <th>Role</th>
-                    <th>Wilayah</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <div className="overflow-auto overscroll-x-contain">
+              <Table className="workspace-table">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Pengguna</TableHead>
+                    <TableHead>Peran</TableHead>
+                    <TableHead>Wilayah</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Aksi</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {users.map((user) => (
-                    <tr key={user.id} data-uji={`akun-${user.username}`}>
-                      <td>
+                    <TableRow key={user.id} data-uji={`akun-${user.username}`}>
+                      <TableCell>
                         <b>{user.nama}</b>
                         <small>{user.username}</small>
-                      </td>
-                      <td>{user.peran}</td>
-                      <td>{user.wilayah || "Seluruh wilayah"}</td>
-                      <td>
+                      </TableCell>
+                      <TableCell>{user.peran}</TableCell>
+                      <TableCell>{user.wilayah || "Seluruh wilayah"}</TableCell>
+                      <TableCell>
                         <span
                           className={`indicator-state ${user.aktif ? "tersedia" : "belum-tersedia"}`}
                         >
                           {user.aktif ? "Aktif" : "Nonaktif"}
                         </span>
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell>
                         <div className="row-actions">
                           <button onClick={() => toggleAccount(user)}>
                             {user.aktif ? "Nonaktifkan" : "Aktifkan"}
@@ -736,13 +788,13 @@ export default function AdminPage() {
                             Reset password
                           </button>
                         </div>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
-          </Panel>
+          </WorkspacePanel>
 
           <div id="unggah-master">
             <UnggahExcelPanel onNotify={notify} onSelesai={refresh} />
@@ -988,7 +1040,7 @@ export default function AdminPage() {
       )}
 
       {(me?.peran === "VERIFIKATOR" || me?.peran === "ADMIN") && (
-        <Panel
+        <WorkspacePanel
           id={me?.peran === "VERIFIKATOR" ? "verifikasi-satuan" : "antrean"}
           delay={40}
           className="verification-queue"
@@ -1010,12 +1062,12 @@ export default function AdminPage() {
             canDecide={me?.peran === "VERIFIKATOR"}
             onReview={me?.peran === "VERIFIKATOR" ? openReview : loadEvidence}
           />
-        </Panel>
+        </WorkspacePanel>
       )}
 
       {me?.peran === "OPERATOR" && (
         <div id="riwayat">
-          <Panel
+          <WorkspacePanel
             delay={40}
             kicker="Riwayat usulan"
             title="Status data yang pernah dikirim"
@@ -1036,7 +1088,7 @@ export default function AdminPage() {
                 scrollTo({ top: 300, behavior: "smooth" });
               }}
             />
-          </Panel>
+          </WorkspacePanel>
         </div>
       )}
 
@@ -1051,39 +1103,39 @@ export default function AdminPage() {
       )}
 
       {me?.peran === "ADMIN" && (
-        <Panel
+        <WorkspacePanel
           id="audit"
           delay={40}
           kicker="Audit nilai"
           title="Jejak perubahan terverifikasi"
         >
-          <div className="table-scroll">
-            <table className="workspace-table">
-              <thead>
-                <tr>
-                  <th>Waktu</th>
-                  <th>Pengguna</th>
-                  <th>Indikator</th>
-                  <th>Nilai lama</th>
-                  <th>Nilai baru</th>
-                  <th>Sumber</th>
-                </tr>
-              </thead>
-              <tbody>
+          <div className="overflow-auto overscroll-x-contain">
+            <Table className="workspace-table">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Waktu</TableHead>
+                  <TableHead>Pengguna</TableHead>
+                  <TableHead>Indikator</TableHead>
+                  <TableHead>Nilai lama</TableHead>
+                  <TableHead>Nilai baru</TableHead>
+                  <TableHead>Sumber</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {logs.map((row) => (
-                  <tr key={row.id}>
-                    <td>{dateText(row.waktu)}</td>
-                    <td>{row.username || "sistem"}</td>
-                    <td>{row.id_indikator}</td>
-                    <td>{row.nilai_lama ?? "—"}</td>
-                    <td>{row.nilai_baru ?? "—"}</td>
-                    <td>{row.sumber_perubahan}</td>
-                  </tr>
+                  <TableRow key={row.id}>
+                    <TableCell>{dateText(row.waktu)}</TableCell>
+                    <TableCell>{row.username || "sistem"}</TableCell>
+                    <TableCell>{row.id_indikator}</TableCell>
+                    <TableCell>{row.nilai_lama ?? "—"}</TableCell>
+                    <TableCell>{row.nilai_baru ?? "—"}</TableCell>
+                    <TableCell>{row.sumber_perubahan}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
-        </Panel>
+        </WorkspacePanel>
       )}
 
       {me?.peran === "ADMIN" && (
@@ -1126,11 +1178,14 @@ export default function AdminPage() {
               </button>
             ))
           ) : (
-            <EmptyState
-              icon={FileWarning}
-              compact
-              title="Belum ada bukti dukung"
-            />
+            <Empty className="min-h-40 gap-3 p-4">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <FileWarning size={20} />
+                </EmptyMedia>
+                <EmptyTitle>Belum ada bukti dukung</EmptyTitle>
+              </EmptyHeader>
+            </Empty>
           )}
         </DialogContent>
       </Dialog>

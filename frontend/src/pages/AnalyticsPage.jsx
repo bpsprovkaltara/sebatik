@@ -6,7 +6,13 @@ import { TooltipCard } from "../components/charts/TooltipCard";
 import { VizPanel } from "../components/charts/VizPanel";
 import { PortalNotice } from "../components/layout/PortalNotice";
 import { Combobox } from "../components/ui/combobox";
-import { EmptyState } from "../components/ui/async-state";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "../components/ui/empty";
 import {
   Card,
   CardContent,
@@ -18,7 +24,7 @@ import {
   ChartLegendContent,
   ChartTooltip,
 } from "../components/ui/chart";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Inbox } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -394,21 +400,26 @@ export default function AnalyticsPage() {
             </>
           }
         >
-          {!corr ? (
-            <EmptyState
-              title="Korelasi belum tersedia"
-              desc="Pilih dua indikator untuk memuat pasangan data."
-            />
-          ) : corr.n < 4 ? (
-            <EmptyState
-              title="Korelasi disembunyikan"
-              desc={`Hanya ${corr.n} tahun berimpitan; diperlukan sedikitnya 4 tahun.`}
-            />
-          ) : typeof corr.pearson !== "number" ? (
-            <EmptyState
-              title="Korelasi belum tersedia"
-              desc="Seri data belum memenuhi syarat perhitungan Pearson."
-            />
+          {!corr || corr.n < 4 || typeof corr.pearson !== "number" ? (
+            <Empty className="min-h-52 gap-4">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <Inbox size={26} />
+                </EmptyMedia>
+                <EmptyTitle>
+                  {corr && corr.n < 4
+                    ? "Korelasi disembunyikan"
+                    : "Korelasi belum tersedia"}
+                </EmptyTitle>
+                <EmptyDescription>
+                  {!corr
+                    ? "Pilih dua indikator untuk memuat pasangan data."
+                    : corr.n < 4
+                      ? `Hanya ${corr.n} tahun berimpitan; diperlukan sedikitnya 4 tahun.`
+                      : "Seri data belum memenuhi syarat perhitungan Pearson."}
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           ) : (
             <ScatterChart margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
               <CartesianGrid stroke={ct.grid} />

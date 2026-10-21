@@ -127,7 +127,7 @@ export function MetadataModal({ item, onClose }) {
           ))}
         </div>
         <FormulaCard meta={meta} />
-        <div className="table-scroll metadata-values">
+        <div className="overflow-auto overscroll-x-contain metadata-values">
           <table className="value-table">
             <thead>
               <tr>

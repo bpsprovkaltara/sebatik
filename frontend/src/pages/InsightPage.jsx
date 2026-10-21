@@ -3,7 +3,14 @@ import * as endpoints from "../api/endpoints";
 import { chartTheme } from "../theme";
 import { seriesColor } from "../tokens";
 import { TooltipCard } from "../components/charts/TooltipCard";
-import { ChartSkeleton, EmptyState } from "../components/ui/async-state";
+import { ChartSkeleton } from "../components/charts/ChartSkeleton";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "../components/ui/empty";
 import { VizPanel } from "../components/charts/VizPanel";
 import {
   Card,
@@ -375,11 +382,17 @@ export default function InsightPage() {
                   </VizPanel>
                 </>
               ) : (
-                <EmptyState
-                  icon={Activity}
-                  title="Data makro wilayah belum tersedia"
-                  desc="Nilai akan muncul setelah diverifikasi."
-                />
+                <Empty className="min-h-52 gap-4">
+                  <EmptyHeader>
+                    <EmptyMedia variant="icon">
+                      <Activity size={26} />
+                    </EmptyMedia>
+                    <EmptyTitle>Data makro wilayah belum tersedia</EmptyTitle>
+                    <EmptyDescription>
+                      Nilai akan muncul setelah diverifikasi.
+                    </EmptyDescription>
+                  </EmptyHeader>
+                </Empty>
               )}
             </div>
 
@@ -482,12 +495,17 @@ export default function InsightPage() {
                     <ChartLegend content={<ChartLegendContent />} />
                   </BarChart>
                 ) : (
-                  <EmptyState
-                    icon={Building2}
-                    compact
-                    title="Belum ada data kabupaten/kota"
-                    desc="Grafik akan terisi setelah verifikasi wilayah."
-                  />
+                  <Empty className="min-h-40 gap-3 p-4">
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon">
+                        <Building2 size={20} />
+                      </EmptyMedia>
+                      <EmptyTitle>Belum ada data kabupaten/kota</EmptyTitle>
+                      <EmptyDescription>
+                        Grafik akan terisi setelah verifikasi wilayah.
+                      </EmptyDescription>
+                    </EmptyHeader>
+                  </Empty>
                 )}
               </VizPanel>
             </div>

@@ -3,7 +3,14 @@ import * as endpoints from "../api/endpoints";
 import { chartTheme } from "../theme";
 import { seriesColor } from "../tokens";
 import { TooltipCard } from "../components/charts/TooltipCard";
-import { ChartSkeleton, EmptyState } from "../components/ui/async-state";
+import { ChartSkeleton } from "../components/charts/ChartSkeleton";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "../components/ui/empty";
 import { CountUp } from "../components/motion/Reveal";
 import { Combobox } from "../components/ui/combobox";
 import { Activity, AlertTriangle, Sparkles } from "lucide-react";
@@ -395,11 +402,17 @@ export default function CapaianPage() {
                     </Bar>
                   </BarChart>
                 ) : (
-                  <EmptyState
-                    icon={Activity}
-                    title="Perubahan Tahunan Belum Tersedia"
-                    desc="Diperlukan minimal dua tahun realisasi terverifikasi."
-                  />
+                  <Empty className="min-h-52 gap-4">
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon">
+                        <Activity size={26} />
+                      </EmptyMedia>
+                      <EmptyTitle>Perubahan Tahunan Belum Tersedia</EmptyTitle>
+                      <EmptyDescription>
+                        Diperlukan minimal dua tahun realisasi terverifikasi.
+                      </EmptyDescription>
+                    </EmptyHeader>
+                  </Empty>
                 )}
               </VizPanel>
 
@@ -484,11 +497,18 @@ export default function CapaianPage() {
                 }
               >
                 {progress == null ? (
-                  <EmptyState
-                    icon={Activity}
-                    title="Progres belum tersedia"
-                    desc="Realisasi dan target 2029 diperlukan untuk menghitung progres."
-                  />
+                  <Empty className="min-h-52 gap-4">
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon">
+                        <Activity size={26} />
+                      </EmptyMedia>
+                      <EmptyTitle>Progres belum tersedia</EmptyTitle>
+                      <EmptyDescription>
+                        Realisasi dan target 2029 diperlukan untuk menghitung
+                        progres.
+                      </EmptyDescription>
+                    </EmptyHeader>
+                  </Empty>
                 ) : (
                   <PieChart>
                     <Pie
@@ -626,11 +646,17 @@ export default function CapaianPage() {
                 <ChartLegend content={<ChartLegendContent />} />
               </LineChart>
             ) : (
-              <EmptyState
-                icon={Activity}
-                title="Seri data belum tersedia"
-                desc="Visualisasi akan muncul setelah data wilayah diverifikasi."
-              />
+              <Empty className="min-h-52 gap-4">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <Activity size={26} />
+                  </EmptyMedia>
+                  <EmptyTitle>Seri data belum tersedia</EmptyTitle>
+                  <EmptyDescription>
+                    Visualisasi akan muncul setelah data wilayah diverifikasi.
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
             )}
           </VizPanel>
         </>
