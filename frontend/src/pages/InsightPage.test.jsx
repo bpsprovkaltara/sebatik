@@ -176,6 +176,9 @@ describe("Insight Wilayah", () => {
   it("tidak mengarang tahun untuk wilayah tanpa data", async () => {
     await renderAt("/insight");
     expect(
+      container.querySelector(".series-cards small.growth-flat").textContent,
+    ).toBe("Belum tersedia");
+    expect(
       container.querySelector(
         "[aria-label='Perbandingan Kabupaten/Kota'] output",
       ).textContent,

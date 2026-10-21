@@ -361,18 +361,18 @@ export default function DetailPage() {
           <Table className="value-table">
             <TableHeader>
               <TableRow>
-                <TableHead>Tahun</TableHead>
+                <TableHead className="numeric-cell">Tahun</TableHead>
                 <TableHead>Jenis</TableHead>
-                <TableHead>Nilai</TableHead>
+                <TableHead className="numeric-cell">Nilai</TableHead>
                 <TableHead>Sumber</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {item.nilai.map((x, i) => (
                 <TableRow key={i}>
-                  <TableCell className="mono">{x.tahun}</TableCell>
+                  <TableCell className="numeric-cell mono">{x.tahun}</TableCell>
                   <TableCell>{x.jenis}</TableCell>
-                  <TableCell className="mono">
+                  <TableCell className="numeric-cell mono">
                     {x.nilai ?? "Belum tersedia"}
                   </TableCell>
                   <TableCell>{x.sumber_sheet}</TableCell>

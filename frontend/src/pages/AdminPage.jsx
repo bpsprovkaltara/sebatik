@@ -1117,8 +1117,8 @@ export default function AdminPage() {
                   <TableHead>Waktu</TableHead>
                   <TableHead>Pengguna</TableHead>
                   <TableHead>Indikator</TableHead>
-                  <TableHead>Nilai lama</TableHead>
-                  <TableHead>Nilai baru</TableHead>
+                  <TableHead className="numeric-cell">Nilai lama</TableHead>
+                  <TableHead className="numeric-cell">Nilai baru</TableHead>
                   <TableHead>Sumber</TableHead>
                 </TableRow>
               </TableHeader>
@@ -1128,8 +1128,12 @@ export default function AdminPage() {
                     <TableCell>{dateText(row.waktu)}</TableCell>
                     <TableCell>{row.username || "sistem"}</TableCell>
                     <TableCell>{row.id_indikator}</TableCell>
-                    <TableCell>{row.nilai_lama ?? "—"}</TableCell>
-                    <TableCell>{row.nilai_baru ?? "—"}</TableCell>
+                    <TableCell className="numeric-cell">
+                      {row.nilai_lama ?? "Belum tersedia"}
+                    </TableCell>
+                    <TableCell className="numeric-cell">
+                      {row.nilai_baru ?? "Belum tersedia"}
+                    </TableCell>
                     <TableCell>{row.sumber_perubahan}</TableCell>
                   </TableRow>
                 ))}

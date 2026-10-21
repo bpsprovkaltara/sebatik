@@ -159,12 +159,12 @@
   --on-hero: #ffffff;
   --on-hero-dim: #ddf3ff;
 
-  /* Ketersediaan — rampa ordinal satu keluarga: makin pekat makin rinci */
-  --status-kabkota: #c4626b;
-  --status-provinsi: #df7f83;
-  --status-nasional: #febe98;
-  --status-tidak: #fa7472;
-  --status-belum: #a79c95;
+  /* Ketersediaan — biru ordinal untuk tingkat data; abu untuk kekosongan */
+  --status-kabkota: #075d91;
+  --status-provinsi: #137ea9;
+  --status-nasional: #3b91b0;
+  --status-tidak: #647d8a;
+  --status-belum: #8396a1;
 
   /* Capaian — palet status, selalu berdampingan dengan label */
   --capaian-tercapai: #2f855a;
@@ -5317,6 +5317,11 @@ input[type="file"]::file-selector-button {
   border-bottom: 1px solid var(--line);
   font-size: var(--fs-sm);
   vertical-align: top;
+}
+.value-table :is(th, td).numeric-cell,
+.workspace-table :is(th, td).numeric-cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 .workspace-table tbody tr {
   transition: background var(--dur-1) var(--ease);

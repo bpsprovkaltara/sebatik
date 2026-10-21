@@ -139,9 +139,9 @@ export function MetadataModal({ item, onClose }) {
           <Table className="value-table">
             <TableHeader>
               <TableRow>
-                <TableHead>Tahun</TableHead>
-                <TableHead>Realisasi</TableHead>
-                <TableHead>Target</TableHead>
+                <TableHead className="numeric-cell">Tahun</TableHead>
+                <TableHead className="numeric-cell">Realisasi</TableHead>
+                <TableHead className="numeric-cell">Target</TableHead>
                 <TableHead>Satuan/catatan</TableHead>
               </TableRow>
             </TableHeader>
@@ -151,15 +151,15 @@ export function MetadataModal({ item, onClose }) {
                   target = value(year, "target");
                 return (
                   <TableRow key={year}>
-                    <TableCell>{year}</TableCell>
-                    <TableCell>
+                    <TableCell className="numeric-cell">{year}</TableCell>
+                    <TableCell className="numeric-cell">
                       {valueLabel(
                         actual?.nilai,
                         actual?.nilai_teks,
                         item.satuan,
                       )}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="numeric-cell">
                       {valueLabel(
                         target?.nilai,
                         target?.nilai_teks,

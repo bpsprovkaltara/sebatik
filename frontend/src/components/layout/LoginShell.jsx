@@ -3,7 +3,7 @@ import { Topbar } from "../../components/layout/Topbar";
 import { usePageTitle } from "../../hooks/usePageTitle";
 
 export function LoginShell({ children }) {
-  usePageTitle("Masuk");
+  usePageTitle("Masuk ke SEBATIK");
   return (
     <div className="app login-app">
       <div className="shell">

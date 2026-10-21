@@ -258,6 +258,7 @@ describe("ImportMassal — verifikator", () => {
       '[data-uji="tabel-massal-baru"] tbody tr',
     );
     expect(barisBaru.textContent).not.toContain("master/ETL");
+    expect(barisBaru.cells[3].textContent).toBe("Belum tersedia");
 
     expect(
       document.querySelector('[data-uji="tombol-setujui-massal"]').disabled,

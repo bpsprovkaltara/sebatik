@@ -28,14 +28,14 @@ export const STATUS_ORDER = [
   "Tidak Tersedia",
 ];
 
-/* Rampa ordinal satu keluarga: pekat = paling rinci. Dipakai sebagai nilai
-   bawaan sekaligus memenuhi kontrak token yang diuji pada App.test.jsx. */
+/* Tiga tingkat tersedia memakai biru ordinal: pekat = paling rinci.
+   Tidak tersedia dan belum dicatat memakai abu sejuk yang terpisah. */
 export const STATUS_COLORS = {
-  "Tersedia s.d Kabupaten/Kota": "#C4626B",
-  "Tersedia s.d Provinsi": "#DF7F83",
-  "Tersedia Nasional": "#FEBE98",
-  "Tidak Tersedia": "#FA7472",
-  "Belum Tersedia": "#A79C95",
+  "Tersedia s.d Kabupaten/Kota": "#075D91",
+  "Tersedia s.d Provinsi": "#137EA9",
+  "Tersedia Nasional": "#3B91B0",
+  "Tidak Tersedia": "#647D8A",
+  "Belum Tersedia": "#8396A1",
 };
 
 export const STATUS_SHORT = {

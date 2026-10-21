@@ -57,7 +57,8 @@ export function pesanGalatUnggah(error, cadangan) {
   return error?.message || cadangan;
 }
 
-const angka = (nilai) => (nilai === null || nilai === undefined ? "—" : nilai);
+const angka = (nilai) =>
+  nilai === null || nilai === undefined ? "Belum tersedia" : nilai;
 
 /* Log butuh jam, bukan sekadar tanggal: satu berkas bisa diunggah dan
    diterapkan pada hari yang sama. */
@@ -76,11 +77,11 @@ function TabelNilai({ baris, konflik = false, uji }) {
         <TableHeader>
           <TableRow>
             <TableHead>Indikator</TableHead>
-            <TableHead>Tahun</TableHead>
+            <TableHead className="numeric-cell">Tahun</TableHead>
             <TableHead>Jenis</TableHead>
-            <TableHead>Periode</TableHead>
-            <TableHead>Lama</TableHead>
-            <TableHead>Baru</TableHead>
+            <TableHead className="numeric-cell">Periode</TableHead>
+            <TableHead className="numeric-cell">Lama</TableHead>
+            <TableHead className="numeric-cell">Baru</TableHead>
             {konflik && <TableHead>Sumber</TableHead>}
           </TableRow>
         </TableHeader>
@@ -92,11 +93,13 @@ function TabelNilai({ baris, konflik = false, uji }) {
               <TableCell>
                 <b>{item.id}</b>
               </TableCell>
-              <TableCell>{item.tahun}</TableCell>
+              <TableCell className="numeric-cell">{item.tahun}</TableCell>
               <TableCell>{item.jenis}</TableCell>
-              <TableCell>{item.periode ?? "—"}</TableCell>
-              <TableCell>{angka(item.lama)}</TableCell>
-              <TableCell>{angka(item.baru)}</TableCell>
+              <TableCell className="numeric-cell">
+                {item.periode ?? "Tahunan"}
+              </TableCell>
+              <TableCell className="numeric-cell">{angka(item.lama)}</TableCell>
+              <TableCell className="numeric-cell">{angka(item.baru)}</TableCell>
               {konflik && (
                 <TableCell>
                   <span className="indicator-state proxy">

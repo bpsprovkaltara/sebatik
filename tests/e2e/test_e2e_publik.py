@@ -129,4 +129,6 @@ def test_rute_publik_tanpa_luapan(halaman, width, height, route, title):
         expect(halaman.locator("h1")).to_contain_text(title)
     else:
         expect(halaman.locator("h1")).to_be_visible()
+    if route == "/masuk":
+        expect(halaman).to_have_title("Masuk ke SEBATIK")
     assert halaman.evaluate("document.documentElement.scrollWidth <= innerWidth")

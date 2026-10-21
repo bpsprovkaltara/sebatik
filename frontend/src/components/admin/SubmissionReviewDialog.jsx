@@ -121,7 +121,7 @@ export function SubmissionReviewDialog({
                     <dt>Nilai usulan</dt>
                     <dd>
                       {submission.nilai == null
-                        ? "—"
+                        ? submission.nilai_teks || "Belum tersedia"
                         : fmt.format(submission.nilai)}
                     </dd>
                   </div>

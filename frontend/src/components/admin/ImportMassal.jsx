@@ -47,7 +47,8 @@ const BATAS_BARIS = 100;
    lewat input satuan supaya tetap tercatat sebagai usulan terverifikasi. */
 const KODE_PROVINSI = "65";
 
-const angka = (nilai) => (nilai === null || nilai === undefined ? "—" : nilai);
+const angka = (nilai) =>
+  nilai === null || nilai === undefined ? "Belum tersedia" : nilai;
 
 /* Galat 422 FastAPI bisa berupa daftar objek; merendernya apa adanya melempar
    "Objects are not valid as a React child". */
@@ -85,10 +86,10 @@ function TabelDiff({ baris, uji }) {
         <TableHeader>
           <TableRow>
             <TableHead>Indikator</TableHead>
-            <TableHead>Tahun</TableHead>
+            <TableHead className="numeric-cell">Tahun</TableHead>
             <TableHead>Jenis</TableHead>
-            <TableHead>Lama</TableHead>
-            <TableHead>Baru</TableHead>
+            <TableHead className="numeric-cell">Lama</TableHead>
+            <TableHead className="numeric-cell">Baru</TableHead>
             <TableHead>Asal nilai lama</TableHead>
           </TableRow>
         </TableHeader>
@@ -98,10 +99,12 @@ function TabelDiff({ baris, uji }) {
               <TableCell>
                 <b>{item.id}</b>
               </TableCell>
-              <TableCell>{item.tahun}</TableCell>
+              <TableCell className="numeric-cell">{item.tahun}</TableCell>
               <TableCell>{item.jenis}</TableCell>
-              <TableCell>{angka(item.lama)}</TableCell>
-              <TableCell>{angka(item.baru ?? item.nilai)}</TableCell>
+              <TableCell className="numeric-cell">{angka(item.lama)}</TableCell>
+              <TableCell className="numeric-cell">
+                {angka(item.baru ?? item.nilai)}
+              </TableCell>
               <TableCell>
                 {/* Baris yang sama sekali baru belum punya nilai lama, jadi ia tidak
                     berasal dari mana pun — hanya baris berubah yang punya asal. */}

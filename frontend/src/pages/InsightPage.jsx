@@ -287,7 +287,7 @@ export default function InsightPage() {
                           </b>
                           <small className="growth-flat">
                             {x.growth === null
-                              ? "—"
+                              ? "Belum tersedia"
                               : `${x.growth > 0 ? "↑" : x.growth < 0 ? "↓" : "—"} ${Math.abs(x.growth)}%`}
                           </small>
                         </div>

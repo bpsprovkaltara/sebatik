@@ -29,7 +29,7 @@ export function SubmissionTable({
           <TableRow>
             <TableHead>Indikator</TableHead>
             <TableHead>Wilayah / pengusul</TableHead>
-            <TableHead>Realisasi</TableHead>
+            <TableHead className="numeric-cell">Realisasi</TableHead>
             <TableHead>Bukti</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Keputusan / aksi</TableHead>
@@ -48,8 +48,12 @@ export function SubmissionTable({
                 {row.wilayah}
                 <small>{row.pengusul}</small>
               </TableCell>
-              <TableCell>
-                <b>{row.nilai == null ? "—" : fmt.format(row.nilai)}</b>
+              <TableCell className="numeric-cell">
+                <b>
+                  {row.nilai == null
+                    ? row.nilai_teks || "Belum tersedia"
+                    : fmt.format(row.nilai)}
+                </b>
                 <small>
                   {row.tahun} · {row.sumber}
                 </small>

@@ -316,7 +316,7 @@ export default function IndicatorExplorerPage() {
                           )}
                         <small className="growth-flat">
                           {x.growth === null
-                            ? "Growth —"
+                            ? "Belum tersedia"
                             : `${x.growth > 0 ? "↑" : x.growth < 0 ? "↓" : "—"} ${Math.abs(x.growth)}%`}
                         </small>
                       </div>

@@ -214,7 +214,7 @@ Checklist visual & perilaku antarmuka.
 | I-P01 | Panel sesuai peran | Login masing-masing peran | ADMIN: tambah pengguna + daftar akun + unggah Excel + antrean + audit + IndikatorManager. OPERATOR: form kirim + riwayat + alur. VERIFIKATOR: antrean dengan tombol putus | P1 |
 | I-P02 | Operator tidak melihat panel admin | Login operator lalu periksa halaman | Tidak ada form tambah akun, daftar akun, unggah Excel, audit, maupun IndikatorManager | P1 |
 | I-P03 | Pengunjung tidak masuk ruang kerja | Buka `#/masuk` tanpa login | Hanya form login; tidak ada panel data | P1 |
-| I-P04 | Judul tab per keadaan | Periksa judul tab peramban | "Login", "Login ADMIN", "Login OPERATOR", "Login VERIFIKATOR" sesuai keadaan | P3 |
+| I-P04 | Judul tab per keadaan | Periksa judul tab peramban | "Masuk ke SEBATIK" sebelum login; "Ruang Kerja" sesudah login untuk ADMIN, OPERATOR, dan VERIFIKATOR | P3 |
 | I-P05 | Notifikasi dua nada | Picu sukses (kirim usulan) dan gagal (login salah) | Sukses: hijau + centang; gagal: peringatan merah + teks; `role="alert"` pada galat login | P2 |
 | I-P06 | Tabel dapat digulir | Sempitkan jendela pada panel daftar akun/antrean | Tabel menggelinding horizontal di dalam `table-scroll`, tidak merusak tata letak | P2 |
 | I-P07 | Empty state | (Saat daftar kosong, mis. antrean tanpa usulan) | Pesan "Belum ada …" dengan ikon, bukan tabel kosong | P3 |

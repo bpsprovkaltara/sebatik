@@ -159,4 +159,11 @@ describe("Jelajah Indikator", () => {
     );
     expect(perubahan.textContent).toContain("↑ 5%");
   });
+
+  it("menjelaskan saat pertumbuhan belum tersedia", async () => {
+    await renderAt("/indikator");
+    expect(
+      container.querySelector(".series-cards small.growth-flat").textContent,
+    ).toBe("Belum tersedia");
+  });
 });
