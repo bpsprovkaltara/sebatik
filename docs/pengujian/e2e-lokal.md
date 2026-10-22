@@ -8,7 +8,7 @@ context browser terpisah.
    `PLAYWRIGHT_SKIP_BROWSER_GC=1 python -m playwright install chromium` bila
    Chromium Playwright belum tersedia. Variabel tersebut menjaga cache build
    browser yang mungkin dipakai proyek lain.
-2. `cd frontend && pnpm build && cd ..` — server uji menyajikan `frontend/dist`.
+2. `cd frontend && bun run build && cd ..` — server uji menyajikan `frontend/dist`.
 3. Jalankan `SEBATIK_E2E_BROWSER=chromium-headless python -m pytest tests/e2e -v`.
 
 Mode CDP ke Chrome pengguna tetap tersedia hanya bila diminta eksplisit:

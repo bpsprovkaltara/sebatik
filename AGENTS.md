@@ -13,8 +13,8 @@ Dasbor pemantauan ketersediaan/capaian data indikator ISV–IUP BPS Provinsi Kal
 | Python | pyproject >=3.11, .python-version 3.12 |
 | FastAPI / SQLAlchemy / Alembic | requirements.txt >=0.115,<1 / >=2.0,<3 / >=1.13,<2; constraints, bukan resolved lock |
 | PostgreSQL / SQLite | Compose/CI PostgreSQL 16; SQLite pemasangan tunggal |
-| React / Vite / Router / Recharts / Tailwind | pnpm-lock.yaml 19.2.8 / 8.2.2 / 7.18.2 / 3.10.1 / 3.4.19 |
-| Node / pnpm / Vitest / ESLint | CI Node 22/pnpm 9; lock Vitest 4.1.11/ESLint 10.8.1; Node harus memenuhi engines lock |
+| React / Vite / Router / Recharts / Tailwind | bun.lock 19.2.8 / 8.2.2 / 7.18.2 / 3.10.1 / 3.4.19 |
+| Bun / Node / Vitest / ESLint | Bun 1.3.14 (packageManager); Node 22 di CI untuk vitest/jsdom; lock Vitest 4.1.11/ESLint 10.8.1; pnpm/npm ditolak preinstall |
 
 ## Perintah
 
@@ -39,11 +39,11 @@ ruff check .
 ruff format --check .
 mypy backend src
 cd frontend
-pnpm dev
-pnpm lint
-pnpm test
-pnpm build
-pnpm format:check
+bun dev
+bun run lint
+bun run test
+bun run build
+bun run format:check
 ```
 
 Windows pemasangan: .\pasang-sebatik.ps1 lalu .\jalankan-sebatik.ps1. macOS peluncur bash run-dev-mac.sh memerlukan environment siap. Migrasi/downgrade/seed/pemindahan/ETL bukan pemeriksaan read-only: jalankan hanya sesuai scope yang diizinkan.
@@ -108,7 +108,7 @@ Browser E2E lokal memakai Chromium headless dengan profil terisolasi (`SEBATIK_E
 | Dokumentasi | git diff --check, heading standar, link/anchor/symlink, klaim terhadap source; arsip byte-identik |
 | Backend/service/API | Tes unit/domain terkait, kontrak API/OpenAPI, Ruff/format/mypy |
 | Schema/loader | Migrasi naik/turun di SQLite dan PostgreSQL, constraint/sequence, rollback, provenans dan protected values |
-| Frontend | pnpm lint/test/build sesuai scope, rute/tema/label/fokus dan alur peran |
+| Frontend | bun run lint/test/build sesuai scope, rute/tema/label/fokus dan alur peran |
 | Kasus batas | Tambah katalog + @pytest.mark.kasus, test_katalog_kasus cocok dua arah |
 
 tests/skenario memakai Aktor/DB segar. API fixture sendiri agar tidak membutuhkan data kantor; tes sumber nyata dapat skip bila source hilang. CI coverage minimal 80%, PostgreSQL 16, lint/type/format/backend/frontend, audit dependensi/workflow. Jumlah 760 tes/cakupan 88.57% adalah laporan historis, bukan klaim checkout atau verifikasi saat ini. E2E hanya manual, bukan CI.
@@ -119,7 +119,7 @@ Scope dipenuhi, invariant/peran/kontrak dijaga, verifikasi relevan terbaru terca
 
 ## Rujukan
 
-[README](README.md) memetakan seluruh dokumen; [PRODUCT](PRODUCT.md), [DESIGN](DESIGN.md), [arsitektur](docs/architecture.md), [API](docs/api.md), [database](docs/database.md), [operasional](docs/operations.md), [pengembangan](docs/development.md), [ETL](docs/etl.md). Sumber utama config.py, models/, alembic/versions/, routers/schemas/services/repositories, cli.py, workbook.yaml, package.json/pnpm-lock.yaml, Docker/Compose dan CI. Refactoring/rencana/laporan historis di ../../00-notes/arsip/sebatik/2026-10-04-standardisasi/.
+[README](README.md) memetakan seluruh dokumen; [PRODUCT](PRODUCT.md), [DESIGN](DESIGN.md), [arsitektur](docs/architecture.md), [API](docs/api.md), [database](docs/database.md), [operasional](docs/operations.md), [pengembangan](docs/development.md), [ETL](docs/etl.md). Sumber utama config.py, models/, alembic/versions/, routers/schemas/services/repositories, cli.py, workbook.yaml, package.json/bun.lock, Docker/Compose dan CI. Refactoring/rencana/laporan historis di ../../00-notes/arsip/sebatik/2026-10-04-standardisasi/.
 
 ## Skills
 

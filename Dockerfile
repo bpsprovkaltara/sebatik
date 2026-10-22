@@ -1,10 +1,9 @@
-FROM node:22-alpine AS frontend
+FROM oven/bun:1.3.14-alpine AS frontend
 WORKDIR /build
-RUN corepack enable
-COPY frontend/package.json frontend/pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+COPY frontend/package.json frontend/bun.lock ./
+RUN bun install --frozen-lockfile
 COPY frontend/ ./
-RUN pnpm build
+RUN bun run build
 
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1

@@ -2,11 +2,11 @@
 
 ## Prasyarat
 
-Python >=3.11; .python-version 3.12, image python:3.12-slim. Node 22 terbaru yang memenuhi engines lock (jsdom 30.0.1 meminta ^22.22.2 || ^24.15.0 || >=26.0.0); pnpm 9 sesuai CI. Periksa python --version, node --version dan pnpm --version. Dependensi Python berupa constraints requirements*.txt, bukan resolved lock. [Versi frontend](../README.md#teknologi).
+Python >=3.11; .python-version 3.12, image python:3.12-slim. Bun 1.3.14 sesuai field packageManager (CI membacanya via bun-version-file); Node 22 tetap tersedia di CI untuk vitest dan jsdom (30.0.1 meminta ^22.22.2 || ^24.15.0 || >=26.0.0). Periksa python --version dan bun --version. Dependensi Python berupa constraints requirements*.txt, bukan resolved lock. [Versi frontend](../README.md#teknologi).
 
 ## Setup lokal
 
-Ikuti [quickstart root](../README.md#mulai-cepat) untuk Windows dan macOS/Linux. Windows pasang-sebatik.ps1 menangani environment/build/migrasi/akun; jalankan-sebatik.ps1 melayani build di 8000. macOS run-dev-mac.sh memerlukan .venv-sebatik dan pnpm yang sudah dipasang, serta schema dan seed disiapkan dahulu. Tidak memigrasikan saat import.
+Ikuti [quickstart root](../README.md#mulai-cepat) untuk Windows dan macOS/Linux. Windows pasang-sebatik.ps1 menangani environment/build/migrasi/akun; jalankan-sebatik.ps1 melayani build di 8000. macOS run-dev-mac.sh memerlukan .venv-sebatik dan bun yang sudah dipasang, serta schema dan seed disiapkan dahulu. Tidak memigrasikan saat import.
 
 Untuk dua terminal terpisah setelah setup:
 
@@ -17,7 +17,7 @@ python -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
 
 ```sh
 cd frontend
-pnpm dev
+bun dev
 ```
 
 Vite mem-proxy /api ke backend 8000. Tanpa source kantor, fixture seed indikator memungkinkan eksplorasi; ETL sumber memerlukan salinan sumber berakses terbatas. Jangan menjalankan pipeline legacy terhadap DB aplikasi.
@@ -40,7 +40,7 @@ Salin .env.example dan ubah sesuai environment; jangan membaca/menyebarkan .env 
 | python -m pytest | Suite backend/ETL/skenario |
 | python -m pytest --cov=backend/app --cov=src --cov-fail-under=80 | Gerbang coverage CI |
 | ruff check .; ruff format --check .; mypy backend src | Lint, format, tipe |
-| pnpm dev / build / test / lint / format / format:check di frontend | Scripts verbatim package.json |
+| bun dev / run build / run test / run lint / run format / run format:check di frontend | Scripts verbatim package.json |
 
 ETL audit/pipeline/metadata harus --output/--report eksplisit tmp/etl/; [contoh aman](etl.md#perintah-zona-sumber). Jangan menghasilkan laporan sesi di docs/.
 
@@ -66,7 +66,7 @@ Unit menguji service murni, keamanan dan arsitektur; API memakai fixture sendiri
 
 Tes komponen frontend menyatakan jsdom per berkas (`/* @vitest-environment jsdom */`). Untuk komponen Radix (Select/Popover/Dialog/Sheet/cmdk), impor `frontend/src/test-utils/radix.js`: ia memasang polyfill jsdom dan menyediakan helper `tekan` yang menunggu dua putaran makrotugas — Radix menunda navigasi fokus Select dan pemulihan fokus FocusScope ke `setTimeout(0)`, sehingga asersi fokus satu putaran saja menjadi intermiten.
 
-CI .github/workflows/ci.yml menjalankan Ruff/format/mypy, upgrade head/downgrade base PostgreSQL 16, pytest coverage minimal 80%, pnpm frozen install/format:check/lint/test/build, pip-audit dan zizmor. Jumlah tes/cakupan laporan lama adalah historis; tidak menjadi bukti checkout saat ini. Docs-only diverifikasi lewat diff, heading, link dan source, tanpa klaim suite aplikasi sudah dijalankan.
+CI .github/workflows/ci.yml menjalankan Ruff/format/mypy, upgrade head/downgrade base PostgreSQL 16, pytest coverage minimal 80%, bun frozen install/run format:check/lint/test/build, pip-audit dan zizmor. Jumlah tes/cakupan laporan lama adalah historis; tidak menjadi bukti checkout saat ini. Docs-only diverifikasi lewat diff, heading, link dan source, tanpa klaim suite aplikasi sudah dijalankan.
 
 E2E browser manual tidak CI; [prosedur lokal](pengujian/e2e-lokal.md) mencatat mekanisme CDP. Agent di workspace mengikuti aturan Chrome/extension ../../AGENTS.md terlebih dahulu; jangan spawn browser ketika extension belum terhubung. [UAT](pengujian/skenario-operasional.md) mempertahankan skenario peran/API/UI.
 

@@ -3,9 +3,11 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "packageManager": "bun@1.3.14",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "build": "vite build",
+    "preinstall": "bunx only-allow bun",
+    "dev": "bun --bun vite --host 127.0.0.1",
+    "build": "bun --bun vite build",
     "test": "vitest run",
     "lint": "eslint src",
     "format": "prettier --write src",

@@ -6,7 +6,7 @@ Satu dimensi indikator master, satu tabel fakta nilai, pemisahan HTTP → bisnis
 
 ## Tech stack
 
-FastAPI, SQLAlchemy 2, Alembic, SQLite lokal/PostgreSQL 16 Compose/CI; openpyxl/pdfplumber pada zona sumber. React 19.2.8, Vite 8.2.2, Recharts 3.10.1, React Router 7.18.2 HashRouter, Tailwind 3.4.19, KaTeX 0.18.4 dari frontend/pnpm-lock.yaml. Python memakai constraints requirements.txt, bukan resolved lock. [Stack lengkap](../README.md#teknologi).
+FastAPI, SQLAlchemy 2, Alembic, SQLite lokal/PostgreSQL 16 Compose/CI; openpyxl/pdfplumber pada zona sumber. React 19.2.8, Vite 8.2.2, Recharts 3.10.1, React Router 7.18.2 HashRouter, Tailwind 3.4.19, KaTeX 0.18.4 dari frontend/bun.lock. Python memakai constraints requirements.txt, bukan resolved lock. [Stack lengkap](../README.md#teknologi).
 
 ## System context
 
