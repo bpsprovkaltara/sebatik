@@ -33,7 +33,7 @@ if (Test-Path $EnvFile) {
 }
 
 if (-not (Test-Path 'frontend\dist\index.html')) {
-    throw 'Frontend belum dibangun. Jalankan pnpm install dan pnpm build di folder frontend.'
+    throw 'Frontend belum dibangun. Jalankan bun install dan bun run build di folder frontend.'
 }
 $FallbackPython = Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe'
 $LocalPackages = Join-Path $ProjectRoot '.runtime-packages'

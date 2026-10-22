@@ -68,14 +68,11 @@ if ($PaksaPasang) {
 
 Push-Location frontend
 try {
-    if (Get-Command pnpm -ErrorAction SilentlyContinue) {
-        pnpm install
-        pnpm build
-    } elseif (Get-Command npm -ErrorAction SilentlyContinue) {
-        npm install
-        npm run build
+    if (Get-Command bun -ErrorAction SilentlyContinue) {
+        bun install
+        bun run build
     } else {
-        throw 'Node.js/npm belum tersedia. Pasang Node.js versi 20 atau lebih baru, lalu jalankan skrip ini kembali.'
+        throw 'Bun belum tersedia. Pasang Bun (https://bun.sh), lalu jalankan skrip ini kembali.'
     }
 } finally {
     Pop-Location

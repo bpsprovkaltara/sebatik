@@ -27,8 +27,8 @@ trap hentikan_proses INT TERM EXIT
   echo "Python virtual environment tidak ditemukan: $PYTHON" >&2
   exit 1
 }
-command -v pnpm >/dev/null || {
-  echo "pnpm tidak ditemukan di PATH." >&2
+command -v bun >/dev/null || {
+  echo "bun tidak ditemukan di PATH." >&2
   exit 1
 }
 
@@ -36,7 +36,7 @@ cd "$ROOT_DIR"
 "$PYTHON" -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload &
 BACKEND_PID=$!
 
-(cd frontend && PORT=5173 pnpm dev -- --strictPort) &
+(cd frontend && PORT=5173 bun dev --strictPort) &
 FRONTEND_PID=$!
 
 echo "SEBATIK dev server aktif di http://localhost:5173"

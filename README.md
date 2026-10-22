@@ -17,8 +17,8 @@ Sistem Evaluasi dan Basis Analitik Terpadu Indikator Kaltara: dasbor pemantauan 
 | Python | `>=3.11` di pyproject; .python-version dan image memakai 3.12 |
 | Backend | FastAPI `>=0.115,<1`, SQLAlchemy `>=2.0,<3`, Alembic `>=1.13,<2`, psycopg `>=3.2,<4`: constraints requirements.txt, bukan versi lock |
 | Data | SQLite pemasangan tunggal; PostgreSQL 16 Compose/CI; openpyxl/pdfplumber/rapidfuzz zona sumber |
-| Frontend | React 19.2.8, Vite 8.2.2, React Router 7.18.2, Recharts 3.10.1, Tailwind 3.4.19, KaTeX 0.18.4: frontend/pnpm-lock.yaml |
-| Tool frontend | Node 22 Docker/CI, pnpm 9 CI; Vitest 4.1.11, ESLint 10.8.1, Prettier 3.9.6 dari lock |
+| Frontend | React 19.2.8, Vite 8.2.2, React Router 7.18.2, Recharts 3.10.1, Tailwind 3.4.19, KaTeX 0.18.4: frontend/bun.lock |
+| Tool frontend | Bun 1.3.14 Docker/CI, Node 22 CI (vitest/jsdom); Vitest 4.1.11, ESLint 10.8.1, Prettier 3.9.6 dari lock |
 
 ## Mulai cepat
 
@@ -43,12 +43,12 @@ python -m alembic -c backend/alembic.ini upgrade head
 python -m backend.app.cli seed --tampilkan-sandi
 python -m backend.app.cli seed-indikator
 cd frontend
-pnpm install --frozen-lockfile
+bun install --frozen-lockfile
 cd ..
 bash run-dev-mac.sh
 ```
 
-Isi konfigurasi .env sebelum migrasi. Peluncur memakai .venv-sebatik/bin/python dan pnpm, menyalakan backend 8000 serta frontend <http://localhost:5173>, lalu menghentikan keduanya dengan Ctrl-C. Detail tool dan instalasi: [pengembangan](docs/development.md).
+Isi konfigurasi .env sebelum migrasi. Peluncur memakai .venv-sebatik/bin/python dan bun, menyalakan backend 8000 serta frontend <http://localhost:5173>, lalu menghentikan keduanya dengan Ctrl-C. Detail tool dan instalasi: [pengembangan](docs/development.md).
 
 ## Deployment
 

@@ -28,7 +28,7 @@ URL sandi PostgreSQL wajib URL-encoded (@→%40, :→%3A, %→%25); tanpa kutip 
 
 ## Build dan image
 
-Dockerfile multi-stage node:22-alpine (pnpm frozen lock/build) → python:3.12-slim (requirements constraints), membawa backend/src/scripts/frontend/dist dan master rumus LaTeX allowlist. Source mentah/DB tidak dalam image. Volume sebatik_data menampung arsip/bukti, sebatik_pgdata DB, sebatik_backup dump.
+Dockerfile multi-stage oven/bun:1.3.14-alpine (bun frozen lock/run build) → python:3.12-slim (requirements constraints), membawa backend/src/scripts/frontend/dist dan master rumus LaTeX allowlist. Source mentah/DB tidak dalam image. Volume sebatik_data menampung arsip/bukti, sebatik_pgdata DB, sebatik_backup dump.
 
 Entrypoint memvalidasi URL tanpa sandi, mencoba Alembic upgrade head hingga 10 kali dengan jeda 3 detik, seed-indikator, perbarui-kelompok-makro, perbarui_rumus_latex, lalu exec CMD. Compose migrasi juga menjalankan upgrade head sebagai layanan tersendiri sebelum aplikasi. Akun awal tetap seed eksplisit. Ini berbeda dari import Python, yang tidak memigrasi.
 
