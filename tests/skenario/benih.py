@@ -13,6 +13,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from backend.app.akun_uji import AKUN_UJI, TEST_PASSWORD
 from backend.app.models import (
     Indikator,
     JenisNilai,
@@ -31,17 +32,15 @@ MALINAU = "6502"
 # Dinonaktifkan di benih: bahan KB-05 (penempatan di wilayah nonaktif).
 NUNUKAN = "6503"
 
-SANDI = "Sebatik-Uji-Skenario-2026!"
+SANDI = TEST_PASSWORD
 SANDI_AWAL = "Sandi-Awal-Operator-2026!"
 SANDI_RESET = "Sandi-Reset-Admin-2026!"
 
-AKUN: dict[str, tuple[str, str]] = {
-    "admin": (Peran.ADMIN, PROVINSI),
-    "admin.dua": (Peran.ADMIN, PROVINSI),
-    "verifikator.65": (Peran.VERIFIKATOR, PROVINSI),
-    "operator.6501": (Peran.OPERATOR, BULUNGAN),
-    "operator.6502": (Peran.OPERATOR, MALINAU),
-    "operator.65": (Peran.OPERATOR, PROVINSI),
+# Akun seragam (backend/app/akun_uji.py) ditambah dua akun khusus skenario.
+AKUN: dict[str, tuple[str, str | None, bool]] = {
+    **{akun.username: (akun.peran, akun.wilayah_kode, akun.aktif) for akun in AKUN_UJI},
+    "admin2": (Peran.ADMIN, PROVINSI, True),
+    "operator.65": (Peran.OPERATOR, PROVINSI, True),
 }
 
 # Nilai wilayah dari master (tanpa usulan_id): pembanding KB-36, KB-46, KB-49.
@@ -150,7 +149,7 @@ def isi_benih(sesi: Session) -> None:
         ]
     )
 
-    for username, (peran, wilayah) in AKUN.items():
+    for username, (peran, wilayah, aktif) in AKUN.items():
         sesi.add(
             Pengguna(
                 username=username,
@@ -158,6 +157,7 @@ def isi_benih(sesi: Session) -> None:
                 password_hash=hash_password(SANDI),
                 peran=peran,
                 wilayah_kode=wilayah,
+                aktif=aktif,
                 harus_ganti_password=False,
             )
         )

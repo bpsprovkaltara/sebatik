@@ -6,6 +6,10 @@ pemasangan::
 
     python -m backend.app.cli seed
     python -m backend.app.cli seed --tampilkan-sandi
+
+Akun uji seragam untuk basis data dev (bukan produksi)::
+
+    python -m backend.app.cli seed-dev
 """
 
 from __future__ import annotations
@@ -18,12 +22,16 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from sqlalchemy import select
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from src.etl.transform.periode import pecah_nilai_berkala
 
+from .akun_uji import AKUN_UJI, TEST_PASSWORD
+from .config import Settings, get_settings
 from .database import SessionLocal
-from .models import JUMLAH_PERIODE, KODE_PROVINSI, Indikator, Peran, Periodisitas, Wilayah
+from .models import JUMLAH_PERIODE, KODE_PROVINSI, Indikator, Pengguna, Peran, Periodisitas, Wilayah
 from .repositories import indikator as repo_indikator
 from .repositories import nilai as repo_nilai
 from .repositories import pengguna as repo_pengguna
@@ -128,6 +136,63 @@ def seed_akun(session: Session) -> list[tuple[str, str]]:
             buat(f"operator.{kode}.{nomor}", f"Operator {nama} {nomor}", Peran.OPERATOR, kode)
     session.flush()
     return baru
+
+
+def alasan_tolak_seed_dev(settings: Settings) -> str | None:
+    """Seed dev hanya untuk basis data lokal bernama `sebatik`, `*_dev`, atau `*_test`."""
+    if settings.is_production:
+        return "SEBATIK_ENVIRONMENT produksi"
+    url = make_url(settings.database_url)
+    if settings.is_sqlite:
+        nama = settings.sqlite_path.stem if settings.sqlite_path else ""
+    else:
+        if url.host not in (None, "localhost", "127.0.0.1"):
+            return f"host basis data bukan lokal ({url.host})"
+        nama = url.database or ""
+    if nama != "sebatik" and not nama.endswith(("_dev", "_test")):
+        return f"nama basis data {nama!r} bukan sebatik, *_dev, atau *_test"
+    return None
+
+
+def seed_akun_uji(session: Session, timpa: bool = False) -> list[str]:
+    """Buat atau segarkan akun `AKUN_UJI` dengan TEST_PASSWORD; kembalikan username yang ditulis.
+
+    Akun yang sudah ada dan bukan buatan seed ini (nama tidak berawalan "Uji ")
+    hanya ditimpa bila `timpa`, misalnya `admin` dari `cli seed`.
+    """
+    ditulis: list[str] = []
+    for akun in AKUN_UJI:
+        pengguna = session.scalars(select(Pengguna).where(Pengguna.username == akun.username)).first()
+        if pengguna is None:
+            pengguna = Pengguna(username=akun.username)
+            session.add(pengguna)
+        elif not pengguna.nama.startswith("Uji ") and not timpa:
+            continue
+        pengguna.nama = akun.nama
+        pengguna.password_hash = hash_password(TEST_PASSWORD)
+        pengguna.peran = akun.peran
+        pengguna.wilayah_kode = akun.wilayah_kode
+        pengguna.aktif = akun.aktif
+        pengguna.harus_ganti_password = False
+        ditulis.append(akun.username)
+    session.flush()
+    return ditulis
+
+
+def perintah_seed_dev(timpa: bool) -> int:
+    alasan = alasan_tolak_seed_dev(get_settings())
+    if alasan:
+        print(f"seed-dev ditolak: {alasan}.", file=sys.stderr)
+        return 1
+    with SessionLocal() as session:
+        pastikan_wilayah(session)
+        ditulis = seed_akun_uji(session, timpa)
+        session.commit()
+    lewat = sorted({akun.username for akun in AKUN_UJI} - set(ditulis))
+    print(f"Akun uji ditulis ({TEST_PASSWORD}): {', '.join(ditulis) or '-'}")
+    if lewat:
+        print(f"Dilewati karena sudah ada dan bukan akun uji (pakai --timpa): {', '.join(lewat)}")
+    return 0
 
 
 def perintah_seed(tampilkan_sandi: bool) -> int:
@@ -345,6 +410,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="cetak sandi awal ke layar (hanya di terminal yang aman)",
     )
+    seed_dev = sub.add_parser("seed-dev", help="akun uji seragam (Test1234!) di basis data dev; ditolak di produksi")
+    seed_dev.add_argument(
+        "--timpa",
+        action="store_true",
+        help="timpa juga akun bernama sama yang bukan akun uji, misalnya admin dari `seed`",
+    )
     sub.add_parser("periksa", help="ringkasan kesiapan basis data")
     sub.add_parser(
         "seed-indikator",
@@ -366,6 +437,8 @@ def main(argv: list[str] | None = None) -> int:
     argumen = parser.parse_args(argv)
     if argumen.perintah == "seed":
         return perintah_seed(argumen.tampilkan_sandi)
+    if argumen.perintah == "seed-dev":
+        return perintah_seed_dev(argumen.timpa)
     if argumen.perintah == "seed-indikator":
         return perintah_seed_indikator()
     if argumen.perintah == "perbarui-kelompok-makro":

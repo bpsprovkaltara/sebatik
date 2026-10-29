@@ -203,3 +203,57 @@ def test_perbarui_kelompok_makro_tidak_menimpa_isi_dengan_null(session, tmp_path
 
     assert ubah == 0
     assert session.get(Indikator, "ISV-001").kelompok_makro == "Inputan Admin"
+
+
+def _settings(**ubah):
+    from backend.app.config import Settings
+
+    return Settings(**ubah)
+
+
+@pytest.mark.parametrize(
+    ("ubah", "ditolak"),
+    [
+        ({"environment": "production"}, True),
+        ({"database_url": "postgresql+psycopg://u:p@db:5432/sebatik"}, True),
+        ({"database_url": "postgresql+psycopg://u:p@127.0.0.1:5432/kantor"}, True),
+        ({"database_url": "sqlite:///tmp/kantor.db"}, True),
+        ({"database_url": "postgresql+psycopg://u:p@localhost:5432/sebatik"}, False),
+        ({"database_url": "postgresql+psycopg://u:p@localhost:5432/sebatik_fitur_dev"}, False),
+        ({"database_url": "sqlite:///data/processed/sebatik.db"}, False),
+    ],
+)
+def test_seed_dev_hanya_di_basis_data_dev_lokal(ubah, ditolak):
+    from backend.app.cli import alasan_tolak_seed_dev
+
+    assert (alasan_tolak_seed_dev(_settings(**ubah)) is not None) is ditolak
+
+
+def test_seed_dev_membuat_akun_uji_seragam(session):
+    from backend.app.akun_uji import AKUN_UJI, TEST_PASSWORD
+    from backend.app.cli import seed_akun_uji
+    from backend.app.models import Pengguna
+
+    pastikan_wilayah(session)
+    assert seed_akun_uji(session) == [akun.username for akun in AKUN_UJI]
+    admin = repo_pengguna.ambil_untuk_login(session, "admin")
+    assert verifikasi_password(TEST_PASSWORD, admin.password_hash)
+    assert admin.harus_ganti_password is False
+    nonaktif = session.query(Pengguna).filter_by(username="nonaktif").one()
+    assert nonaktif.aktif is False
+    # Idempoten: akun uji disegarkan, bukan digandakan.
+    assert len(seed_akun_uji(session)) == len(AKUN_UJI)
+    assert session.query(Pengguna).filter(Pengguna.nama.like("Uji %")).count() == len(AKUN_UJI)
+
+
+def test_seed_dev_tidak_menimpa_admin_seed_tanpa_timpa(session):
+    from backend.app.akun_uji import TEST_PASSWORD
+    from backend.app.cli import seed_akun_uji
+
+    pastikan_wilayah(session)
+    seed_akun(session)
+    assert "admin" not in seed_akun_uji(session)
+    assert not verifikasi_password(TEST_PASSWORD, repo_pengguna.ambil_untuk_login(session, "admin").password_hash)
+
+    assert "admin" in seed_akun_uji(session, timpa=True)
+    assert verifikasi_password(TEST_PASSWORD, repo_pengguna.ambil_untuk_login(session, "admin").password_hash)

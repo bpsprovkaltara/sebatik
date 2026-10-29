@@ -9,7 +9,8 @@ context browser terpisah.
    Chromium Playwright belum tersedia. Variabel tersebut menjaga cache build
    browser yang mungkin dipakai proyek lain.
 2. `cd frontend && bun run build && cd ..` — server uji menyajikan `frontend/dist`.
-3. Jalankan `SEBATIK_E2E_BROWSER=chromium-headless python -m pytest tests/e2e -v`.
+3. Jalankan `python -m pytest tests/e2e -v`. Folder ini hanya dikoleksi bila
+   ditunjuk eksplisit; `python -m pytest` biasa dan CI melewatinya.
 
 Mode CDP ke Chrome pengguna tetap tersedia hanya bila diminta eksplisit:
 aktifkan remote debugging di `chrome://inspect/#remote-debugging`, lalu jalankan
@@ -26,13 +27,13 @@ buka trace dengan `python -m playwright show-trace <berkas.zip>`.
 Jalankan seluruh tangkapan portal terhadap gambar acuan lokal:
 
 ```sh
-SEBATIK_E2E_BROWSER=chromium-headless python -m pytest tests/e2e/test_e2e_visual.py
+python -m pytest tests/e2e/test_e2e_visual.py
 ```
 
 Saat tampilan baru sudah disetujui, perbarui gambar acuan secara eksplisit:
 
 ```sh
-SEBATIK_E2E_BROWSER=chromium-headless SEBATIK_E2E_UPDATE_VISUAL=1 python -m pytest tests/e2e/test_e2e_visual.py
+SEBATIK_E2E_UPDATE_VISUAL=1 python -m pytest tests/e2e/test_e2e_visual.py
 ```
 
 Gambar acuan berada di `tmp/e2e/visual/acuan/` dan selisih yang melampaui

@@ -25,6 +25,7 @@ python -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
 python -m alembic -c backend/alembic.ini upgrade head
 python -m alembic -c backend/alembic.ini downgrade -1
 python -m backend.app.cli seed --tampilkan-sandi
+python -m backend.app.cli seed-dev
 python -m backend.app.cli seed-indikator
 python -m backend.app.cli periksa
 python -m backend.app.cli perbarui-klasifikasi
@@ -99,7 +100,7 @@ Seri tiket redesign UI/UX berjalan dari `.scratch/sebatik-ui-ux/issues/NN-*.md` 
 
 Cari konteks sebelum edit; bila .codegraph ada gunakan CodeGraph dengan projectPath sebelum rg. Saat ini tidak ada index; jangan membuat tanpa keputusan pemilik. Gunakan rtk untuk output rutin/context-mode untuk keluaran besar. Komentar dan commit Indonesia, alasan lebih berguna daripada pengulangan kode. Backend from __future__ import annotations, Mapped, fungsi Indonesia pada modul baru; tabel/kolom snake_case dan enum models/enums.py. Frontend fungsi tanpa class, halaman memakai api/endpoints.js.
 
-Browser E2E lokal memakai Chromium headless dengan profil terisolasi (`SEBATIK_E2E_BROWSER=chromium-headless`); instruksi dan perintahnya di docs/pengujian/e2e-lokal.md. Akses Chrome pengguna lewat extension/CDP hanya bila diminta eksplisit. Satu agent browser pada satu waktu. Saat handoff panggil annotator review_changes dan tangani request_changes/reject.
+Browser E2E lokal memakai Chromium headless dengan profil terisolasi secara bawaan (`python -m pytest tests/e2e`); instruksi dan perintahnya di docs/pengujian/e2e-lokal.md. Akses Chrome pengguna lewat extension/CDP hanya bila diminta eksplisit. Satu agent browser pada satu waktu. Saat handoff panggil annotator review_changes dan tangani request_changes/reject.
 
 ## Verifikasi
 

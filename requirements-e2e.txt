@@ -1,4 +1,4 @@
-# Uji E2E lokal (docs/pengujian/e2e-lokal.md). Hanya dipakai lewat CDP ke Chrome
-# yang sudah terbuka: JANGAN jalankan `playwright install`.
+# Uji E2E lokal (docs/pengujian/e2e-lokal.md): Chromium headless Playwright.
+# Pasang browser dengan PLAYWRIGHT_SKIP_BROWSER_GC=1 python -m playwright install chromium.
 -r requirements-dev.txt
 playwright==1.62.0

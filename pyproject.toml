@@ -48,7 +48,7 @@ filterwarnings = ["ignore::DeprecationWarning"]
 pythonpath = ["."]
 markers = [
     "kasus(id): tes ini membuktikan kasus batas di docs/pengujian/katalog-kasus-batas.md",
-    "e2e: uji browser lokal lewat CDP; dilewati bila SEBATIK_E2E_CDP kosong",
+    "e2e: uji browser lokal, Chromium headless; dikoleksi hanya lewat `pytest tests/e2e`",
 ]
 
 [tool.ruff.format]

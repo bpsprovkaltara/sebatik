@@ -45,7 +45,7 @@ def test_batal_pratinjau_menolak_unggahan(halaman, tmp_path):
 
 @pytest.mark.kasus("KB-17")
 def test_hapus_indikator_dengan_antrean_ditolak_dengan_pesan(halaman, server):
-    operator = server.dunia.aktor("operator.6501")
+    operator = server.dunia.aktor("operator")
     harus(operator.kirim_usulan("ISV-003"), 200)
 
     masuk_ui(halaman, "admin", SANDI)

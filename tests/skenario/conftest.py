@@ -29,17 +29,17 @@ def admin(dunia: Dunia) -> Aktor:
 
 @pytest.fixture
 def verifikator(dunia: Dunia) -> Aktor:
-    return dunia.aktor("verifikator.65")
+    return dunia.aktor("verifikator")
 
 
 @pytest.fixture
 def operator(dunia: Dunia) -> Aktor:
-    return dunia.aktor("operator.6501")
+    return dunia.aktor("operator")
 
 
 @pytest.fixture
 def operator_lain(dunia: Dunia) -> Aktor:
-    return dunia.aktor("operator.6502")
+    return dunia.aktor("operator2")
 
 
 @pytest.fixture

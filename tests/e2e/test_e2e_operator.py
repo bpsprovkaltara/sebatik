@@ -40,7 +40,7 @@ def test_usulan_operator_disetujui_verifikator_sampai_angka_publik(halaman, hala
     bukti = tmp_path / "bukti.pdf"
     bukti.write_bytes(PDF_MINI)
 
-    masuk_ui(halaman, "operator.6501", SANDI)
+    masuk_ui(halaman, "operator", SANDI)
     form = halaman.locator('[data-uji="form-usulan"]')
     pilih_opsi(halaman, "Indikator yang dikirim", "PDRB per Kapita")
     form.locator('input[name="tahun"]').fill("2025")
@@ -55,7 +55,7 @@ def test_usulan_operator_disetujui_verifikator_sampai_angka_publik(halaman, hala
     usulan_id = id_dari(pesan.inner_text())
 
     verifikator = halaman_lain()
-    masuk_ui(verifikator, "verifikator.65", SANDI)
+    masuk_ui(verifikator, "verifikator", SANDI)
     verifikator.locator(f'[data-uji="usulan-{usulan_id}"] [data-uji="tinjau-usulan"]').click()
     dialog = verifikator.get_by_role("dialog", name=f"Tinjau usulan #{usulan_id}")
     expect(dialog.get_by_text("Nilai saat ini")).to_be_visible()
@@ -90,7 +90,7 @@ def test_batch_massal_ditolak_terlihat_operator_beserta_alasan(halaman, halaman_
     bukti = tmp_path / "bukti.pdf"
     bukti.write_bytes(PDF_MINI)
 
-    masuk_ui(halaman, "operator.6501", SANDI)
+    masuk_ui(halaman, "operator", SANDI)
     halaman.locator('[data-uji="input-berkas-massal"]').set_input_files(str(berkas))
     halaman.locator('[data-uji="input-bukti-massal"]').set_input_files(str(bukti))
     halaman.locator('[data-uji="tombol-kirim-massal"]').click()
@@ -101,7 +101,7 @@ def test_batch_massal_ditolak_terlihat_operator_beserta_alasan(halaman, halaman_
 
     verifikator = halaman_lain()
     verifikator.set_viewport_size({"width": 320, "height": 844})
-    masuk_ui(verifikator, "verifikator.65", SANDI)
+    masuk_ui(verifikator, "verifikator", SANDI)
     verifikator.locator(f'[data-uji="batch-{batch_id}"] [data-uji="lihat-batch"]').click()
     dialog = verifikator.get_by_role("dialog", name=f"Pratinjau batch #{batch_id}")
     expect(dialog.locator('[data-uji="ringkasan-massal"]')).to_contain_text("NILAI VALID")
