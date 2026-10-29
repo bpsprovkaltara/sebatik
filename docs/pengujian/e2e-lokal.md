@@ -1,8 +1,12 @@
 # Uji E2E Lokal
 
-E2E lokal memakai Chromium headless dengan profil terisolasi. Tidak dijalankan
-CI. Setiap tes mendapat server uji dan basis data segarnya sendiri, serta
-context browser terpisah.
+E2E memakai Chromium headless dengan profil terisolasi. Setiap tes mendapat
+server uji di port bebas dan basis data segarnya sendiri, serta context browser
+terpisah. Smoke matriks peran (`test_e2e_peran.py`) memakai satu server per
+modul dan `storageState` hasil login sekali per akun uji.
+
+Job CI `e2e` menjalankan folder ini pada setiap PR kecuali regresi visual, dan
+mengunggah artefak `e2e-trace` (isi `tmp/e2e/`) bila gagal.
 
 1. `pip install -r requirements-e2e.txt` dan
    `PLAYWRIGHT_SKIP_BROWSER_GC=1 python -m playwright install chromium` bila
@@ -10,7 +14,7 @@ context browser terpisah.
    browser yang mungkin dipakai proyek lain.
 2. `cd frontend && bun run build && cd ..` — server uji menyajikan `frontend/dist`.
 3. Jalankan `python -m pytest tests/e2e -v`. Folder ini hanya dikoleksi bila
-   ditunjuk eksplisit; `python -m pytest` biasa dan CI melewatinya.
+   ditunjuk eksplisit; `python -m pytest` biasa dan job CI `backend` melewatinya.
 
 Mode CDP ke Chrome pengguna tetap tersedia hanya bila diminta eksplisit:
 aktifkan remote debugging di `chrome://inspect/#remote-debugging`, lalu jalankan
@@ -19,7 +23,8 @@ remote debugging?** saat koneksi dimulai. Mode `auto` membaca port dan path
 WebSocket dari `DevToolsActivePort` pada profil Chrome aktif. Matikan remote
 debugging setelahnya.
 
-Tes yang gagal menyimpan tangkapan layar dan trace ke `tmp/e2e/<nama-tes>/`;
+Tes yang gagal menyimpan tangkapan layar, trace, dan video ke `tmp/e2e/<nama-tes>/`
+(login setup matriks peran ke `tmp/e2e/status-masuk-<akun>/`);
 buka trace dengan `python -m playwright show-trace <berkas.zip>`.
 
 ## Regresi visual
