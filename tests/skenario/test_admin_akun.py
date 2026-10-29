@@ -45,7 +45,7 @@ def test_sandi_awal_terlalu_pendek_ditolak(admin):
 
 @pytest.mark.kasus("KB-08")
 def test_akun_nonaktif_kehilangan_seluruh_jalur_sesi(admin, operator):
-    pengguna_id = admin.id_akun("operator.6501")
+    pengguna_id = admin.id_akun("operator")
     harus(admin.ubah_status(pengguna_id, False), 200)
 
     assert operator.get("/api/v1/auth/saya").status_code == 401
@@ -59,12 +59,12 @@ def test_akun_nonaktif_kehilangan_seluruh_jalur_sesi(admin, operator):
 @pytest.mark.kasus("KB-09")
 def test_admin_tidak_bisa_menonaktifkan_diri_tetapi_boleh_admin_lain(admin):
     assert admin.ubah_status(admin.id_akun("admin"), False).status_code == 422
-    harus(admin.ubah_status(admin.id_akun("admin.dua"), False), 200)
+    harus(admin.ubah_status(admin.id_akun("admin2"), False), 200)
 
 
 @pytest.mark.kasus("KB-10")
 def test_reset_sandi_memaksa_ganti_sebelum_bekerja(admin, operator):
-    harus(admin.reset_sandi(admin.id_akun("operator.6501"), SANDI_RESET), 200)
+    harus(admin.reset_sandi(admin.id_akun("operator"), SANDI_RESET), 200)
 
     assert operator.masuk(SANDI).status_code == 401
     harus(operator.masuk(SANDI_RESET), 200)
@@ -100,7 +100,7 @@ def test_ganti_sandi_ke_sandi_yang_sama_ditolak(admin, operator):
 
     # Jalur yang paling berbahaya: sandi reset yang diketahui admin tidak boleh
     # "diganti" menjadi dirinya sendiri untuk melewati kewajiban ganti sandi.
-    harus(admin.reset_sandi(admin.id_akun("operator.6501"), SANDI_RESET), 200)
+    harus(admin.reset_sandi(admin.id_akun("operator"), SANDI_RESET), 200)
     harus(operator.masuk(SANDI_RESET), 200)
     respons = operator.ganti_sandi(SANDI_RESET, SANDI_RESET)
     assert respons.status_code == 422

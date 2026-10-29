@@ -1,7 +1,8 @@
-"""Harness E2E lokal: server uji di thread dan browser pilihan penguji.
+"""Harness E2E lokal: server uji di thread dan Chromium headless terisolasi.
 
-Mode ``chromium-headless`` menjalankan browser terisolasi. Mode CDP lama tetap
-tersedia untuk sesi yang secara eksplisit memilih Chrome pengguna.
+Folder ini hanya dikoleksi bila dipanggil eksplisit (``pytest tests/e2e``),
+sehingga ``pytest`` biasa dan CI tidak membutuhkan Playwright. Koneksi CDP ke
+Chrome pengguna hanya lewat ``SEBATIK_E2E_CDP`` yang diisi secara sengaja.
 """
 
 from __future__ import annotations
@@ -20,10 +21,18 @@ import pytest
 from skenario.dunia import REPO_ROOT, Dunia, bangun_templat, dunia_segar
 
 ALAMAT_CDP = os.environ.get("SEBATIK_E2E_CDP", "").strip()
-BROWSER_E2E = os.environ.get("SEBATIK_E2E_BROWSER", "").strip()
-if not ALAMAT_CDP and BROWSER_E2E != "chromium-headless":
-    # CI tidak pernah mengisi variabel ini; tanpa browser, folder ini tidak dikoleksi.
-    collect_ignore_glob = ["test_*.py"]
+FOLDER_E2E = Path(__file__).resolve().parent
+
+
+def pytest_ignore_collect(collection_path: Path, config: pytest.Config) -> bool | None:
+    """Abaikan tes E2E kecuali argumen pytest menunjuk folder/berkas di dalamnya."""
+    if collection_path.name == "conftest.py" or not collection_path.name.startswith("test_"):
+        return None
+    dipilih = [Path(arg.split("::")[0]).resolve() for arg in config.invocation_params.args if not arg.startswith("-")]
+    if any(jalur == FOLDER_E2E or FOLDER_E2E in jalur.parents for jalur in dipilih):
+        return None
+    return True
+
 
 BERKAS_PORT_AKTIF = Path.home() / "Library/Application Support/Google/Chrome/DevToolsActivePort"
 FOLDER_GAGAL = REPO_ROOT / "tmp" / "e2e"
@@ -97,7 +106,7 @@ def browser() -> Iterator[Any]:
     pw = sync_api.sync_playwright().start()
     koneksi = None
     try:
-        if BROWSER_E2E == "chromium-headless":
+        if not ALAMAT_CDP:
             koneksi = pw.chromium.launch(headless=True)
         else:
             try:
@@ -111,7 +120,7 @@ def browser() -> Iterator[Any]:
                 )
         yield koneksi
     finally:
-        if BROWSER_E2E == "chromium-headless" and koneksi is not None:
+        if not ALAMAT_CDP and koneksi is not None:
             koneksi.close()
         pw.stop()
 

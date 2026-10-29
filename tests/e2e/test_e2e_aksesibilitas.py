@@ -73,9 +73,9 @@ def test_keyboard_navigasi_combobox_dan_tabel_pada_reflow_200_persen(halaman):
 
 
 def test_keyboard_dialog_dan_ruang_kerja_pada_reflow_200_persen(halaman, server):
-    usulan_id = harus(server.dunia.aktor("operator.6501").kirim_usulan(), 200).json()["id"]
+    usulan_id = harus(server.dunia.aktor("operator").kirim_usulan(), 200).json()["id"]
     halaman.set_viewport_size({"width": 720, "height": 500})
-    masuk_ui(halaman, "verifikator.65", SANDI)
+    masuk_ui(halaman, "verifikator", SANDI)
     nav = halaman.locator(".operator-menu")
     expect(nav).to_be_visible()
     expect(nav.locator('[aria-current="page"]')).to_have_count(1)

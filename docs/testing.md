@@ -1,0 +1,48 @@
+# Testing
+
+Fakta testing SEBATIK. Aturan universal (DB disposable, akun seragam, browser
+headless) ada di `TESTING.md` workspace dan tidak disalin di sini.
+
+## Perintah
+
+| Lingkup | Perintah |
+|---|---|
+| Backend unit/API/integrasi/skenario | `python -m pytest` |
+| Coverage seperti CI | `python -m pytest --cov=backend/app --cov=src --cov-fail-under=80` |
+| Frontend | `cd frontend && pnpm test` |
+| E2E browser (manual, bukan CI) | `python -m pytest tests/e2e -v`, lihat [E2E lokal](pengujian/e2e-lokal.md) |
+
+## Basis data test
+
+- `tests/skenario` dan `tests/e2e` membangun satu templat SQLite per sesi
+  (`bangun_templat`, migrasi Alembic + benih) lalu menyalinnya ke berkas segar
+  per tes di `tmp_path` (`dunia_segar`). Tidak ada DB bersama yang ditulis.
+- CI menjalankan `alembic upgrade head`/`downgrade base` dan pytest pada
+  PostgreSQL 16 service container.
+- Basis data dev diisi akun uji lewat `python -m backend.app.cli seed-dev`.
+  Perintah ini menolak `SEBATIK_ENVIRONMENT=production`, host non-lokal, dan
+  nama selain `sebatik`, `*_dev`, `*_test`.
+
+## Akun uji
+
+Sumber tunggal: `backend/app/akun_uji.py`. Sandi semua akun `Test1234!`.
+
+| Username | Peran | Wilayah | Untuk |
+|---|---|---|---|
+| `admin` | ADMIN | 65 | kelola akun, unggah master |
+| `verifikator` | VERIFIKATOR | 65 | memutus usulan |
+| `operator` | OPERATOR | 6501 Bulungan | mengirim usulan wilayah |
+| `operator2` | OPERATOR | 6502 Malinau | isolasi data antarwilayah |
+| `nonaktif` | OPERATOR, nonaktif | 6501 | login harus gagal |
+| `tanpaunit` | OPERATOR | tanpa wilayah | penolakan akses tanpa wilayah |
+
+Benih skenario (`tests/skenario/benih.py`) menambah `admin2` dan
+`operator.65` (operator provinsi). Kontrak API di `tests/api/conftest.py`
+memakai fixture sendiri yang meniru nama akun `cli seed`.
+
+## Skenario
+
+- [Katalog kasus batas](pengujian/katalog-kasus-batas.md), dipasangkan ke tes
+  lewat `@pytest.mark.kasus`.
+- [Skenario operasional/UAT](pengujian/skenario-operasional.md) per peran.
+- [E2E lokal](pengujian/e2e-lokal.md) dan regresi visual.

@@ -68,7 +68,9 @@ Tes komponen frontend menyatakan jsdom per berkas (`/* @vitest-environment jsdom
 
 CI .github/workflows/ci.yml menjalankan Ruff/format/mypy, upgrade head/downgrade base PostgreSQL 16, pytest coverage minimal 80%, bun frozen install/run format:check/lint/test/build, pip-audit dan zizmor. Jumlah tes/cakupan laporan lama adalah historis; tidak menjadi bukti checkout saat ini. Docs-only diverifikasi lewat diff, heading, link dan source, tanpa klaim suite aplikasi sudah dijalankan.
 
-E2E browser manual tidak CI; [prosedur lokal](pengujian/e2e-lokal.md) mencatat mekanisme CDP. Agent di workspace mengikuti aturan Chrome/extension ../../AGENTS.md terlebih dahulu; jangan spawn browser ketika extension belum terhubung. [UAT](pengujian/skenario-operasional.md) mempertahankan skenario peran/API/UI.
+E2E browser manual tidak CI; [prosedur lokal](pengujian/e2e-lokal.md) menjalankan Chromium headless terisolasi secara bawaan. CDP ke Chrome pengguna hanya opt-in eksplisit lewat `SEBATIK_E2E_CDP`.
+
+Akun uji seragam (`admin`, `verifikator`, `operator`, `operator2`, `nonaktif`, `tanpaunit`; sandi `Test1234!`) didefinisikan di backend/app/akun_uji.py dan dipakai benih skenario serta E2E. `python -m backend.app.cli seed-dev` menanamnya di basis data dev lokal (`sebatik`, `*_dev`, `*_test`) dan ditolak di produksi; tambah `--timpa` sekali bila `admin` sudah dibuat `cli seed`. [UAT](pengujian/skenario-operasional.md) mempertahankan skenario peran/API/UI.
 
 ## Debugging
 

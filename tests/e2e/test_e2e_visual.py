@@ -1,7 +1,7 @@
 """Regresi gambar portal dengan dunia uji segar dan Chromium headless.
 
 Perbarui acuan secara eksplisit:
-SEBATIK_E2E_BROWSER=chromium-headless SEBATIK_E2E_UPDATE_VISUAL=1 \
+SEBATIK_E2E_UPDATE_VISUAL=1 \
   .venv-sebatik/bin/python -m pytest tests/e2e/test_e2e_visual.py
 """
 
@@ -169,8 +169,8 @@ def test_seluruh_permukaan_portal(halaman, halaman_lain):
 
     for peran, username in (
         ("admin", "admin"),
-        ("operator", "operator.6501"),
-        ("verifikator", "verifikator.65"),
+        ("operator", "operator"),
+        ("verifikator", "verifikator"),
     ):
         pribadi = halaman_lain()
         pribadi.clock.set_fixed_time(WAKTU_ACUAN)
