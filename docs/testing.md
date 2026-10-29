@@ -10,7 +10,7 @@ headless) ada di `TESTING.md` workspace dan tidak disalin di sini.
 | Backend unit/API/integrasi/skenario | `python -m pytest` |
 | Coverage seperti CI | `python -m pytest --cov=backend/app --cov=src --cov-fail-under=80` |
 | Frontend | `cd frontend && pnpm test` |
-| E2E browser (manual, bukan CI) | `python -m pytest tests/e2e -v`, lihat [E2E lokal](pengujian/e2e-lokal.md) |
+| E2E browser (job CI `e2e`, tanpa visual) | `python -m pytest tests/e2e -v`, lihat [E2E lokal](pengujian/e2e-lokal.md) |
 
 ## Basis data test
 

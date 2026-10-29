@@ -112,7 +112,7 @@ Browser E2E lokal memakai Chromium headless dengan profil terisolasi secara bawa
 | Frontend | bun run lint/test/build sesuai scope, rute/tema/label/fokus dan alur peran |
 | Kasus batas | Tambah katalog + @pytest.mark.kasus, test_katalog_kasus cocok dua arah |
 
-tests/skenario memakai Aktor/DB segar. API fixture sendiri agar tidak membutuhkan data kantor; tes sumber nyata dapat skip bila source hilang. CI coverage minimal 80%, PostgreSQL 16, lint/type/format/backend/frontend, audit dependensi/workflow. Jumlah 760 tes/cakupan 88.57% adalah laporan historis, bukan klaim checkout atau verifikasi saat ini. E2E hanya manual, bukan CI.
+tests/skenario memakai Aktor/DB segar. API fixture sendiri agar tidak membutuhkan data kantor; tes sumber nyata dapat skip bila source hilang. CI coverage minimal 80%, PostgreSQL 16, lint/type/format/backend/frontend, audit dependensi/workflow. Jumlah 760 tes/cakupan 88.57% adalah laporan historis, bukan klaim checkout atau verifikasi saat ini. E2E (kecuali regresi visual) di job CI `e2e`; trace kegagalan diunggah sebagai artefak.
 
 ## Definition of Done
 
