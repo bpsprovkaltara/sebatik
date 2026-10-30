@@ -122,6 +122,16 @@ Scope dipenuhi, invariant/peran/kontrak dijaga, verifikasi relevan terbaru terca
 
 [README](README.md) memetakan seluruh dokumen; [PRODUCT](PRODUCT.md), [DESIGN](DESIGN.md), [arsitektur](docs/architecture.md), [API](docs/api.md), [database](docs/database.md), [operasional](docs/operations.md), [pengembangan](docs/development.md), [ETL](docs/etl.md). Sumber utama config.py, models/, alembic/versions/, routers/schemas/services/repositories, cli.py, workbook.yaml, package.json/bun.lock, Docker/Compose dan CI. Refactoring/rencana/laporan historis di ../../00-notes/arsip/sebatik/2026-10-04-standardisasi/.
 
+Dokumen lain di `docs/`:
+
+- [Testing](docs/testing.md) — perintah test, harness E2E, dan fakta testing khusus SEBATIK.
+- [`docs/pengujian/`](docs/pengujian/) — panduan E2E lokal, katalog kasus batas, dan skenario operasional.
+- [Aturan analisis](docs/aturan-analisis.md) — aturan capaian, kekosongan, dan status indikator beserta sumber kodenya.
+- [Kamus data](docs/kamus-data.md) — arti tabel dan kolom schema aplikasi terkini.
+- [Keterbatasan](docs/keterbatasan.md) — batas cakupan data dan pemakaian proxy yang perlu diketahui pembaca dasbor.
+- [Panduan pengguna](docs/panduan-pengguna.md) — cara memakai dasbor per halaman untuk pengguna akhir.
+- [Paparan 1 halaman](docs/paparan-1-halaman.md) — ringkasan masalah dan solusi untuk pemangku kepentingan.
+
 ## Skills
 
 <!-- SKILL-ROUTING:START -->
