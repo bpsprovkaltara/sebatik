@@ -4,26 +4,26 @@ Antarmuka React JavaScript untuk dasbor ISV–IUP. Konteks produk dan desain ber
 
 ## Setup
 
-Node 22 yang memenuhi engines lock (jsdom ^22.22.2), pnpm 9 sesuai CI. Setelah backend/schema/seed disiapkan melalui [pengembangan](../docs/development.md):
+Bun 1.3.14 (`packageManager`; pnpm/npm ditolak `preinstall`) dan Node 22 untuk vitest/jsdom (jsdom ^22.22.2), sesuai CI. Setelah backend/schema/seed disiapkan melalui [pengembangan](../docs/development.md):
 
 ```sh
 cd frontend
-pnpm install --frozen-lockfile
-pnpm dev
+bun install --frozen-lockfile
+bun dev
 ```
 
-Vite bind 127.0.0.1, default port 5173, proxy /api ke FastAPI 8000. Build dist dilayani backend/Docker; source tidak memakai TypeScript. Versi resolved dari pnpm-lock.yaml, bukan latest pada manifest.
+Vite bind 127.0.0.1, default port 5173, proxy /api ke FastAPI 8000. Build dist dilayani backend/Docker; source tidak memakai TypeScript. Versi resolved dari bun.lock, bukan latest pada manifest.
 
 ## Perintah
 
 | Script package.json | Fungsi |
 |---|---|
-| pnpm dev | vite --host 127.0.0.1 |
-| pnpm build | vite build |
-| pnpm test | vitest run |
-| pnpm lint | eslint src |
-| pnpm format | prettier --write src |
-| pnpm format:check | prettier --check src |
+| bun dev | bun --bun vite --host 127.0.0.1 |
+| bun run build | bun --bun vite build |
+| bun run test | vitest run (Node) |
+| bun run lint | eslint src |
+| bun run format | prettier --write src |
+| bun run format:check | prettier --check src |
 
 ## Rujukan
 
