@@ -14,7 +14,7 @@ Dasbor pemantauan ketersediaan/capaian data indikator ISV–IUP BPS Provinsi Kal
 | FastAPI / SQLAlchemy / Alembic | requirements.txt >=0.115,<1 / >=2.0,<3 / >=1.13,<2; constraints, bukan resolved lock |
 | PostgreSQL / SQLite | Compose/CI PostgreSQL 16; SQLite pemasangan tunggal |
 | React / Vite / Router / Recharts / Tailwind | bun.lock 19.2.8 / 8.2.2 / 7.18.2 / 3.10.1 / 3.4.19 |
-| Bun / Node / Vitest / ESLint | Bun 1.3.14 (packageManager); Node 22 di CI untuk vitest/jsdom; lock Vitest 4.1.11/ESLint 10.8.1; pnpm/npm ditolak preinstall |
+| Bun / Node / Vitest / ESLint | Bun 1.3.14 (packageManager); Node 24 (`.node-version` root) untuk vitest/jsdom; lock Vitest 4.1.11/ESLint 10.8.1; pnpm/npm ditolak preinstall |
 
 ## Perintah
 
@@ -41,8 +41,8 @@ ruff format --check .
 mypy backend src
 cd frontend
 bun dev
-bun run lint
-bun run test
+bun run check
+bun run test:coverage
 bun run build
 bun run format:check
 ```
@@ -109,10 +109,10 @@ Browser E2E lokal memakai Chromium headless dengan profil terisolasi secara bawa
 | Dokumentasi | git diff --check, heading standar, link/anchor/symlink, klaim terhadap source; arsip byte-identik |
 | Backend/service/API | Tes unit/domain terkait, kontrak API/OpenAPI, Ruff/format/mypy |
 | Schema/loader | Migrasi naik/turun di SQLite dan PostgreSQL, constraint/sequence, rollback, provenans dan protected values |
-| Frontend | bun run lint/test/build sesuai scope, rute/tema/label/fokus dan alur peran |
+| Frontend | bun run check/test:coverage/build sesuai scope, rute/tema/label/fokus dan alur peran |
 | Kasus batas | Tambah katalog + @pytest.mark.kasus, test_katalog_kasus cocok dua arah |
 
-tests/skenario memakai Aktor/DB segar. API fixture sendiri agar tidak membutuhkan data kantor; tes sumber nyata dapat skip bila source hilang. CI coverage minimal 80%, PostgreSQL 16, lint/type/format/backend/frontend, audit dependensi/workflow. Jumlah 760 tes/cakupan 88.57% adalah laporan historis, bukan klaim checkout atau verifikasi saat ini. E2E (kecuali regresi visual) di job CI `e2e`; trace kegagalan diunggah sebagai artefak.
+tests/skenario memakai Aktor/DB segar. API fixture sendiri agar tidak membutuhkan data kantor; tes sumber nyata dapat skip bila source hilang. CI coverage minimal 80%, PostgreSQL 16, lint/type/format/backend/frontend, audit dependensi/workflow. Jumlah 760 tes/cakupan 88.57% adalah laporan historis, bukan klaim checkout atau verifikasi saat ini. E2E (termasuk axe dan tata letak) di job CI `e2e` tanpa rerun; trace kegagalan diunggah sebagai artefak.
 
 ## Definition of Done
 

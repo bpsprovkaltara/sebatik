@@ -2,7 +2,7 @@
 
 ## Prasyarat
 
-Python >=3.11; .python-version 3.12, image python:3.12-slim. Bun 1.3.14 sesuai field packageManager (CI membacanya via bun-version-file); Node 22 tetap tersedia di CI untuk vitest dan jsdom (30.0.1 meminta ^22.22.2 || ^24.15.0 || >=26.0.0). Periksa python --version dan bun --version. Dependensi Python berupa constraints requirements*.txt, bukan resolved lock. [Versi frontend](../README.md#teknologi).
+Python >=3.11; .python-version 3.12, image python:3.12-slim. Bun 1.3.14 sesuai field packageManager (CI membacanya via bun-version-file); Node 24 dipin di `.node-version` root untuk vitest dan jsdom (CI membacanya via node-version-file). Periksa python --version dan bun --version. Dependensi Python berupa constraints requirements*.txt, bukan resolved lock. [Versi frontend](../README.md#teknologi).
 
 ## Setup lokal
 
@@ -66,9 +66,9 @@ Unit menguji service murni, keamanan dan arsitektur; API memakai fixture sendiri
 
 Tes komponen frontend menyatakan jsdom per berkas (`/* @vitest-environment jsdom */`). Untuk komponen Radix (Select/Popover/Dialog/Sheet/cmdk), impor `frontend/src/test-utils/radix.js`: ia memasang polyfill jsdom dan menyediakan helper `tekan` yang menunggu dua putaran makrotugas — Radix menunda navigasi fokus Select dan pemulihan fokus FocusScope ke `setTimeout(0)`, sehingga asersi fokus satu putaran saja menjadi intermiten.
 
-CI .github/workflows/ci.yml menjalankan Ruff/format/mypy, upgrade head/downgrade base PostgreSQL 16, pytest coverage minimal 80%, bun frozen install/run format:check/lint/test/build, pip-audit dan zizmor. Jumlah tes/cakupan laporan lama adalah historis; tidak menjadi bukti checkout saat ini. Docs-only diverifikasi lewat diff, heading, link dan source, tanpa klaim suite aplikasi sudah dijalankan.
+CI .github/workflows/ci.yml menjalankan Ruff/format/mypy, upgrade head/downgrade base PostgreSQL 16, pytest coverage minimal 80%, bun frozen install/run format:check/lint/typecheck/test:coverage/build (Node dari `.node-version`), pip-audit dan zizmor. Jumlah tes/cakupan laporan lama adalah historis; tidak menjadi bukti checkout saat ini. Docs-only diverifikasi lewat diff, heading, link dan source, tanpa klaim suite aplikasi sudah dijalankan.
 
-E2E browser berjalan di job CI `e2e` pada setiap PR (regresi visual tetap lokal); [prosedur lokal](pengujian/e2e-lokal.md) menjalankan Chromium headless terisolasi secara bawaan. CDP ke Chrome pengguna hanya opt-in eksplisit lewat `SEBATIK_E2E_CDP`.
+E2E browser (termasuk axe dan cek tata letak) berjalan di job CI `e2e` pada setiap PR; [prosedur lokal](pengujian/e2e-lokal.md) menjalankan Chromium headless terisolasi secara bawaan. CDP ke Chrome pengguna hanya opt-in eksplisit lewat `SEBATIK_E2E_CDP`.
 
 Akun uji seragam (`admin`, `verifikator`, `operator`, `operator2`, `nonaktif`, `tanpaunit`; sandi `Test1234!`) didefinisikan di backend/app/akun_uji.py dan dipakai benih skenario serta E2E. `python -m backend.app.cli seed-dev` menanamnya di basis data dev lokal (`sebatik`, `*_dev`, `*_test`) dan ditolak di produksi; tambah `--timpa` sekali bila `admin` sudah dibuat `cli seed`. [UAT](pengujian/skenario-operasional.md) mempertahankan skenario peran/API/UI.
 

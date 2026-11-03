@@ -33,13 +33,15 @@ def id_dari(teks: str) -> int:
     return int(cocok.group(1))
 
 
-def periksa_axe(page: Any) -> None:
+def periksa_axe(page: Any, dikecualikan: dict[str, str] | None = None) -> None:
     """Pindai halaman dengan axe; gagal bila ada pelanggaran serious/critical.
 
-    Pelanggaran yang sudah diketahui dimatikan per aturan saja, lewat
-    `options={"rules": {...}}` di sini, dengan komentar tautan issue-nya.
+    `dikecualikan` memetakan id aturan axe yang dimatikan ke URL issue-nya:
+    pelanggaran yang sudah diketahui dimatikan per aturan saja, tidak per halaman.
     """
-    hasil = Axe().run(page, options={"runOnly": {"type": "tag", "values": TAG_AXE}, "resultTypes": ["violations"]})
+    aturan = {id_aturan: {"enabled": False} for id_aturan in dikecualikan or {}}
+    opsi = {"runOnly": {"type": "tag", "values": TAG_AXE}, "resultTypes": ["violations"], "rules": aturan}
+    hasil = Axe().run(page, options=opsi)
     berat = [v for v in hasil.response["violations"] if v.get("impact") in DAMPAK_GAGAL]
     ringkas = [f"{v['id']} ({v['impact']}): {[n['target'] for n in v['nodes']][:3]}" for v in berat]
     assert not berat, f"pelanggaran axe di {page.url}:\n" + "\n".join(ringkas)

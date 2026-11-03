@@ -1,18 +1,14 @@
-"""Regresi gambar portal dengan dunia uji segar dan Chromium headless.
+"""Tata letak dan kontras portal di semua rute dan ruang kerja, Chromium headless.
 
-Perbarui acuan secara eksplisit:
-SEBATIK_E2E_UPDATE_VISUAL=1 \
-  .venv-sebatik/bin/python -m pytest tests/e2e/test_e2e_visual.py
+Kontras pita judul (latar gradien) dan kaki halaman diperiksa sendiri karena
+axe menandai teks di atas gradien sebagai `incomplete`, bukan pelanggaran.
+Perbandingan screenshot dihapus: acuannya hanya ada di `tmp/` lokal (gitignored)
+dan bergantung font mesin, sehingga tidak pernah bisa berjalan di CI.
 """
 
 from __future__ import annotations
 
-import os
-from io import BytesIO
-from pathlib import Path
-
 import pytest
-from PIL import Image, ImageChops
 from playwright.sync_api import expect
 from skenario.benih import SANDI
 
@@ -21,7 +17,6 @@ from .langkah import masuk_ui
 pytestmark = pytest.mark.e2e
 
 UKURAN = ((1440, 1000), (390, 844))
-WAKTU_ACUAN = "2026-10-20T00:00:00Z"
 RUTE = (
     ("beranda", "/", "Data Indikator Pembangunan"),
     ("indikator", "/indikator", "Jelajah Indikator"),
@@ -33,7 +28,6 @@ RUTE = (
     ("detail-tidak-ada", "/detail/tidak-sah", "Detail Indikator"),
     ("masuk", "/masuk", "Masuk ke SEBATIK"),
 )
-FOLDER = Path(__file__).resolve().parents[2] / "tmp" / "e2e" / "visual"
 
 
 def _kontras_pita_dan_kaki(halaman) -> list[dict[str, str | float]]:
@@ -87,41 +81,6 @@ def _periksa_halaman(halaman) -> None:
     assert not gagal, f"teks pita/kaki di bawah 4,5:1: {gagal}"
 
 
-def _bandingkan(nama: str, gambar: bytes) -> None:
-    FOLDER.mkdir(parents=True, exist_ok=True)
-    acuan = FOLDER / "acuan" / f"{nama}.png"
-    if os.environ.get("SEBATIK_E2E_UPDATE_VISUAL") == "1":
-        acuan.parent.mkdir(parents=True, exist_ok=True)
-        acuan.write_bytes(gambar)
-        return
-    assert acuan.exists(), f"Gambar acuan belum ada: {acuan}. Jalankan perintah pembaruan pada docstring."
-
-    with Image.open(acuan) as lama, Image.open(BytesIO(gambar)) as baru:
-        lama = lama.convert("RGBA")
-        baru = baru.convert("RGBA")
-        if lama.size != baru.size:
-            ukuran = (max(lama.width, baru.width), max(lama.height, baru.height))
-            lama_kanvas = Image.new("RGBA", ukuran, "white")
-            baru_kanvas = Image.new("RGBA", ukuran, "white")
-            lama_kanvas.paste(lama, (0, 0))
-            baru_kanvas.paste(baru, (0, 0))
-            hasil = FOLDER / "selisih"
-            hasil.mkdir(parents=True, exist_ok=True)
-            ImageChops.difference(lama_kanvas, baru_kanvas).save(hasil / f"{nama}.png")
-            pytest.fail(f"Ukuran {nama} berubah: {lama.size} → {baru.size}; lihat {hasil / (nama + '.png')}")
-        beda = ImageChops.difference(lama, baru)
-        piksel = sum(1 for nilai in beda.getdata() if max(nilai[:3]) > 8)
-        rasio = piksel / (lama.width * lama.height)
-        # Chrome kadang meraster teks sedikit berbeda antarkonteks E2E;
-        # 0,75% masih menangkap pergeseran panel dan perubahan tata letak.
-        if rasio > 0.0075:
-            hasil = FOLDER / "selisih"
-            hasil.mkdir(parents=True, exist_ok=True)
-            beda.save(hasil / f"{nama}.png")
-            baru.save(hasil / f"{nama}-aktual.png")
-            pytest.fail(f"{nama}: {rasio:.2%} piksel berubah; lihat {hasil / (nama + '.png')}")
-
-
 def test_preferensi_gelap_tetap_menampilkan_portal_terang(halaman):
     halaman.emulate_media(color_scheme="dark", reduced_motion="reduce")
     halaman.goto("/#/capaian")
@@ -145,8 +104,7 @@ def test_mutu_data_ponsel_320_tanpa_luapan(halaman):
         assert kontrol is not None and 44 <= kontrol["height"] <= 64, selector
 
 
-def test_seluruh_permukaan_portal(halaman, halaman_lain):
-    halaman.clock.set_fixed_time(WAKTU_ACUAN)
+def test_tata_letak_dan_kontras_seluruh_permukaan_portal(halaman, halaman_lain):
     halaman.emulate_media(reduced_motion="reduce", color_scheme="light")
     for lebar, tinggi in UKURAN:
         halaman.set_viewport_size({"width": lebar, "height": tinggi})
@@ -161,11 +119,6 @@ def test_seluruh_permukaan_portal(halaman, halaman_lain):
                 expect(halaman.locator(baris).first).to_be_visible()
             halaman.evaluate("document.fonts.ready")
             _periksa_halaman(halaman)
-            halaman.mouse.move(0, 0)
-            # Google Maps memuat tile/label dinamis dari origin eksternal.
-            # Mask iframe agar regresi portal tetap stabil lintas sesi.
-            gambar = halaman.screenshot(animations="disabled", mask=[halaman.locator("footer iframe")])
-            _bandingkan(f"{nama}-{lebar}x{tinggi}", gambar)
 
     for peran, username in (
         ("admin", "admin"),
@@ -173,7 +126,6 @@ def test_seluruh_permukaan_portal(halaman, halaman_lain):
         ("verifikator", "verifikator"),
     ):
         pribadi = halaman_lain()
-        pribadi.clock.set_fixed_time(WAKTU_ACUAN)
         pribadi.emulate_media(reduced_motion="reduce", color_scheme="light")
         masuk_ui(pribadi, username, SANDI)
         expect(pribadi.locator(".operator-menu")).to_be_visible()
@@ -187,6 +139,3 @@ def test_seluruh_permukaan_portal(halaman, halaman_lain):
             pribadi.evaluate("document.fonts.ready")
             pribadi.evaluate("window.scrollTo(0, 0)")
             _periksa_halaman(pribadi)
-            pribadi.mouse.move(0, 0)
-            gambar = pribadi.screenshot(animations="disabled", mask=[pribadi.locator("footer iframe")])
-            _bandingkan(f"ruang-kerja-{peran}-{lebar}x{tinggi}", gambar)

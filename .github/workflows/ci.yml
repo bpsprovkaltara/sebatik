@@ -79,8 +79,7 @@ jobs:
       - run: bun run build
 
   # E2E browser: Chromium headless terhadap server uji di port bebas dengan
-  # salinan SQLite per tes. Regresi visual tidak ikut: acuannya lokal dan
-  # bergantung font mesin.
+  # salinan SQLite per tes, termasuk pindaian axe dan cek tata letak/kontras.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -106,7 +105,7 @@ jobs:
           bun install --frozen-lockfile
           bun run build
       - name: E2E
-        run: python -m pytest tests/e2e --ignore=tests/e2e/test_e2e_visual.py -v
+        run: python -m pytest tests/e2e -v
       - name: Unggah trace kegagalan
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

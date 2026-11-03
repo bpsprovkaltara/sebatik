@@ -4,7 +4,7 @@ Antarmuka React JavaScript untuk dasbor ISV–IUP. Konteks produk dan desain ber
 
 ## Setup
 
-Bun 1.3.14 (`packageManager`; pnpm/npm ditolak `preinstall`) dan Node 22 untuk vitest/jsdom (jsdom ^22.22.2), sesuai CI. Setelah backend/schema/seed disiapkan melalui [pengembangan](../docs/development.md):
+Bun 1.3.14 (`packageManager`; pnpm/npm ditolak `preinstall`) dan Node 24 untuk vitest/jsdom, dipin di `.node-version` root yang juga dibaca CI. Setelah backend/schema/seed disiapkan melalui [pengembangan](../docs/development.md):
 
 ```sh
 cd frontend
@@ -21,7 +21,10 @@ Vite bind 127.0.0.1, default port 5173, proxy /api ke FastAPI 8000. Build dist d
 | bun dev | bun --bun vite --host 127.0.0.1 |
 | bun run build | bun --bun vite build |
 | bun run test | vitest run (Node) |
-| bun run lint | eslint src |
+| bun run test:coverage | vitest run --coverage (V8, ambang di vite.config.js) |
+| bun run lint | eslint src, termasuk aturan uji @vitest/eslint-plugin |
+| bun run typecheck | tsc -p jsconfig.json (checkJs) |
+| bun run check | lint + typecheck + test |
 | bun run format | prettier --write src |
 | bun run format:check | prettier --check src |
 
