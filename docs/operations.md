@@ -64,13 +64,13 @@ Migrasi harus exit 0 sebelum muat dataset. Sandi akun dicetak sekali, dibagikan 
 ### Coolify dan Cloudflare
 
 1. Cloudflare record sebatik ke alamat origin atau tunnel, Proxied; SSL/TLS Full (strict), HTTPS/HSTS. Flexible tidak sesuai cookie secure. IP dinamis dapat memakai cloudflared tanpa membuka port router; arahkan ke proxy origin yang dikonfigurasi operator.
-2. Coolify sumber Docker Compose repo/branch di atas; layanan db, migrasi, sebatik, backup. Isi environment contoh produksi di UI, jangan commit .env.
+2. Coolify memakai buildpack Dockerfile dari repo/branch di atas, dengan PostgreSQL sebagai resource terpisah (lihat [PostgreSQL yang sudah ada](#postgresql-yang-sudah-ada)). Entrypoint image menjalankan migrasi sebelum aplikasi, dan healthcheck memakai `HEALTHCHECK` di `Dockerfile`. Isi environment dari .env.coolify.example di UI, jangan commit .env.
 3. Domain service aplikasi https://sebatik.kaltarastats.id; pastikan sertifikat origin valid. Challenge sertifikat harus mencapai origin; jika memakai DNS-01, simpan API token Cloudflare sebagai secret operator.
 4. Deploy, migrasi exit 0 dan aplikasi sehat; seed akun eksplisit. Aturan luar login dapat ditambahkan operator (contoh 10/menit/IP), melengkapi batas aplikasi 5 kegagalan/menit/IP+username.
 
 ### PostgreSQL yang sudah ada
 
-Pakai docker-compose.coolify.yml dan .env.coolify.example. Varian ini tidak menyediakan db/backup; backup menjadi tanggung jawab instance DB. Buat pengguna/database khusus satu kali pada instance sesuai izin operator. Host dapat server langsung, container satu jaringan atau mesin lain; sesuaikan routing/firewall. CI hanya membuktikan PostgreSQL 16, versi instance lain perlu verifikasi sendiri.
+Deploy Coolify (buildpack Dockerfile) memakai .env.coolify.example. Varian ini tidak menyediakan db/backup; backup menjadi tanggung jawab instance DB. Buat pengguna/database khusus satu kali pada instance sesuai izin operator. Host dapat server langsung, container satu jaringan atau mesin lain; sesuaikan routing/firewall. CI hanya membuktikan PostgreSQL 16, versi instance lain perlu verifikasi sendiri.
 
 ### Penyerahan dan pemuatan dataset
 
