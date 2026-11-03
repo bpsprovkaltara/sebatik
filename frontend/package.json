@@ -9,7 +9,10 @@
     "dev": "bun --bun vite --host 127.0.0.1",
     "build": "bun --bun vite build",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "lint": "eslint src",
+    "typecheck": "tsc -p jsconfig.json",
+    "check": "bun run lint && bun run typecheck && bun run test",
     "format": "prettier --write src",
     "format:check": "prettier --check src"
   },
@@ -45,9 +48,12 @@
     "vite": "^8.2.2"
   },
   "devDependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
     "@eslint/js": "^10.0.1",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.2",
+    "@vitest/coverage-v8": "4.1.11",
+    "@vitest/eslint-plugin": "1.6.28",
     "autoprefixer": "^10.5.4",
     "eslint": "^10.8.1",
     "eslint-plugin-react": "^7.37.5",

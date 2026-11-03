@@ -66,14 +66,16 @@ jobs:
           bun-version-file: frontend/package.json
       - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
         with:
-          # vitest dan jsdom tetap berjalan di Node (bun:test tidak punya
-          # padanannya); jsdom 30 menuntut Node >= 22.22.
-          node-version: 22
+          # vitest dan jsdom berjalan di Node (TESTING.md §2a); satu sumber
+          # versi di .node-version root. setup-node mengabaikan
+          # working-directory, jadi jalurnya relatif ke root.
+          node-version-file: .node-version
       # Lockfile bekuku: resolasi versi yang sudah teruji tidak diganti runner.
       - run: bun install --frozen-lockfile
       - run: bun run format:check
       - run: bun run lint
-      - run: bun run test
+      - run: bun run typecheck
+      - run: bun run test:coverage
       - run: bun run build
 
   # E2E browser: Chromium headless terhadap server uji di port bebas dengan

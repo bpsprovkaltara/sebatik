@@ -14,6 +14,7 @@ htmlcov/
 # Frontend
 node_modules/
 frontend/dist/
+frontend/coverage/
 .pnpm-store/
 
 # Local configuration and temporary files

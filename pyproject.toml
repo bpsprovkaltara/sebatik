@@ -41,7 +41,9 @@ ignore_errors = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
+# Flaky = gagal (TESTING.md §0.10): plugin rerun dimatikan, jadi `--reruns`
+# ditolak dan tes yang hanya lulus pada percobaan ulang tetap merahkan job.
+addopts = "-q -p no:rerunfailures"
 filterwarnings = ["ignore::DeprecationWarning"]
 # `src` diimpor sebagai paket (src.etl...) dari backend dan tes; tanpa ini
 # pytest hanya menaruh direktori tes di sys.path, bukan akar proyek.
