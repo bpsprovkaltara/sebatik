@@ -35,7 +35,7 @@ export function useFetch(muat, deps = [], { aktif = true } = {}) {
     return () => {
       dibatalkan = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- deps diteruskan pemanggil; `muat` dibuat ulang tiap render
   }, deps);
 
   return { data, galat, memuat, setData, setGalat };

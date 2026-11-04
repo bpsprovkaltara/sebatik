@@ -5,8 +5,9 @@ server uji di port bebas dan basis data segarnya sendiri, serta context browser
 terpisah. Smoke matriks peran (`test_e2e_peran.py`) memakai satu server per
 modul dan `storageState` hasil login sekali per akun uji.
 
-Job CI `e2e` menjalankan folder ini pada setiap PR kecuali regresi visual, dan
-mengunggah artefak `e2e-trace` (isi `tmp/e2e/`) bila gagal.
+Job CI `e2e` menjalankan seluruh folder ini pada setiap PR dan mengunggah
+artefak `e2e-trace` (isi `tmp/e2e/`) bila gagal. Tidak ada rerun: plugin
+`rerunfailures` dimatikan di `pyproject.toml`, jadi tes flaky tetap merah.
 
 1. `pip install -r requirements-e2e.txt` dan
    `PLAYWRIGHT_SKIP_BROWSER_GC=1 python -m playwright install chromium` bila
@@ -27,22 +28,14 @@ Tes yang gagal menyimpan tangkapan layar, trace, dan video ke `tmp/e2e/<nama-tes
 (login setup matriks peran ke `tmp/e2e/status-masuk-<akun>/`);
 buka trace dengan `python -m playwright show-trace <berkas.zip>`.
 
-## Regresi visual
+## Aksesibilitas dan tata letak
 
-Jalankan seluruh tangkapan portal terhadap gambar acuan lokal:
-
-```sh
-python -m pytest tests/e2e/test_e2e_visual.py
-```
-
-Saat tampilan baru sudah disetujui, perbarui gambar acuan secara eksplisit:
-
-```sh
-SEBATIK_E2E_UPDATE_VISUAL=1 python -m pytest tests/e2e/test_e2e_visual.py
-```
-
-Gambar acuan berada di `tmp/e2e/visual/acuan/` dan selisih yang melampaui
-toleransi 0,75% piksel di `tmp/e2e/visual/selisih/`; keduanya diabaikan Git.
-Tes memakai dunia data segar, ukuran desktop dan ponsel, reduced motion,
-serta waktu tetap agar tahun pada kaki halaman tidak mengubah gambar secara
-tak sengaja.
+- `periksa_axe` (`langkah.py`) memindai halaman dengan axe-core (tag WCAG 2.0–2.2
+  A/AA). Pelanggaran `serious`/`critical` menggagalkan tes. Smoke matriks peran
+  memindai ruang kerja tiap akun dan beranda publik. Pelanggaran yang sudah
+  diketahui dimatikan per aturan saja, dengan komentar tautan issue-nya.
+- `test_e2e_tata_letak.py` memeriksa luapan horizontal dan kontras teks pita
+  judul (latar gradien, yang dilewati axe) serta kaki halaman di semua rute dan
+  ruang kerja, ukuran desktop dan ponsel.
+- Perbandingan screenshot dihapus: acuannya hanya ada di `tmp/` lokal dan
+  bergantung font mesin, sehingga tidak pernah bisa berjalan di CI.

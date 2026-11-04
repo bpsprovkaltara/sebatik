@@ -2,3 +2,5 @@
 # Pasang browser dengan PLAYWRIGHT_SKIP_BROWSER_GC=1 python -m playwright install chromium.
 -r requirements-dev.txt
 playwright==1.62.0
+# Pindaian axe di smoke matriks peran (TESTING.md §5).
+axe-playwright-python==0.1.8

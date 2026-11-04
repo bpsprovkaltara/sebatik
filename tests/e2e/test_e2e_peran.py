@@ -18,9 +18,14 @@ from playwright.sync_api import expect
 from skenario.benih import SANDI
 
 from .conftest import FOLDER_GAGAL, Server, pabrik_halaman, simpan_jejak
-from .langkah import masuk_ui
+from .langkah import masuk_ui, periksa_axe
 
 pytestmark = pytest.mark.e2e
+
+# Pelanggaran axe yang sudah diketahui: aturan -> issue. Hapus entri saat issue-nya selesai.
+# TODO(#86): ganti URL dengan nomor issue setelah issue dibuat (draft di PR).
+AXE_RUANG_KERJA = {"color-contrast": "https://github.com/bpsprovkaltara/sebatik/issues/BELUM-DIBUAT-kontras"}
+AXE_BERANDA = {"aria-valid-attr-value": "https://github.com/bpsprovkaltara/sebatik/issues/BELUM-DIBUAT-aria-controls"}
 
 BAGIAN_OPERATOR = ["Ringkasan", "Input satuan", "Riwayat usulan", "Import massal"]
 
@@ -87,6 +92,7 @@ def test_peran_membuka_ruang_kerja_dan_ditolak_di_bagian_peran_lain(username, st
     # Awalan saja: label verifikasi membawa penghitung "N menunggu".
     expect(tautan).to_have_text([re.compile(f"^{re.escape(label)}") for label in bagian])
     expect(tautan.first).to_have_attribute("aria-current", "page")
+    periksa_axe(page, AXE_RUANG_KERJA)
 
     # Bagian peran lain lewat URL: tidak dirender, navigasi kembali ke bagian sendiri.
     page.goto(f"/#/masuk?bagian={bagian_asing}")
@@ -103,3 +109,9 @@ def test_akun_nonaktif_tidak_bisa_masuk(halaman):
     expect(halaman.locator('[data-uji="pesan"]')).to_be_visible()
     expect(halaman.locator('[data-uji="form-masuk"]')).to_be_visible()
     expect(_nav(halaman)).to_have_count(0)
+
+
+def test_beranda_publik_lolos_axe(halaman):
+    halaman.goto("/#/")
+    expect(halaman.get_by_role("heading", level=1)).to_be_visible()
+    periksa_axe(halaman, AXE_BERANDA)
