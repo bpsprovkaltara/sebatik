@@ -10,7 +10,7 @@ headless) ada di `TESTING.md` workspace dan tidak disalin di sini.
 | Backend unit/API/integrasi/skenario | `python -m pytest` |
 | Coverage seperti CI | `python -m pytest --cov=backend/app --cov=src --cov-fail-under=80` |
 | Frontend | `cd frontend && bun run test` |
-| E2E browser (job CI `e2e`, tanpa visual) | `python -m pytest tests/e2e -v`, lihat [E2E lokal](pengujian/e2e-lokal.md) |
+| E2E browser (job CI `e2e`, tanpa visual) | `scripts/browser-slot.sh python -m pytest tests/e2e -v`, lihat [E2E lokal](pengujian/e2e-lokal.md) |
 
 ## Basis data test
 
@@ -39,6 +39,10 @@ Sumber tunggal: `backend/app/akun_uji.py`. Sandi semua akun `Test1234!`.
 Benih skenario (`tests/skenario/benih.py`) menambah `admin2` dan
 `operator.65` (operator provinsi). Kontrak API di `tests/api/conftest.py`
 memakai fixture sendiri yang meniru nama akun `cli seed`.
+
+## Profil lane
+
+Sebatik adalah FastAPI dengan SPA React (`TESTING.md` §9). Bobot utama test ada di pytest terhadap API, integrasi, dan skenario operasional dengan SQLite per sesi. Lane browser (`tests/e2e`) hanya untuk smoke matriks peran dan beberapa journey UI, lewat pytest-playwright. Test baru untuk logika, kontrak API, atau otorisasi masuk ke pytest API, bukan ke E2E. Lane browser memakai satu browser per sesi pytest dan satu context per tes, tanpa xdist (`TESTING.md` §5e).
 
 ## Skenario
 
