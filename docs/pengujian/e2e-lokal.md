@@ -13,12 +13,23 @@ mengunggah artefak `e2e-trace` (isi `tmp/e2e/`) bila gagal.
    Chromium Playwright belum tersedia. Variabel tersebut menjaga cache build
    browser yang mungkin dipakai proyek lain.
 2. `cd frontend && bun run build && cd ..` — server uji menyajikan `frontend/dist`.
-3. Jalankan `python -m pytest tests/e2e -v`. Folder ini hanya dikoleksi bila
-   ditunjuk eksplisit; `python -m pytest` biasa dan job CI `backend` melewatinya.
+3. Jalankan `scripts/browser-slot.sh python -m pytest tests/e2e -v`. Folder
+   ini hanya dikoleksi bila ditunjuk eksplisit; `python -m pytest` biasa dan
+   job CI `backend` melewatinya.
+
+Semua lane browser (`tests/e2e`, regresi visual, mode CDP) berjalan lewat
+`scripts/browser-slot.sh`, yang mengambil satu browser slot mesin
+(`TESTING.md` §5e) dan langsung menjalankan perintah bila `CI` terpasang.
+Slot yang sedang dipakai membuat perintah menunggu, lalu keluar dengan kode
+75 tanpa menyalakan browser. Di lokal, `with-browser-slot` harus ada di
+`PATH` (`python3 ../../setup/machine-sync.py apply --only local-bin-links`).
+Lane ini memakai satu proses pytest dengan satu browser per sesi dan satu
+context per tes; jangan menambahkan xdist. Sub-agent tidak menjalankan lane
+ini; gate menjalankannya sekali.
 
 Mode CDP ke Chrome pengguna tetap tersedia hanya bila diminta eksplisit:
 aktifkan remote debugging di `chrome://inspect/#remote-debugging`, lalu jalankan
-`SEBATIK_E2E_CDP=auto python -m pytest tests/e2e -v`. Terima dialog **Allow
+`SEBATIK_E2E_CDP=auto scripts/browser-slot.sh python -m pytest tests/e2e -v`. Terima dialog **Allow
 remote debugging?** saat koneksi dimulai. Mode `auto` membaca port dan path
 WebSocket dari `DevToolsActivePort` pada profil Chrome aktif. Matikan remote
 debugging setelahnya.
@@ -32,13 +43,13 @@ buka trace dengan `python -m playwright show-trace <berkas.zip>`.
 Jalankan seluruh tangkapan portal terhadap gambar acuan lokal:
 
 ```sh
-python -m pytest tests/e2e/test_e2e_visual.py
+scripts/browser-slot.sh python -m pytest tests/e2e/test_e2e_visual.py
 ```
 
 Saat tampilan baru sudah disetujui, perbarui gambar acuan secara eksplisit:
 
 ```sh
-SEBATIK_E2E_UPDATE_VISUAL=1 python -m pytest tests/e2e/test_e2e_visual.py
+SEBATIK_E2E_UPDATE_VISUAL=1 scripts/browser-slot.sh python -m pytest tests/e2e/test_e2e_visual.py
 ```
 
 Gambar acuan berada di `tmp/e2e/visual/acuan/` dan selisih yang melampaui
