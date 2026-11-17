@@ -1,6 +1,6 @@
 # AGENTS.md — SEBATIK
 
-Panduan agent mana pun dan developer; berlaku bersama ../../WORKFLOW.md.
+Panduan agent mana pun dan developer.
 
 ## Identitas proyek
 
@@ -8,13 +8,7 @@ Dasbor pemantauan ketersediaan/capaian data indikator ISV–IUP BPS Provinsi Kal
 
 ## Stack
 
-| Teknologi | Sumber/versi |
-|---|---|
-| Python | pyproject >=3.11, .python-version 3.12 |
-| FastAPI / SQLAlchemy / Alembic | requirements.txt >=0.115,<1 / >=2.0,<3 / >=1.13,<2; constraints, bukan resolved lock |
-| PostgreSQL / SQLite | Compose/CI PostgreSQL 16; SQLite pemasangan tunggal |
-| React / Vite / Router / Recharts / Tailwind | bun.lock 19.2.8 / 8.2.2 / 7.18.2 / 3.10.1 / 3.4.19 |
-| Bun / Node / Vitest / ESLint | Bun 1.3.14 (packageManager); Node 22 di CI untuk vitest/jsdom; lock Vitest 4.1.11/ESLint 10.8.1; pnpm/npm ditolak preinstall |
+Stack dan versi: [arsitektur](docs/architecture.md).
 
 ## Perintah
 
@@ -66,9 +60,7 @@ Working tree termasuk WIP → manifest/lock, model/migrasi/router/service/config
 
 ## Struktur / Lapisan
 
-`routers → services → repositories → models`, tanpa arah balik. main.py hanya merakit aplikasi, Settings satu sumber konfigurasi; schema per domain mendefinisikan response_model. Repository menyimpan query, service bisnis/muatan, router HTTP tipis. Konvensi/tes arsitektur di [arsitektur](docs/architecture.md); loader ETL/CLI punya transaksi sendiri tanpa melemahkan router.
-
-Backend app, alembic; src/etl config/extract/transform/load/pipeline/audit/metadata; frontend src api/pages/components/context/hooks/lib/ui/tokens/Brand/styles. App.jsx routing saja, HashRouter dan lib/rute.js sumber rute. scripts/tools untuk operasi/transformasi; tests unit/api/integrasi/skenario/e2e/etl. Tidak ada folder plans/docs-refactoring aktif; artefak sesi di arsip workspace dan ignored.
+Lapisan dan arah dependency: [arsitektur](docs/architecture.md). `routers → services → repositories → models`, tanpa arah balik.
 
 ## Invariant dan alur
 
@@ -94,13 +86,19 @@ Token akses Bearer 2 jam, refresh cookie httpOnly 24 jam pada /api/v1/auth, Same
 
 ## Cara kerja
 
-Baca ../../WORKFLOW.md terlebih dahulu dan PLAYBOOKS.md sesuai mode × scope; primary Superpowers, Matt manual-only. Ikuti ../../WORKFLOW.md → Kerja paralel: claim ownership sebelum edit, hormati WIP, tidak dua writer satu checkout. Dokumentasi mengikuti ../../DOCS-STANDARD.md; laporan/plans/.impeccable lokal ignored, bukan dokumen durabel aktif.
+Jika `../../WORKFLOW.md` ada, repo ini berada di workspace pemilik: baca dan ikuti aturan workspace yang relevan sebagai tambahan. Jika tidak ada, instruksi dalam repo ini sudah cukup; ketiadaan dokumen atau tool workspace bukan penghalang untuk mengembangkan proyek.
+
+Invariant, keamanan, dan verifikasi di file ini tetap berlaku di kedua
+lingkungan. Jika aturan tambahan bertentangan dengan aturan repo, jelaskan
+konfliknya. Jangan melemahkan invariant, keamanan, atau verifikasi. Jangan
+menimpa working tree orang lain. Ikuti struktur heading yang sudah ada di tiap
+dokumen. Artefak sesi tidak di-commit.
 
 Seri tiket redesign UI/UX berjalan dari `.scratch/sebatik-ui-ux/issues/NN-*.md` (gitignored) dengan rencana induk `SEBATIK_UI_UX_PLAN.md` selevel; sebutan "(tiket NN)" pada commit merujuk ke berkas itu, kerja blockers-first.
 
-Cari konteks sebelum edit; bila .codegraph ada gunakan CodeGraph dengan projectPath sebelum rg. Saat ini tidak ada index; jangan membuat tanpa keputusan pemilik. Gunakan rtk untuk output rutin/context-mode untuk keluaran besar. Komentar dan commit Indonesia, alasan lebih berguna daripada pengulangan kode. Backend from __future__ import annotations, Mapped, fungsi Indonesia pada modul baru; tabel/kolom snake_case dan enum models/enums.py. Frontend fungsi tanpa class, halaman memakai api/endpoints.js.
+Cari konteks sebelum edit; bila indeks `.codegraph/` ada, pakai untuk mencari simbol, jika tidak ada pakai pencarian teks. Komentar dan commit Indonesia, alasan lebih berguna daripada pengulangan kode. Backend `from __future__ import annotations`, Mapped, fungsi Indonesia pada modul baru; tabel/kolom snake_case dan enum `models/enums.py`. Frontend fungsi tanpa class, halaman memakai `api/endpoints.js`.
 
-Browser E2E lokal memakai Chromium headless dengan profil terisolasi secara bawaan (`python -m pytest tests/e2e`); instruksi dan perintahnya di docs/pengujian/e2e-lokal.md. Akses Chrome pengguna lewat extension/CDP hanya bila diminta eksplisit. Satu agent browser pada satu waktu. Saat handoff panggil annotator review_changes dan tangani request_changes/reject.
+Browser E2E lokal memakai Chromium headless dengan profil terisolasi (`python -m pytest tests/e2e`); instruksi di `docs/pengujian/e2e-lokal.md`. Akses Chrome pengguna lewat extension/CDP hanya bila diminta eksplisit. Reviu independen sebelum serah terima; di herdr lewat annotator dan tangani `request_changes`/`reject`.
 
 ## Verifikasi
 
@@ -120,22 +118,12 @@ Scope dipenuhi, invariant/peran/kontrak dijaga, verifikasi relevan terbaru terca
 
 ## Rujukan
 
-[README](README.md) memetakan seluruh dokumen; [PRODUCT](PRODUCT.md), [DESIGN](DESIGN.md), [arsitektur](docs/architecture.md), [API](docs/api.md), [database](docs/database.md), [operasional](docs/operations.md), [pengembangan](docs/development.md), [ETL](docs/etl.md). Sumber utama config.py, models/, alembic/versions/, routers/schemas/services/repositories, cli.py, workbook.yaml, package.json/bun.lock, Docker/Compose dan CI. Refactoring/rencana/laporan historis di ../../00-notes/arsip/sebatik/2026-10-04-standardisasi/.
-
-Dokumen lain di `docs/`:
-
-- [Testing](docs/testing.md) — perintah test, harness E2E, dan fakta testing khusus SEBATIK.
-- [`docs/pengujian/`](docs/pengujian/) — panduan E2E lokal, katalog kasus batas, dan skenario operasional.
-- [Aturan analisis](docs/aturan-analisis.md) — aturan capaian, kekosongan, dan status indikator beserta sumber kodenya.
-- [Kamus data](docs/kamus-data.md) — arti tabel dan kolom schema aplikasi terkini.
-- [Keterbatasan](docs/keterbatasan.md) — batas cakupan data dan pemakaian proxy yang perlu diketahui pembaca dasbor.
-- [Panduan pengguna](docs/panduan-pengguna.md) — cara memakai dasbor per halaman untuk pengguna akhir.
-- [Paparan 1 halaman](docs/paparan-1-halaman.md) — ringkasan masalah dan solusi untuk pemangku kepentingan.
+[README](README.md); [PRODUCT](PRODUCT.md); [DESIGN](DESIGN.md); [arsitektur](docs/architecture.md); [API](docs/api.md); [database](docs/database.md); [operasional](docs/operations.md); [pengembangan](docs/development.md); [ETL](docs/etl.md); [testing](docs/testing.md); [`docs/pengujian/`](docs/pengujian/); [aturan analisis](docs/aturan-analisis.md); [kamus data](docs/kamus-data.md); [keterbatasan](docs/keterbatasan.md); [panduan pengguna](docs/panduan-pengguna.md); [paparan 1 halaman](docs/paparan-1-halaman.md). Sumber utama: `config.py`, `models/`, `alembic/versions/`, routers/schemas/services/repositories, `cli.py`, `workbook.yaml`, `package.json`/`bun.lock`, Docker/Compose dan CI.
 
 ## Skills
 
 <!-- SKILL-ROUTING:START -->
-Routing MANUAL sesuai ../../TOOLING.md. Skill lokal repo hanya `fastapi` di root `.claude/skills/` dan `impeccable` (salinan lokal, tidak diklaim sebagai versi global) di `frontend/.claude/skills/`; `api-design`, `backend-patterns`, dan `vercel-react-best-practices` sudah global — dimuat semua harness. Superpowers/metodologi global tidak diduplikasi. Impeccable global dipakai untuk PRODUCT/DESIGN root.
+Skill lokal repo: `fastapi` di root `.claude/skills/` dan `impeccable` (salinan lokal) di `frontend/.claude/skills/`; `api-design`, `backend-patterns`, dan `vercel-react-best-practices` global bila terpasang. Impeccable global dipakai untuk PRODUCT/DESIGN root.
 
 | Skill | Pemakaian |
 |---|---|
