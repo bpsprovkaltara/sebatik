@@ -130,6 +130,7 @@ Skill lokal repo: `fastapi` di root `.claude/skills/` dan `impeccable` (salinan 
 | api-design | REST: resource, status code, pagination/filter/versioning |
 | backend-patterns | Backend dan query |
 | fastapi | Pydantic/dependency/streaming/serve frontend |
+| verify-sebatik | Buktikan alur UI dan efek DB uji melalui Chromium headless |
 
 Sesi yang dibuka dari `frontend/` tetap melihat skill root; harness yang menelusuri parent juga melihat skill root — cek discovery harness aktif, jangan menganggap semua harness memuat otomatis. CLAUDE.md tetap symlink AGENTS.md.
 <!-- SKILL-ROUTING:END -->
