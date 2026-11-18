@@ -50,3 +50,7 @@ Sebatik adalah FastAPI dengan SPA React (`TESTING.md` §9). Bobot utama test ada
   lewat `@pytest.mark.kasus`.
 - [Skenario operasional/UAT](pengujian/skenario-operasional.md) per peran.
 - [E2E lokal](pengujian/e2e-lokal.md) dan regresi visual.
+
+## Skill verifikasi
+
+[verify-sebatik](../.claude/skills/verify-sebatik/SKILL.md) dan [peta fitur](../.claude/skills/verify-sebatik/features/README.md) memakai fixture E2E terisolasi. Helper utama membuktikan pengiriman usulan dan baris database uji; alur lain tersedia lewat skenario E2E pada peta.
