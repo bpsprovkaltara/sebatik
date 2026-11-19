@@ -49,11 +49,11 @@ jobs:
       - name: Migrasi basis data uji
         run: python -m alembic -c backend/alembic.ini upgrade head
         env:
-          SEBATIK_DATABASE_URL: postgresql+psycopg://sebatik:sebatik@127.0.0.1:${{ job.services.postgres.ports[5432] }}/sebatik_test
+          SEBATIK_DATABASE_URL: postgresql+psycopg://sebatik:sebatik@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/sebatik_test
       - name: Uji migrasi dapat dibatalkan
         run: python -m alembic -c backend/alembic.ini downgrade base
         env:
-          SEBATIK_DATABASE_URL: postgresql+psycopg://sebatik:sebatik@127.0.0.1:${{ job.services.postgres.ports[5432] }}/sebatik_test
+          SEBATIK_DATABASE_URL: postgresql+psycopg://sebatik:sebatik@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/sebatik_test
       - name: Test
         # Ambang cakupan mengikuti target testing-ci.md §7 (>= 80%).
         run: pytest --cov=backend/app --cov=src --cov-fail-under=80
@@ -155,7 +155,9 @@ jobs:
       - name: Build frontend
         working-directory: frontend
         run: |
-          bun install --frozen-lockfile
+          cache_dir="$(mktemp -d /tmp/bun-install.XXXXXX)"
+          trap 'rm -rf "$cache_dir"' EXIT
+          BUN_INSTALL_CACHE_DIR="$cache_dir" bun install --frozen-lockfile --network-concurrency 8
           bun run build
       - name: E2E
         run: python -m pytest tests/e2e --ignore=tests/e2e/test_e2e_visual.py -v
