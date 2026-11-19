@@ -6,10 +6,12 @@ on:
     paths:
       - Dockerfile
       - .dockerignore
+      - docker-entrypoint.sh
       - requirements*.txt
       - pyproject.toml
       - frontend/package.json
       - frontend/bun.lock
+      - frontend/vite.config.*
       - backend/alembic.ini
       - .github/workflows/docker-build-check.yml
 
