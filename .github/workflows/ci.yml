@@ -4,14 +4,20 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
 
 # Kebijakan terendah yang cukup untuk pekerjaan ini: konten repositori.
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  backend:
-    runs-on: ubuntu-latest
+  ci:
+    runs-on: [self-hosted, bps6500]
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16-alpine
@@ -19,17 +25,17 @@ jobs:
           POSTGRES_USER: sebatik
           POSTGRES_PASSWORD: sebatik
           POSTGRES_DB: sebatik_test
-        ports: ['5432:5432']
+        ports: ['5432/tcp']
         options: >-
           --health-cmd "pg_isready -U sebatik"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
     steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version-file: .python-version
           cache: pip
@@ -43,28 +49,54 @@ jobs:
       - name: Migrasi basis data uji
         run: python -m alembic -c backend/alembic.ini upgrade head
         env:
-          SEBATIK_DATABASE_URL: postgresql+psycopg://sebatik:sebatik@localhost:5432/sebatik_test
+          SEBATIK_DATABASE_URL: postgresql+psycopg://sebatik:sebatik@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/sebatik_test
       - name: Uji migrasi dapat dibatalkan
         run: python -m alembic -c backend/alembic.ini downgrade base
         env:
-          SEBATIK_DATABASE_URL: postgresql+psycopg://sebatik:sebatik@localhost:5432/sebatik_test
+          SEBATIK_DATABASE_URL: postgresql+psycopg://sebatik:sebatik@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/sebatik_test
       - name: Test
         # Ambang cakupan mengikuti target testing-ci.md §7 (>= 80%).
         run: pytest --cov=backend/app --cov=src --cov-fail-under=80
 
   frontend:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, bps6500]
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Provide unzip using Python when missing
+        run: |
+          if ! command -v unzip >/dev/null; then
+            mkdir -p "$RUNNER_TEMP/ci-tools"
+            cat > "$RUNNER_TEMP/ci-tools/unzip" <<'PY'
+          #!/usr/bin/env python3
+          import os, pathlib, sys, zipfile
+          args = sys.argv[1:]
+          archive = next(arg for arg in args if not arg.startswith('-'))
+          dest = pathlib.Path(args[args.index('-d') + 1] if '-d' in args else '.').resolve()
+          with zipfile.ZipFile(archive) as bundle:
+              for entry in bundle.infolist():
+                  path = (dest / entry.filename).resolve()
+                  if not path.is_relative_to(dest) or (entry.external_attr >> 16) & 0o170000 == 0o120000:
+                      raise ValueError('unsafe ZIP entry')
+              bundle.extractall(dest)
+              for entry in bundle.infolist():
+                  mode = (entry.external_attr >> 16) & 0o777
+                  if mode:
+                      os.chmod(dest / entry.filename, mode)
+          PY
+            chmod +x "$RUNNER_TEMP/ci-tools/unzip"
+            echo "$RUNNER_TEMP/ci-tools" >> "$GITHUB_PATH"
+          fi
+
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: frontend/package.json
-      - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           # vitest dan jsdom tetap berjalan di Node (bun:test tidak punya
           # padanannya); jsdom 30 menuntut Node >= 22.22.
@@ -80,28 +112,52 @@ jobs:
   # salinan SQLite per tes. Regresi visual tidak ikut: acuannya lokal dan
   # bergantung font mesin.
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, bps6500]
     timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright/python:v1.62.0-noble
     steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version-file: .python-version
-          cache: pip
-          cache-dependency-path: |
-            requirements-dev.txt
-            requirements-e2e.txt
+      - name: Provide unzip using Python when missing
+        run: |
+          if ! command -v unzip >/dev/null; then
+            mkdir -p "$RUNNER_TEMP/ci-tools"
+            cat > "$RUNNER_TEMP/ci-tools/unzip" <<'PY'
+          #!/usr/bin/env python3
+          import os, pathlib, sys, zipfile
+          args = sys.argv[1:]
+          archive = next(arg for arg in args if not arg.startswith('-'))
+          dest = pathlib.Path(args[args.index('-d') + 1] if '-d' in args else '.').resolve()
+          with zipfile.ZipFile(archive) as bundle:
+              for entry in bundle.infolist():
+                  path = (dest / entry.filename).resolve()
+                  if not path.is_relative_to(dest) or (entry.external_attr >> 16) & 0o170000 == 0o120000:
+                      raise ValueError('unsafe ZIP entry')
+              bundle.extractall(dest)
+              for entry in bundle.infolist():
+                  mode = (entry.external_attr >> 16) & 0o777
+                  if mode:
+                      os.chmod(dest / entry.filename, mode)
+          PY
+            chmod +x "$RUNNER_TEMP/ci-tools/unzip"
+            echo "$RUNNER_TEMP/ci-tools" >> "$GITHUB_PATH"
+          fi
+
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: frontend/package.json
-      - run: pip install -r requirements-e2e.txt
-      - run: python -m playwright install --with-deps chromium
+      - run: python -m pip install -r requirements-e2e.txt
       - name: Build frontend
         working-directory: frontend
         run: |
-          bun install --frozen-lockfile
+          cache_dir="$(mktemp -d /tmp/bun-install.XXXXXX)"
+          trap 'rm -rf "$cache_dir"' EXIT
+          BUN_INSTALL_CACHE_DIR="$cache_dir" bun install --frozen-lockfile --network-concurrency 8
           bun run build
       - name: E2E
         run: python -m pytest tests/e2e --ignore=tests/e2e/test_e2e_visual.py -v
@@ -116,12 +172,13 @@ jobs:
 
   # Gagalkan PR yang mengerek dependensi dengan CVE yang diketahui.
   keamanan-dependensi:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, bps6500]
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version-file: .python-version
       - name: Audit dependensi
@@ -131,14 +188,14 @@ jobs:
 
   # Audit keamanan workflow GitHub Actions itu sendiri.
   zizmor:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: [self-hosted, bps6500]
+    timeout-minutes: 20
     permissions:
       actions: read
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Run zizmor
