@@ -123,10 +123,6 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version-file: .python-version
-          cache: pip
-          cache-dependency-path: |
-            requirements-dev.txt
-            requirements-e2e.txt
       - name: Provide unzip using Python when missing
         run: |
           if ! command -v unzip >/dev/null; then
@@ -155,7 +151,7 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: frontend/package.json
-      - run: pip install -r requirements-e2e.txt
+      - run: python -m pip install -r requirements-e2e.txt
       - name: Build frontend
         working-directory: frontend
         run: |
