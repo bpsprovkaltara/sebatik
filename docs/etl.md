@@ -1,26 +1,26 @@
-# ETL dan pemutakhiran data SEBATIK
+# SEBATIK ETL and data updates
 
-## Batas jalur data
+## Data path boundaries
 
-Sumber kantor berada di data/raw/ dan hasil privat di data/processed/; tidak ikut Git. Jalur aplikasi memakai 86 ID master tiga digit dan dataset sebatik.database/v1. Pipeline legacy src.etl.pipeline membangun SQLite staging dengan ID dua digit serta menimpa berkas tujuan: jangan arahkan --db ke DB aplikasi. PDF hanya zona sumber, bukan input loader produksi.
+The office sources are in data/raw/ and private results in data/processed/; neither goes into Git. The app path uses the 86 three-digit master IDs and the dataset sebatik.database/v1. The legacy pipeline src.etl.pipeline builds a staging SQLite with two-digit IDs and overwrites the target file: do not point --db at the app DB. The PDF is only a source zone, not a production loader input.
 
-Dua jalur produksi memakai validasi_dataset yang sama: CLI rilis terkendali untuk bootstrap/cutover, dan UI admin .xlsx untuk pemutakhiran rutin. UI tidak menerima JSON; CLI menerima JSON terklasifikasi atau Excel lalu menghasilkan dataset. Data hasil transformasi tidak dimasukkan Git; review memeriksa manifest/checksum dan perubahan kontrak melalui kanal internal berakses terbatas.
+The two production paths use the same validasi_dataset: a controlled-release CLI for bootstrap/cutover, and the admin UI .xlsx for routine updates. The UI does not accept JSON; the CLI accepts classified JSON or Excel and then produces a dataset. Transformed data does not go into Git; review checks the manifest/checksum and contract changes through an internal channel with restricted access.
 
-## Provenans dan parser
+## Provenance and parsers
 
-Pemetaan baris/kolom/tahun berada di src/etl/config/workbook.yaml (nomor berbasis 1, kolom_akhir inklusif). Urutan sumber legacy: Rakor ISV IUP Kaltara 202607 → Rakor ISV IUP Kaltara 2026 → ISV IUP Kaltara 2026 → ISV IUP Kaltara. Sumber lama hanya mengisi kombinasi indikator/tahun/jenis yang belum terisi; provenans sumber disimpan.
+The row/column/year mapping is in src/etl/config/workbook.yaml (1-based numbers, kolom_akhir inclusive). The legacy source order: Rakor ISV IUP Kaltara 202607 → Rakor ISV IUP Kaltara 2026 → ISV IUP Kaltara 2026 → ISV IUP Kaltara. Older sources only fill indicator/year/type combinations that are not yet filled; the source provenance is stored.
 
-src/etl/common.py: sel kosong, penanda nonnumerik, bool dan NaN menjadi None. Normalisasi menghapus spasi/NBSP dan karakter nonangka; jika titik/koma bersamaan, pemisah paling kanan dianggap desimal; beberapa pemisah sejenis digabung dengan segmen akhir sebagai desimal. Hasil tidak dapat diparse tetap None, tidak nol. Audit memisahkan berhasil/gagal/kosong; formula workbook dibaca data_only sehingga cache Excel harus valid.
+src/etl/common.py: empty cells, non-numeric markers, bool, and NaN become None. Normalization removes spaces/NBSP and non-digit characters; if a dot and a comma appear together, the rightmost separator is treated as the decimal; several separators of the same kind are merged with the last segment as the decimal. A result that cannot be parsed stays None, not zero. The audit separates success/failure/empty; workbook formulas are read data_only so the Excel cache must be valid.
 
-Kunci join workbook master Basis Data Indikator dan Data Target-Realisasi adalah (Kategori,Kode Indikator), bukan ID Indikator: penomoran IUP berbeda. Klasifikasi sasaran_visi/misi_agenda/arah_ie/indikator_induk diturunkan oleh src/etl/transform/klasifikasi.py dari kolom C/D serta E/F, bukan duplikasi logika pemanggil. Satuan/periodisitas memakai atribut_indikator.yaml; hanya kolom kosong dilengkapi agar koreksi admin bertahan.
+The join key of the master workbooks Basis Data Indikator and Data Target-Realisasi is (Kategori,Kode Indikator), not ID Indikator: the IUP numbering differs. The classification of sasaran_visi/misi_agenda/arah_ie/indikator_induk is derived by src/etl/transform/klasifikasi.py from columns C/D and E/F, not by duplicating logic in callers. Unit/periodicity use atribut_indikator.yaml; only empty columns are completed so that admin corrections persist.
 
-## Metadata dan pemeriksaan manual
+## Metadata and manual checks
 
-src/etl/metadata_pdf.py mencari kartu Buku 1, memasangkan nama dengan skor minimal 85 dan penugasan satu-ke-satu. Skor rendah tidak dipaksakan; fallback BPS Kaltara berasal dari catatan/tautan rujukan. Rumus ekstraksi disimpan sebagai rumus_mentah dengan perlu_verifikasi_manual=TRUE; rumus rusak tidak dianggap formula resmi. Rumus LaTeX turunan tersedia di data/processed/rumus_latex_buku1.json dan dipasang idempoten oleh scripts.perbarui_rumus_latex. Pemeriksaan manual/halaman sumber tetap dipertahankan. Nama PIC hanya tabel privat, tidak ikut ekspor publik.
+src/etl/metadata_pdf.py searches for the Book 1 cards, pairs names with a minimum score of 85 and a one-to-one assignment. A low score is not forced; the BPS Kaltara fallback comes from reference notes/links. The extraction formula is stored as rumus_mentah with perlu_verifikasi_manual=TRUE; a broken formula is not treated as an official formula. The derived LaTeX formulas are available in data/processed/rumus_latex_buku1.json and installed idempotently by scripts.perbarui_rumus_latex. Manual checks/source pages are still kept. PIC names are only in a private table and do not go into the public export.
 
-## Perintah zona sumber
+## Source zone commands
 
-Seluruh keluaran laporan diarahkan eksplisit ke tmp/etl/ yang diabaikan Git, karena default CLI masih menghasilkan docs/01,02,03 historis. Contoh ini bukan prosedur migrasi DB aplikasi:
+All report output is directed explicitly to tmp/etl/, which Git ignores, because the CLI default still produces the historical docs/01,02,03. These examples are not an app DB migration procedure:
 
 ```sh
 mkdir -p tmp/etl
@@ -29,9 +29,9 @@ python -m src.etl.pipeline data/raw/ISV-IUP_Provinsi_Kalimantan_Utara.xlsx --db 
 python -m src.etl.metadata_pdf data/raw/BUKU_1_RPJPN_RPJPD_2025-2045.pdf --db tmp/etl/staging.db --mapping tmp/etl/pemetaan-metadata.csv --report tmp/etl/metadata.md --alignment tmp/etl/penyelarasan.txt
 ```
 
-Urutan audit → staging → metadata. Periksa anomali angka-teks, pemisah desimal, nama berbeda, merged cells, pasangan metadata dan foreign key. CSV cadangan selalu dibuat; Parquet opsional bila pyarrow tersedia. Jumlah ekstraksi dalam arsip laporan 01–08 adalah historis, bukan hasil rerun.
+The order is audit → staging → metadata. Check number-text anomalies, decimal separators, differing names, merged cells, metadata pairs, and foreign keys. A fallback CSV is always created; Parquet is optional if pyarrow is available. The extraction counts in the archived reports 01–08 are historical, not a rerun result.
 
-## Dataset aplikasi dan gerbang mutu
+## App dataset and quality gate
 
 ```sh
 python -m scripts.kelola_database transformasi data/raw/basis_data_indikator_isv_iup_kaltara.json tmp/etl/sebatik-database.json
@@ -39,14 +39,14 @@ python -m scripts.kelola_database excel data/raw/BASIS_DATA_INDIKATOR_ISV-IUP_KA
 python -m scripts.kelola_database validasi tmp/etl/sebatik-database.json
 ```
 
-Pilih transformasi JSON atau excel sesuai sumber; keduanya alternatif. Validasi menolak versi salah, master bukan 86 ID unik tiga digit, nama kosong, referensi metadata/fakta di luar master, manifest tidak cocok dan checksum SHA-256 berubah. Fakta boleh parsial bahkan kosong; jangan menambah batas jumlah minimal fakta. Transformasi mengkonsolidasikan nilai sesuai kunci, constraint DB menjaga keunikan tahunan/periodik. dibuat_pada boleh berubah, checksum_data tetap bila isi data sama.
+Choose the JSON transform or excel according to the source; the two are alternatives. Validation rejects a wrong version, a master that is not 86 unique three-digit IDs, empty names, metadata/fact references outside the master, a mismatched manifest, and a changed SHA-256 checksum. Facts may be partial or even empty; do not add a minimum fact count limit. The transform consolidates values by key, and DB constraints keep annual/periodic uniqueness. dibuat_pada may change, checksum_data stays if the data content is the same.
 
-Pengelola memeriksa sumber; pengembang menyiapkan transformasi/tes; reviewer memeriksa perubahan, manifest/checksum; operator produksi melakukan backup/pemuatan. Pengembang tidak memuat produksi dari komputer kerja, operator tidak mengubah dataset sesudah checksum disetujui.
+The manager checks the source; the developer prepares the transform/tests; the reviewer checks the change, manifest/checksum; the production operator does the backup/load. A developer does not load production from a work computer, and an operator does not change the dataset after the checksum is approved.
 
-## Pratinjau dan persetujuan
+## Preview and approval
 
-Admin mengunggah .xlsx → arsip bernama unik/checksum → dataset tervalidasi → diff indikator baru/hilang, nilai berubah dan nilai dilindungi → keputusan. Pratinjau tidak mengubah DB produksi. Nilai identik bukan perubahan; loader melewati tulisan identik dan menghitung baris yang benar-benar dimuat. Fakta dengan usulan_id tidak ditimpa, juga saat nilainya sama, agar sumber/provenans tidak hilang.
+An admin uploads .xlsx → an archive with a unique name/checksum → a validated dataset → a diff of new/missing indicators, changed values, and protected values → a decision. The preview does not change the production DB. An identical value is not a change; the loader skips identical writes and counts the rows that were actually loaded. A fact with a usulan_id is not overwritten, even when the value is the same, so the source/provenance is not lost.
 
-Persetujuan menerapkan dimensi/metadata/fakta dalam satu transaksi, mencatat snapshot/audit/status. Kegagalan rollback seluruh transaksi; penolakan menyimpan alasan dan tidak mengubah angka publik. Usulan operator belum tampil sebelum DISETUJUI; massal kab/kota memakai satu arsip/satu keputusan dan parse ulang, terpisah dari unggahan master admin.
+Approval applies the dimensions/metadata/facts in one transaction, recording the snapshot/audit/status. A failure rolls back the whole transaction; a rejection stores the reason and does not change the public numbers. An operator's proposal is not shown before DISETUJUI; a regency/city bulk proposal uses one archive/one decision and a re-parse, separate from the admin master upload.
 
-Pemuatan CLI memakai SEBATIK_DATABASE_URL atau --database-url eksplisit. Jalankan hanya setelah backup dan validasi operator; perintah muat, distribusi ke container, health/indikator/beranda serta restore ada di [operasional](operations.md). [Schema](database.md) dan [aturan analisis](aturan-analisis.md) menjaga wilayah, periode, capaian dan interpretasi.
+CLI loading uses SEBATIK_DATABASE_URL or an explicit --database-url. Run it only after the operator's backup and validation; the load command, distribution to the container, health/indikator/beranda, and restore are in [operations](operations.md). The [schema](database.md) and the [analysis rules](aturan-analisis.md) protect regions, periods, achievement, and interpretation.

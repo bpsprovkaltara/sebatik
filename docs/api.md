@@ -1,33 +1,33 @@
-# API SEBATIK
+# SEBATIK API
 
-## Ringkasan
+## Summary
 
-Base URL lokal http://localhost:8000, prefix /api/v1. JSON mengikuti response_model bernama di backend/app/schemas/; file unduhan memakai respons stream/file. Swagger /api/docs dan OpenAPI /api/openapi.json berasal dari main.py. Rute di bawah diturunkan dari decorator router; sumber tetap kode dan OpenAPI aplikasi yang berjalan.
+Local base URL http://localhost:8000, prefix /api/v1. JSON follows the named response_model in backend/app/schemas/; download files use stream/file responses. Swagger /api/docs and OpenAPI /api/openapi.json come from main.py. The routes below are derived from the router decorators; the source stays the code and the OpenAPI of the running app.
 
-Pagination daftar indikator memakai data, total, page, page_size. ID master tiga digit (ISV-001/IUP-001), bukan ID legacy dua digit. Alias publik opd_penanggung_jawab dan sumber_sheet sengaja dipertahankan walau kolom DB berbeda.
+Indicator list pagination uses data, total, page, page_size. Master IDs are three digits (ISV-001/IUP-001), not the legacy two-digit IDs. The public aliases opd_penanggung_jawab and sumber_sheet are kept on purpose even though the DB columns differ.
 
-## Autentikasi
+## Authentication
 
-POST /auth/login memakai form OAuth2 username/password. Respons: {"access_token":"<token>","token_type":"bearer","peran":"OPERATOR","harus_ganti_password":true}; token refresh tidak dalam JSON, hanya cookie httpOnly. Token akses HS256, TTL default 2 jam; refresh 24 jam, SameSite strict, path /api/v1/auth, secure di produksi. Kirim Authorization: Bearer <token>. api/client.js menyegarkan sekali pada 401 lalu mengulang; logout lewat keluarSesi.
+POST /auth/login uses an OAuth2 username/password form. Response: {"access_token":"<token>","token_type":"bearer","peran":"OPERATOR","harus_ganti_password":true}; the refresh token is not in the JSON, only an httpOnly cookie. The access token is HS256, default TTL 2 hours; refresh 24 hours, SameSite strict, path /api/v1/auth, secure in production. Send Authorization: Bearer <token>. api/client.js refreshes once on a 401 and then retries; logout goes through keluarSesi.
 
-Akun nonaktif/token tidak valid ditolak 401. Peran tidak cocok/kewajiban ganti sandi ditolak 403; ganti-password diizinkan untuk akun internal yang wajib mengganti. Panjang sandi 12–128 karakter. `POST /auth/ganti-password` wajib menerima `password_ulang` yang sama dengan `password_baru`; beda konfirmasi ditolak 422. Login dibatasi setelah 5 kegagalan/menit per IP+username, 429 pada percobaan berikutnya; batas masih memori per proses.
+An inactive account/invalid token is rejected with 401. A mismatched role/an obligation to change the password is rejected with 403; ganti-password is allowed for an internal account that must change it. The password length is 12–128 characters. `POST /auth/ganti-password` must receive a `password_ulang` equal to `password_baru`; a mismatched confirmation is rejected with 422. Login is limited after 5 failures/minute per IP+username, with 429 on the next attempts; the limit is still memory per process.
 
-ADMIN mengelola akun/master/upload dan dapat mengusulkan/melihat data. OPERATOR hanya mengusulkan wilayahnya dan melihat usulan miliknya. Hanya VERIFIKATOR berwilayah 65 yang memutus usulan tunggal/massal; larangan keputusan diri tetap berlaku. Nama prefix /admin/usulan tidak berarti hanya ADMIN. PENGUNJUNG membaca publik.
+ADMIN manages accounts/master/uploads and can propose/view data. OPERATOR only proposes for their region and sees their own proposals. Only a VERIFIKATOR of region 65 decides single/bulk proposals; the ban on deciding one's own proposal still applies. The prefix /admin/usulan does not mean ADMIN only. PENGUNJUNG reads public data.
 
 ```sh
 curl --fail http://localhost:8000/api/v1/health
 curl --fail 'http://localhost:8000/api/v1/indikator?page=1&page_size=20'
 ```
 
-Contoh schema daftar: {"data":[],"total":0,"page":1,"page_size":20}; contoh kosong hanya menunjukkan bentuk kontrak, bukan isi master produksi.
+Example list schema: {"data":[],"total":0,"page":1,"page_size":20}; the empty example only shows the shape of the contract, not the contents of the production master.
 
-## Health dan observability
+## Health and observability
 
-GET /api/v1/health mengembalikan {"status":"ok"}, dipakai Docker healthcheck. Ini pemeriksaan handler layanan, bukan bukti seluruh dataset/backup sehat. Periksa /indikator, /beranda serta log aplikasi untuk kesiapan data. Audit administratif GET /admin/log hanya ADMIN; jangan memasukkan token/sandi/PIC pada log publik.
+GET /api/v1/health returns {"status":"ok"}, used by the Docker healthcheck. This is a check of the service handler, not proof that the whole dataset/backup is healthy. Check /indikator, /beranda, and the application logs for data readiness. The administrative audit GET /admin/log is ADMIN only; do not put tokens/passwords/PIC in public logs.
 
-## Sesi
+## Session
 
-| Method | Path | Schema respons |
+| Method | Path | Response schema |
 |---|---|---|
 | POST | `/api/v1/auth/login` | TokenResponse |
 | POST | `/api/v1/auth/refresh` | TokenResponse |
@@ -35,9 +35,9 @@ GET /api/v1/health mengembalikan {"status":"ok"}, dipakai Docker healthcheck. In
 | GET | `/api/v1/auth/saya` | ProfilResponse |
 | POST | `/api/v1/auth/ganti-password` | StatusResponse |
 
-## Data publik
+## Public data
 
-| Method | Path | Schema respons |
+| Method | Path | Response schema |
 |---|---|---|
 | GET | `/api/v1/beranda` | BerandaResponse |
 | GET | `/api/v1/capaian` | DaftarCapaianResponse |
@@ -53,11 +53,11 @@ GET /api/v1/health mengembalikan {"status":"ok"}, dipakai Docker healthcheck. In
 | GET | `/api/v1/validitas` | ValiditasResponse |
 | GET | `/api/v1/wilayah` | DaftarWilayah |
 
-GET bersifat publik (validitas membaca profil opsional); PUT /arah-baik khusus ADMIN, form arah_baik NAIK/TURUN dan menandai verifikasi. Filter wilayah/tahun harus memakai kode/parameter router; jangan mencampur seri antarwilayah. Daftar capaian memerlukan arah terverifikasi, sedangkan tracker detail menghitung progres baseline-target; [aturan analisis](aturan-analisis.md).
+GET is public (validitas reads an optional profile); PUT /arah-baik is ADMIN only, with the form arah_baik NAIK/TURUN, and it marks verification. Region/year filters must use the router's codes/parameters; do not mix series across regions. The achievement list needs a verified direction, while the detail tracker computes baseline-target progress; [analysis rules](aturan-analisis.md).
 
-## Analitik
+## Analytics
 
-| Method | Path | Schema respons |
+| Method | Path | Response schema |
 |---|---|---|
 | GET | `/api/v1/analitik/selisih/{id_indikator}` | SelisihResponse |
 | GET | `/api/v1/analitik/peringkat` | PeringkatResponse |
@@ -65,20 +65,20 @@ GET bersifat publik (validitas membaca profil opsional); PUT /arah-baik khusus A
 | GET | `/api/v1/analitik/multi` | MultiResponse |
 | GET | `/api/v1/analitik/korelasi` | KorelasiResponse |
 
-Multi memakai parameter ids berulang, maksimal empat. Korelasi memakai x/y; n < 4 disembunyikan, nonkausal. Gap pada indikator tanpa realisasi mengirim status/disclaimer dengan exclude_unset, bukan menambah semua field NULL. [Formula](aturan-analisis.md).
+Multi uses a repeated ids parameter, at most four. Correlation uses x/y; n < 4 is hidden, non-causal. Gap on an indicator without realization sends a status/disclaimer with exclude_unset, not adding all NULL fields. [Formulas](aturan-analisis.md).
 
-## Ekspor
+## Export
 
-| Method | Path | Schema respons |
+| Method | Path | Response schema |
 |---|---|---|
-| GET | `/api/v1/ekspor.csv` | unduhan |
-| GET | `/api/v1/ekspor.xlsx` | unduhan |
-| GET | `/api/v1/indikator/{id_indikator}/unduh.csv` | unduhan |
-| GET | `/api/v1/download/paket.zip` | unduhan |
+| GET | `/api/v1/ekspor.csv` | download |
+| GET | `/api/v1/ekspor.xlsx` | download |
+| GET | `/api/v1/indikator/{id_indikator}/unduh.csv` | download |
+| GET | `/api/v1/download/paket.zip` | download |
 
-## Administrasi
+## Administration
 
-| Method | Path | Schema respons |
+| Method | Path | Response schema |
 |---|---|---|
 | POST | `/api/v1/admin/pengguna` | PenggunaDibuatResponse |
 | GET | `/api/v1/admin/pengguna` | DaftarAkunResponse |
@@ -92,46 +92,46 @@ Multi memakai parameter ids berulang, maksimal empat. Korelasi memakai x/y; n < 
 | PUT | `/api/v1/admin/indikator/{id_indikator}` | StatusResponse |
 | DELETE | `/api/v1/admin/indikator/{id_indikator}` | StatusResponse |
 
-Semua rute ADMIN. Form create/update indikator memakai kategori/nomor yang konsisten dengan PK; PK tidak dapat diubah. Kosong pada angka opsional diparse sebagai None. Indikator bernilai tidak boleh dihapus. Akun dinonaktifkan, tidak dihapus; respons tidak memuat password_hash. VERIFIKATOR wajib wilayah 65, OPERATOR wajib wilayah penugasan.
+All routes are ADMIN. The indicator create/update form uses a category/number consistent with the PK; the PK cannot be changed. An empty optional number is parsed as None. An indicator that has values must not be deleted. Accounts are deactivated, not deleted; the response does not contain password_hash. A VERIFIKATOR must have region 65, an OPERATOR must have an assigned region.
 
-## Unggahan master
+## Master upload
 
-| Method | Path | Schema respons |
+| Method | Path | Response schema |
 |---|---|---|
 | POST | `/api/v1/admin/unggah/{unggahan_id}/setujui` | StatusResponse |
 | POST | `/api/v1/admin/unggah/{unggahan_id}/tolak` | StatusResponse |
 | GET | `/api/v1/admin/unggah` | RiwayatUnggahanResponse |
 | POST | `/api/v1/admin/unggah/pratinjau` | PratinjauResponse |
 
-Semua ADMIN. Multipart file .xlsx, maksimal default 30 MiB, format/signature diperiksa; galat dataset 422. Pratinjau mengarsipkan/checksum/diff, tidak memuat produksi. Setujui parse ulang dan validasi arsip; konflik 409, unggahan tidak menunggu 404; keputusan atomik. Tolak memerlukan alasan. Fakta ber-usulan_id dilindungi termasuk nilai identik; [ETL](etl.md).
+All ADMIN. Multipart .xlsx file, default maximum 30 MiB, format/signature checked; a dataset error is 422. The preview archives/checksums/diffs and does not load production. Approve re-parses and validates the archive; a conflict is 409, an upload that is not waiting is 404; the decision is atomic. Reject needs a reason. Facts with a usulan_id are protected, including identical values; [ETL](etl.md).
 
-## Usulan tunggal
+## Single proposal
 
-| Method | Path | Schema respons |
+| Method | Path | Response schema |
 |---|---|---|
 | GET | `/api/v1/admin/usulan` | DaftarUsulanResponse |
 | GET | `/api/v1/admin/usulan/{usulan_id}/bukti` | DaftarBuktiResponse |
 | GET | `/api/v1/admin/usulan/{usulan_id}/nilai-saat-ini` | NilaiSaatIniResponse |
-| GET | `/api/v1/admin/usulan/{usulan_id}/bukti/{bukti_id}` | unduhan |
+| GET | `/api/v1/admin/usulan/{usulan_id}/bukti/{bukti_id}` | download |
 | POST | `/api/v1/admin/usulan/{usulan_id}/verifikasi` | StatusResponse |
 | POST | `/api/v1/admin/usulan` | UsulanDibuatResponse |
 
-POST multipart: id_indikator, tahun, jenis realisasi/target, nilai, sumber, opsional periode/catatan/wilayah_kode, list bukti. ADMIN/OPERATOR boleh mengusulkan; operator tidak memilih wilayah lain. Bukti wajib, default maksimum 10 MiB per berkas; format PDF/JPEG/PNG/XLSX diverifikasi service. Angka/tahun/periode diperiksa sesuai periodisitas. GET/bukti untuk ADMIN/OPERATOR/VERIFIKATOR dengan akses objek; operator hanya miliknya. GET/nilai-saat-ini khusus VERIFIKATOR provinsi mengembalikan `nilai` dan `nilai_teks` dari fakta disetujui pada indikator, wilayah, tahun, jenis, dan periode yang sama persis; keduanya NULL bila belum ada. Verifikasi hanya VERIFIKATOR berwilayah 65, form status DISETUJUI/DITOLAK dan alasan penolakan, tidak diri sendiri; status/audit/satu fakta dalam satu transaksi.
+POST multipart: id_indikator, tahun, jenis realisasi/target, nilai, sumber, optional periode/catatan/wilayah_kode, a list of evidence. ADMIN/OPERATOR may propose; an operator does not choose another region. Evidence is required, default maximum 10 MiB per file; PDF/JPEG/PNG/XLSX formats are verified by the service. Number/year/period are checked according to the periodicity. GET/evidence for ADMIN/OPERATOR/VERIFIKATOR with object access; an operator only their own. GET/nilai-saat-ini is only for the provincial VERIFIKATOR and returns `nilai` and `nilai_teks` from the approved fact on exactly the same indicator, region, year, type, and period; both are NULL if none exists yet. Verification only by a VERIFIKATOR of region 65, with the form status DISETUJUI/DITOLAK and a rejection reason, not on one's own proposal; status/audit/one fact in a single transaction.
 
-## Usulan massal
+## Bulk proposal
 
-| Method | Path | Schema respons |
+| Method | Path | Response schema |
 |---|---|---|
-| GET | `/api/v1/usulan-massal/template` | unduhan |
+| GET | `/api/v1/usulan-massal/template` | download |
 | GET | `/api/v1/usulan-massal` | DaftarMassalResponse |
 | GET | `/api/v1/usulan-massal/{massal_id}` | DetailMassalResponse |
 | GET | `/api/v1/usulan-massal/{massal_id}/bukti` | DaftarBuktiMassalResponse |
-| GET | `/api/v1/usulan-massal/{massal_id}/bukti/{bukti_id}` | unduhan |
+| GET | `/api/v1/usulan-massal/{massal_id}/bukti/{bukti_id}` | download |
 | POST | `/api/v1/usulan-massal/{massal_id}/verifikasi` | StatusResponse |
 | POST | `/api/v1/usulan-massal` | MassalDibuatResponse |
 
-Template/POST hanya OPERATOR kabupaten/kota; operator provinsi ditolak 422 dan memakai usulan tunggal. Workbook Pemenuhan Data memakai sheet wilayah sendiri dan header konfigurasi bersama template/parser. Satu arsip, satu diff, satu keputusan, bukti wajib. ADMIN/OPERATOR/VERIFIKATOR boleh melihat sesuai objek; hanya VERIFIKATOR provinsi memutus. Isi tetap di arsip, diparse ulang saat keputusan dan diterapkan atomik, tidak fan-out ke usulan_nilai.
+The template/POST are only for a regency/city OPERATOR; a province operator is rejected with 422 and uses the single proposal. The Data Fulfillment (Pemenuhan Data) workbook uses its own region sheet and header configuration shared by the template/parser. One archive, one diff, one decision, evidence required. ADMIN/OPERATOR/VERIFIKATOR may view according to the object; only the provincial VERIFIKATOR decides. The content stays in the archive, is re-parsed at decision time and applied atomically, with no fan-out to usulan_nilai.
 
-## Referensi
+## References
 
-[Database](database.md), [arsitektur](architecture.md), [ETL](etl.md), [skenario peran](pengujian/skenario-operasional.md). Sumber kontrak: backend/app/routers/, schemas/, tests/api/test_kontrak.py dan test_kontrak_openapi.py. Galat HTTP memakai detail FastAPI; 404 objek tidak ada, 422 input/dataset salah, 409 konflik keadaan, selain 401/403/429 di atas.
+[Database](database.md), [architecture](architecture.md), [ETL](etl.md), [role scenarios](pengujian/skenario-operasional.md). Contract sources: backend/app/routers/, schemas/, tests/api/test_kontrak.py and test_kontrak_openapi.py. HTTP errors use the FastAPI detail; 404 object does not exist, 422 wrong input/dataset, 409 state conflict, in addition to the 401/403/429 above.

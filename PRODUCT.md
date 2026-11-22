@@ -1,37 +1,37 @@
-# Produk SEBATIK
+# SEBATIK Product
 
 <!-- impeccable:product-schema 1 -->
 
 ## Platform
 
-web. Antarmuka responsif untuk desktop/laptop dan browser seluler; bukan aplikasi native.
+web. A responsive interface for desktop/laptop and mobile browsers; not a native app.
 
 ## Users
 
-BPS Provinsi Kalimantan Utara dan pengelola indikator pembangunan. OPERATOR memasukkan nilai/bukti wilayah tugas; VERIFIKATOR provinsi menilai usulan; ADMIN mengelola akses/master/upload dan memantau audit. PENGUNJUNG membaca data disetujui tanpa akun. Peran/nama domain mengikuti source, bukan istilah PIC_TIM dari laporan lama.
+BPS Provinsi Kalimantan Utara and the managers of development indicators. An OPERATOR enters the values/evidence of their assigned region; a provincial VERIFIKATOR assesses proposals; an ADMIN manages access/master/uploads and monitors the audit. A VISITOR (PENGUNJUNG) reads approved data without an account. Role/domain names follow the source, not the term PIC_TIM from old reports.
 
 ## Product Purpose
 
-Memantau ketersediaan, metadata dan capaian indikator ISV (Indikator Sasaran Visi) serta IUP (Indikator Utama Pembangunan), agar pengguna dapat menelusuri angka, sumber, target dan mutu datanya. Nama panjang Sistem Evaluasi dan Basis Analitik Terpadu Indikator Kaltara; tagline Beranda Data Kalimantan Utara.
+Monitor the availability, metadata, and achievement of the ISV (Vision Target Indicators, Indikator Sasaran Visi) and IUP (Main Development Indicators, Indikator Utama Pembangunan) indicators, so that users can trace the numbers, sources, targets, and data quality. The long name is Sistem Evaluasi dan Basis Analitik Terpadu Indikator Kaltara; the tagline is Beranda Data Kalimantan Utara.
 
 ## Operating Context
 
-Master 86 indikator, provinsi 65 dan lima kabupaten/kota. Data berasal dari workbook/JSON terklasifikasi kantor dan metadata Buku 1 RPJPN–RPJPD 2025–2045. Sumber/berkas privat ditransfer melalui penyimpanan internal; publik tidak menerima identitas PIC.
+A master of 86 indicators, the province 65 and five regencies/cities. The data comes from the office's classified workbook/JSON and the metadata of Book 1 RPJPN–RPJPD 2025–2045. Private sources/files are transferred through internal storage; the public does not receive PIC identities.
 
-Operator → usulan dengan bukti → keputusan VERIFIKATOR provinsi → nilai publik. Admin melakukan Excel master → pratinjau → persetujuan. Keputusan atomik menjaga angka dan audit selaras; nilai usulan disetujui terlindungi dari unggahan master. SQLite pemasangan tunggal atau PostgreSQL deployment bersama; domain deployment tercatat di README.
+Operator → proposal with evidence → provincial VERIFIKATOR decision → public value. The admin does the master Excel → preview → approval. An atomic decision keeps the numbers and the audit in line; an approved proposal's value is protected from a master upload. A single-installation SQLite or a shared-deployment PostgreSQL; the deployment domain is recorded in the README.
 
 ## Capabilities and Constraints
 
-Beranda, explorer, capaian, insight, validitas, analitik dan ekspor. Capaian rasio memerlukan arah baik terverifikasi/target tahun sama; kosong bukan nol. Tracker baseline/target berbeda dari rasio capaian. Proxy ditandai, korelasi nonkausal n < 4 disembunyikan, laju linear bukan proyeksi resmi, riwayat hanya sejak pencatatan.
+Home, explorer, achievement, insight, validity, analytics, and export. A ratio achievement needs a verified good direction/a same-year target; empty is not zero. The baseline/target tracker is different from the achievement ratio. Proxies are marked, a non-causal correlation with n < 4 is hidden, a linear rate is not an official projection, and history only goes back to when recording began.
 
-Operator provinsi memakai usulan tunggal; massal Pemenuhan Data hanya kab/kota. Tidak ada UI koreksi arah baik saat ini, tersedia API admin. Akun memakai auth lokal bukan SSO; pembatas login memori per proses. Ketersediaan seri kab/kota bergantung data yang sudah diverifikasi.
+A provincial operator uses a single proposal; the bulk Data Fulfillment is only for regency/city. There is no UI to correct the good direction at the moment, an admin API is available. Accounts use local auth, not SSO; the login limiter is memory per process. The availability of regency/city series depends on the data that has been verified.
 
 ## Brand and Voice
 
-Nama mengambil Pulau Sebatik di Nunukan sebagai beranda negeri; motif kawung dan logo Kaltara/dayak/statistik merupakan aset incumbent. Bahasa antarmuka Indonesia; status dan penjelasan data wajib jelas, angka tidak diperindah dengan mengisi kekosongan. Sistem visual aktual didokumentasikan di [DESIGN](DESIGN.md), tidak ditetapkan ulang di sini.
+The name takes Sebatik Island in Nunukan as the front porch of the country; the kawung motif and the Kaltara/dayak/statistics logos are incumbent assets. The interface language is Indonesian; status and data explanations must be clear, and numbers are not beautified by filling in what is empty. The actual visual system is documented in [DESIGN](DESIGN.md), not redefined here.
 
-Komitmen arah (2026-10-19, keputusan pemilik): antarmuka mengikuti standar portal statistik pemerintah, dieksekusi lurus. Acuan mutunya SingStat (singstat.gov.sg) dan ONS (ons.gov.uk): data lebih dulu, pencarian menonjol, direktori topik, tampilan bersih dan lega. Hanya tema terang. Biru khas BPS dipertahankan; motif kawung/ombak tidak lagi menjadi bahasa visual.
+Direction commitment (2026-10-19, owner decision): the interface follows the standard of government statistics portals, executed straight. Its quality references are SingStat (singstat.gov.sg) and ONS (ons.gov.uk): data first, prominent search, a topic directory, a clean and airy look. Light theme only. The typical BPS blue is kept; the kawung/wave motifs are no longer the visual language.
 
 ## Evidence and Open Decisions
 
-Fakta diambil dari README, alur/peran service/router, fixture master, panduan pengguna/keterbatasan, aset Brand dan CSS; pencatatan ini telah disetujui dalam rencana standardisasi dokumentasi. SLA, kontak operasional/pelaporan, metrik keberhasilan terukur: diisi operator — belum ditetapkan.
+Facts are taken from the README, the service/router flows and roles, the master fixtures, the user guide/limitations, the Brand assets, and the CSS; this record was approved in the documentation standardization plan. SLA, operational/reporting contacts, measurable success metrics: to be filled in by the operator — not yet set.

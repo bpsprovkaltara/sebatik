@@ -1,71 +1,71 @@
-# Basis data SEBATIK
+# SEBATIK Database
 
 ## Overview
 
-Schema aplikasi dikelola backend/alembic/versions dan model backend/app/models/. SQLite untuk pemasangan tunggal; PostgreSQL 16 Compose/CI dengan psycopg. SQLAlchemy 2 (constraints >=2.0,<3) memakai Numeric(20,6); fakta dibaca float agar JSON angka tidak berubah menjadi string Decimal. SQLite staging dari src/etl/load/writer.py adalah schema legacy tersendiri, tidak boleh dipasang sebagai DB aplikasi.
+The app schema is managed by backend/alembic/versions and the models in backend/app/models/. SQLite for a single installation; PostgreSQL 16 in Compose/CI with psycopg. SQLAlchemy 2 (constraints >=2.0,<3) uses Numeric(20,6); facts are read as float so that JSON numbers do not turn into Decimal strings. The SQLite staging from src/etl/load/writer.py is a separate legacy schema and must not be installed as the app DB.
 
 ## Entity relationship diagram
 
 ```mermaid
 erDiagram
-  WILAYAH ||--o{ NILAI_INDIKATOR : wilayah
-  INDIKATOR ||--o{ NILAI_INDIKATOR : fakta
+  WILAYAH ||--o{ NILAI_INDIKATOR : region
+  INDIKATOR ||--o{ NILAI_INDIKATOR : fact
   INDIKATOR ||--o| METADATA_INDIKATOR : metadata
-  PENGGUNA ||--o{ USULAN_NILAI : mengusulkan
-  USULAN_NILAI ||--o{ BUKTI_DUKUNG : bukti
-  USULAN_NILAI ||--o{ NILAI_INDIKATOR : provenans
-  PENGGUNA ||--o{ USULAN_MASSAL : mengusulkan
-  USULAN_MASSAL ||--o{ USULAN_MASSAL_BUKTI : bukti
-  WILAYAH ||--o{ KETERSEDIAAN_WILAYAH : klaim
-  INDIKATOR ||--o{ SNAPSHOT_KETERSEDIAAN : riwayat
-  INDIKATOR ||--o{ PENUGASAN_PIC : privat
+  PENGGUNA ||--o{ USULAN_NILAI : proposes
+  USULAN_NILAI ||--o{ BUKTI_DUKUNG : evidence
+  USULAN_NILAI ||--o{ NILAI_INDIKATOR : provenance
+  PENGGUNA ||--o{ USULAN_MASSAL : proposes
+  USULAN_MASSAL ||--o{ USULAN_MASSAL_BUKTI : evidence
+  WILAYAH ||--o{ KETERSEDIAAN_WILAYAH : claim
+  INDIKATOR ||--o{ SNAPSHOT_KETERSEDIAAN : history
+  INDIKATOR ||--o{ PENUGASAN_PIC : private
 ```
 
 ## Tables
 
-| Tabel/model | Kunci dan fungsi |
+| Table/model | Keys and purpose |
 |---|---|
-| indikator / Indikator | PK id_indikator, master kategori/nomor/nama, klasifikasi, pemilik, proxy, sumber, arah/status, periodisitas/bulan_rilis |
-| metadata_indikator / MetadataIndikator | PK sekaligus FK indikator cascade; definisi, rumus mentah/LaTeX, interpretasi, halaman, penanda manual |
-| wilayah / Wilayah | PK kode; hierarki provinsi/kabupaten/kota |
-| nilai_indikator / NilaiIndikator | PK id; FK indikator/wilayah/usulan; tahun, jenis, periode, nilai/teks, sumber/status, waktu verifikasi/pembaruan |
-| ketersediaan_wilayah / KetersediaanWilayah | PK indikator + wilayah; klaim eksplisit tersedia/tidak tersedia, bukan inferensi angka |
-| pengguna / Pengguna | PK id, username unik, hash Argon2, peran/wilayah, aktif, harus_ganti_password |
-| usulan_nilai / UsulanNilai | PK id, FK indikator/pengguna/wilayah; angka, target/realisasi, periode, sumber, status, pengusul/verifikator |
-| bukti_dukung / BuktiDukung | PK id, FK usulan cascade; nama/path/MIME/ukuran/checksum; isi di filesystem |
-| usulan_massal / UsulanMassal | PK id; satu arsip/satu keputusan, wilayah/pengusul/verifikator, checksum, diff dan alasan |
-| usulan_massal_bukti / BuktiMassal | PK id, FK massal cascade; metadata berkas bukti |
-| unggahan_excel / UnggahanExcel | PK id; arsip/checksum/status/diff/pengunggah, persetujuan atau alasan/waktu penolakan |
-| log_perubahan / LogPerubahan | PK id; audit append-only field lama/baru/sumber/referensi |
-| log_aktivitas / LogAktivitas | PK id; audit administratif append-only |
-| snapshot_ketersediaan / SnapshotKetersediaan | PK indikator + tanggal_snapshot |
-| penugasan_pic / PenugasanPic | PK id, FK indikator cascade; nama PIC privat |
+| indikator / Indikator | PK id_indikator, master category/number/name, classification, owner, proxy, source, direction/status, periodicity/bulan_rilis |
+| metadata_indikator / MetadataIndikator | PK and also FK to indikator, cascade; definition, raw/LaTeX formula, interpretation, page, manual marker |
+| wilayah / Wilayah | PK code; province/regency/city hierarchy |
+| nilai_indikator / NilaiIndikator | PK id; FK indikator/wilayah/usulan; year, type, period, value/text, source/status, verification/update time |
+| ketersediaan_wilayah / KetersediaanWilayah | PK indicator + region; an explicit available/not-available claim, not an inference from numbers |
+| pengguna / Pengguna | PK id, unique username, Argon2 hash, role/region, active, harus_ganti_password |
+| usulan_nilai / UsulanNilai | PK id, FK indikator/pengguna/wilayah; number, target/realization, period, source, status, proposer/verifier |
+| bukti_dukung / BuktiDukung | PK id, FK usulan cascade; name/path/MIME/size/checksum; contents on the filesystem |
+| usulan_massal / UsulanMassal | PK id; one archive/one decision, region/proposer/verifier, checksum, diff, and reason |
+| usulan_massal_bukti / BuktiMassal | PK id, FK massal cascade; evidence file metadata |
+| unggahan_excel / UnggahanExcel | PK id; archive/checksum/status/diff/uploader, approval or rejection reason/time |
+| log_perubahan / LogPerubahan | PK id; append-only audit of old/new field/source/reference |
+| log_aktivitas / LogAktivitas | PK id; append-only administrative audit |
+| snapshot_ketersediaan / SnapshotKetersediaan | PK indicator + tanggal_snapshot |
+| penugasan_pic / PenugasanPic | PK id, FK indikator cascade; private PIC name |
 
-Lihat [kamus data](kamus-data.md) untuk istilah. Nama API lama opd_penanggung_jawab dan sumber_sheet dipertahankan dalam proyeksi kontrak, sedangkan kolom model adalah opd_pengampu dan sumber.
+See the [data dictionary](kamus-data.md) for terms. The old API names opd_penanggung_jawab and sumber_sheet are kept in the contract projection, while the model columns are opd_pengampu and sumber.
 
 ## Enums
 
-backend/app/models/enums.py adalah sumber: ADMIN/OPERATOR/VERIFIKATOR/PENGUNJUNG; MENUNGGU_VERIFIKASI/DISETUJUI/DITOLAK; jenis realisasi/target; NAIK/TURUN; TAHUNAN/SEMESTERAN/TRIWULANAN/BULANAN. Wilayah provinsi memakai konstanta KODE_PROVINSI=65, bukan NULL.
+backend/app/models/enums.py is the source: ADMIN/OPERATOR/VERIFIKATOR/PENGUNJUNG; MENUNGGU_VERIFIKASI/DISETUJUI/DITOLAK; realization/target type; NAIK/TURUN; TAHUNAN/SEMESTERAN/TRIWULANAN/BULANAN. The province uses the constant KODE_PROVINSI=65, not NULL.
 
 ## Indexing strategy
 
-Fakta tahunan unik melalui uq_nilai_indikator_tahunan pada (id_indikator,wilayah_kode,tahun,jenis) WHERE periode IS NULL. Fakta periodik unik melalui uq_nilai_indikator_periodik pada lima kolom termasuk periode WHERE periode IS NOT NULL. UNIQUE biasa dengan NULL akan membiarkan duplikat tahunan; kedua indeks wajib berlaku di SQLite/PostgreSQL.
+Annual facts are unique through uq_nilai_indikator_tahunan on (id_indikator,wilayah_kode,tahun,jenis) WHERE periode IS NULL. Periodic facts are unique through uq_nilai_indikator_periodik on five columns including periode WHERE periode IS NOT NULL. A plain UNIQUE with NULL would let annual duplicates through; both indexes must apply in SQLite/PostgreSQL.
 
-Indeks seri memakai indikator/wilayah/jenis/tahun; indeks tahun mencakup jenis/status; indeks usulan menjaga penelusuran provenans. Model juga mengindeks kategori/kelompok_makro/status indikator dan waktu audit. Jangan mengganti dengan satu indeks generik.
+The series index uses indicator/region/type/year; the year index covers type/status; the proposal index keeps provenance tracing. The model also indexes the indicator category/kelompok_makro/status and the audit time. Do not replace them with one generic index.
 
 ## Migrations
 
-| Revisi | Perubahan |
+| Revision | Change |
 |---|---|
-| 0001_baseline | Schema konsolidasi, constraint dan indeks |
-| 0002_seed_wilayah | Provinsi dan lima kabupaten/kota |
-| 0003_kode_sdgs_text | kode_sdgs menjadi Text |
-| 0004_usulan_massal | Usulan massal dan bukti |
-| 0005_periodisitas_indikator | periodisitas/bulan_rilis indikator |
-| 0006_penolakan_unggahan | Alasan dan waktu penolakan unggahan |
-| 0007_diperbarui_pada | Waktu pembaruan fakta, terpisah dari verifikasi |
+| 0001_baseline | Consolidated schema, constraints, and indexes |
+| 0002_seed_wilayah | Province and five regencies/cities |
+| 0003_kode_sdgs_text | kode_sdgs becomes Text |
+| 0004_usulan_massal | Bulk proposals and evidence |
+| 0005_periodisitas_indikator | Indicator periodicity/bulan_rilis |
+| 0006_penolakan_unggahan | Upload rejection reason and time |
+| 0007_diperbarui_pada | Fact update time, separate from verification |
 
-Nama revision ID dibaca dari berkas migrasi (nama berkas 0001_baseline_skema_konsolidasi.py dan 0003_perluas_kode_sdgs.py berbeda dari ID). Jalankan dari root:
+Revision ID names are read from the migration files (the file names 0001_baseline_skema_konsolidasi.py and 0003_perluas_kode_sdgs.py differ from the IDs). Run from the root:
 
 ```sh
 python -m alembic -c backend/alembic.ini current
@@ -73,7 +73,7 @@ python -m alembic -c backend/alembic.ini upgrade head
 python -m alembic -c backend/alembic.ini revision --autogenerate -m "uraian perubahan"
 ```
 
-Tinjau hasil autogenerate, gunakan batch_alter_table untuk perubahan SQLite; render_as_batch tidak memperbaiki operasi handwritten otomatis. CI menjalankan upgrade head/downgrade base pada PostgreSQL. Downgrade 0003 dapat menolak uraian SDGs panjang agar data tidak dipotong.
+Review the autogenerate result, use batch_alter_table for SQLite changes; render_as_batch does not automatically fix handwritten operations. CI runs upgrade head/downgrade base on PostgreSQL. The 0003 downgrade may refuse long SDGs descriptions so that data is not truncated.
 
 ## Seeding
 
@@ -87,23 +87,23 @@ python -m backend.app.cli perbarui-kelompok-makro
 python -m scripts.perbarui_rumus_latex
 ```
 
-Seed akun/wilayah idempoten dan tidak mengganti sandi lama; sandi baru ditampilkan sekali dan wajib diganti. Dua operator per wilayah berpola operator.<kode>.<1|2>. Seed indikator memakai fixture backend/app/data/indikator_seed.json, tidak sumber kantor; saat ini 86 indikator/metadata dan 665 fakta fixture, bukan angka jumlah data produksi. Fixture tidak menetapkan arah baik. Jalankan backfill periode/satuan setelah upgrade head (butuh revisi 0005). Kolom satuan/periodisitas/bulan rilis yang telah dipilih admin tidak ditimpa backfill/upload.
+The account/region seed is idempotent and does not replace old passwords; a new password is shown once and must be changed. Two operators per region follow the pattern operator.<code>.<1|2>. The indicator seed uses the fixture backend/app/data/indikator_seed.json, not the office source; at the moment 86 indicators/metadata and 665 fixture facts, not a count of production data. The fixture does not set the good direction. Run the period/unit backfill after upgrade head (needs revision 0005). The unit/periodicity/bulan rilis columns that an admin has chosen are not overwritten by the backfill/upload.
 
-## Aturan akses data
+## Data access rules
 
-Query melalui repository; router tidak SQL. Publik membaca nilai disetujui, operator dibatasi wilayah dan tidak memutus usulan sendiri. Keputusan usulan tunggal menulis tepat satu fakta dalam transaksi status/audit; massal satu keputusan untuk seluruh berkas. Loader melindungi fakta ber-usulan_id pada tahunan maupun periodik, termasuk angka identik, menjaga sumber/provenans.
+Queries go through repositories; routers have no SQL. The public reads approved values, an operator is limited to their region and does not decide their own proposal. A single proposal decision writes exactly one fact in a status/audit transaction; a bulk proposal is one decision for the whole file. The loader protects facts with a usulan_id, annual and periodic, including identical numbers, and keeps the source/provenance.
 
-periode NULL berarti tahunan; 1..N adalah urutan dalam periodisitas (semester 1–2, triwulan 1–4, bulan 1–12). Constraint DB membatasi 1–12; service memeriksa rentang sesuai periodisitas. NULL periodisitas berarti belum ditetapkan, diperlakukan tahunan; bukan pilihan admin eksplisit. Label diturunkan dari bulan_rilis atau nomor periode, tidak gabungan label yang disimpan.
+periode NULL means annual; 1..N is the order within the periodicity (semester 1–2, quarter 1–4, month 1–12). The DB constraint limits it to 1–12; the service checks the range according to the periodicity. A NULL periodicity means not yet set, treated as annual; it is not an explicit admin choice. The label is derived from bulan_rilis or the period number, not a combined label that is stored.
 
-Nilai tak berubah dilewati untuk menjaga waktu pembaruan; jumlah dimuat menghitung tulisan nyata. Nilai master parsial tidak berarti hapus fakta lama. PIC privat, hash password dan path berkas tidak boleh diserialisasi publik.
+Unchanged values are skipped to keep the update time; the loaded count counts real writes. A partial master value does not mean deleting an old fact. The private PIC, password hash, and file paths must not be serialized publicly.
 
 ## Migration notes
 
-Daftar legacy ISV-01 berbeda dari master ISV-001; jangan memetakan berdasarkan ID/nama secara asal. Skrip pemindahan membaca SQLite lama mode ro, menggabungkan kunci fakta alami dan provenans, menyelaraskan sequence PostgreSQL, membatalkan transaksi bila verifikasi gagal:
+The legacy list ISV-01 differs from the master ISV-001; do not map by ID/name carelessly. The transfer script reads the old SQLite in ro mode, merges the natural fact key and provenance, aligns the PostgreSQL sequences, and cancels the transaction if verification fails:
 
 ```sh
 python scripts/migrasi_ke_skema_target.py --periksa
 python scripts/migrasi_ke_skema_target.py --jalankan
 ```
 
-Backup dan persetujuan operator wajib sebelum langkah --jalankan; [operasional](operations.md). Arah yang tidak terbawa tetap belum terverifikasi; admin mengoreksi melalui PUT /api/v1/arah-baik/{id_indikator}. Rollback ke SQLite lama tidak menyalin penulisan baru PostgreSQL otomatis.
+A backup and operator approval are required before the --jalankan step; [operations](operations.md). A direction that did not carry over stays unverified; an admin corrects it through PUT /api/v1/arah-baik/{id_indikator}. A rollback to the old SQLite does not automatically copy new PostgreSQL writes.

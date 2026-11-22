@@ -1,48 +1,48 @@
 # Testing
 
-Fakta testing SEBATIK. Aturan universal (DB disposable, akun seragam, browser
-headless) ada di `TESTING.md` workspace dan tidak disalin di sini.
+SEBATIK testing facts. The universal rules (disposable DB, uniform accounts,
+headless browser) are in the workspace `TESTING.md` and are not copied here.
 
-## Perintah
+## Commands
 
-| Lingkup | Perintah |
+| Scope | Command |
 |---|---|
-| Backend unit/API/integrasi/skenario | `python -m pytest` |
-| Coverage seperti CI | `python -m pytest --cov=backend/app --cov=src --cov-fail-under=80` |
+| Backend unit/API/integration/scenarios | `python -m pytest` |
+| Coverage as in CI | `python -m pytest --cov=backend/app --cov=src --cov-fail-under=80` |
 | Frontend | `cd frontend && pnpm test` |
-| E2E browser (job CI `e2e`, tanpa visual) | `python -m pytest tests/e2e -v`, lihat [E2E lokal](pengujian/e2e-lokal.md) |
+| Browser E2E (CI job `e2e`, no visual) | `python -m pytest tests/e2e -v`, see [local E2E](pengujian/e2e-lokal.md) |
 
-## Basis data test
+## Test database
 
-- `tests/skenario` dan `tests/e2e` membangun satu templat SQLite per sesi
-  (`bangun_templat`, migrasi Alembic + benih) lalu menyalinnya ke berkas segar
-  per tes di `tmp_path` (`dunia_segar`). Tidak ada DB bersama yang ditulis.
-- CI menjalankan `alembic upgrade head`/`downgrade base` dan pytest pada
+- `tests/skenario` and `tests/e2e` build one SQLite template per session
+  (`bangun_templat`, Alembic migration + seed) and then copy it to a fresh file
+  per test in `tmp_path` (`dunia_segar`). No shared DB is written to.
+- CI runs `alembic upgrade head`/`downgrade base` and pytest on a
   PostgreSQL 16 service container.
-- Basis data dev diisi akun uji lewat `python -m backend.app.cli seed-dev`.
-  Perintah ini menolak `SEBATIK_ENVIRONMENT=production`, host non-lokal, dan
-  nama selain `sebatik`, `*_dev`, `*_test`.
+- The dev database is filled with test accounts through `python -m backend.app.cli seed-dev`.
+  This command rejects `SEBATIK_ENVIRONMENT=production`, non-local hosts, and
+  names other than `sebatik`, `*_dev`, `*_test`.
 
-## Akun uji
+## Test accounts
 
-Sumber tunggal: `backend/app/akun_uji.py`. Sandi semua akun `Test1234!`.
+Single source: `backend/app/akun_uji.py`. The password of every account is `Test1234!`.
 
-| Username | Peran | Wilayah | Untuk |
+| Username | Role | Region | For |
 |---|---|---|---|
-| `admin` | ADMIN | 65 | kelola akun, unggah master |
-| `verifikator` | VERIFIKATOR | 65 | memutus usulan |
-| `operator` | OPERATOR | 6501 Bulungan | mengirim usulan wilayah |
-| `operator2` | OPERATOR | 6502 Malinau | isolasi data antarwilayah |
-| `nonaktif` | OPERATOR, nonaktif | 6501 | login harus gagal |
-| `tanpaunit` | OPERATOR | tanpa wilayah | penolakan akses tanpa wilayah |
+| `admin` | ADMIN | 65 | manage accounts, upload the master |
+| `verifikator` | VERIFIKATOR | 65 | decide proposals |
+| `operator` | OPERATOR | 6501 Bulungan | submit region proposals |
+| `operator2` | OPERATOR | 6502 Malinau | data isolation between regions |
+| `nonaktif` | OPERATOR, inactive | 6501 | login must fail |
+| `tanpaunit` | OPERATOR | no region | rejecting access without a region |
 
-Benih skenario (`tests/skenario/benih.py`) menambah `admin2` dan
-`operator.65` (operator provinsi). Kontrak API di `tests/api/conftest.py`
-memakai fixture sendiri yang meniru nama akun `cli seed`.
+The scenario seed (`tests/skenario/benih.py`) adds `admin2` and
+`operator.65` (a province operator). The API contracts in `tests/api/conftest.py`
+use their own fixtures that mimic the account names of `cli seed`.
 
-## Skenario
+## Scenarios
 
-- [Katalog kasus batas](pengujian/katalog-kasus-batas.md), dipasangkan ke tes
-  lewat `@pytest.mark.kasus`.
-- [Skenario operasional/UAT](pengujian/skenario-operasional.md) per peran.
-- [E2E lokal](pengujian/e2e-lokal.md) dan regresi visual.
+- The [edge case catalog](pengujian/katalog-kasus-batas.md), paired with tests
+  through `@pytest.mark.kasus`.
+- The [operational/UAT scenarios](pengujian/skenario-operasional.md) per role.
+- [Local E2E](pengujian/e2e-lokal.md) and visual regression.

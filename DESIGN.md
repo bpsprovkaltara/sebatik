@@ -1,6 +1,6 @@
 ---
 name: SEBATIK
-description: Beranda Data Kalimantan Utara
+description: Beranda Data Kalimantan Utara (Kalimantan Utara Data Home)
 colors:
   primary: "#148FCC"
   primary-strong: "#0A5C8A"
@@ -62,46 +62,46 @@ components:
     padding: "0 16px"
 ---
 
-# Sistem desain SEBATIK
+# SEBATIK Design System
 
 ## Overview
 
-SEBATIK adalah portal statistik Kalimantan Utara untuk membaca indikator pembangunan dan menyelesaikan tugas operator, verifikator, serta admin. Arah visualnya bersih dan berorientasi data: pita biru BPS, pencarian jelas, direktori topik, angka yang mudah dipindai, dan permukaan putih dengan garis tipis. Hanya tema terang. [PRODUCT](PRODUCT.md) menjelaskan audiens, peran, dan aturan data.
+SEBATIK is the Kalimantan Utara statistics portal for reading development indicators and for finishing the tasks of operators, verifiers, and admins. Its visual direction is clean and data-oriented: a BPS blue band, clear search, a topic directory, numbers that are easy to scan, and white surfaces with thin lines. Light theme only. [PRODUCT](PRODUCT.md) explains the audience, roles, and data rules.
 
 ## Colors
 
-Token aktif lintas rute ada di [portal.css](frontend/src/portal.css); warna seri dan status ada di [tokens.js](frontend/src/tokens.js). Biru menandai identitas, tautan, aksi utama, dan fokus. Abu sejuk membentuk latar serta batas. Warna hijau, kuning, dan merah hanya menyatakan status capaian atau validasi; setiap warna status harus disertai teks. Kekosongan data ditulis “Belum tersedia”, tidak diubah menjadi nol.
+The active tokens across routes are in [portal.css](frontend/src/portal.css); series and status colors are in [tokens.js](frontend/src/tokens.js). Blue marks identity, links, the primary action, and focus. Cool gray forms the background and borders. Green, yellow, and red only state an achievement or validation status; every status color must come with text. An empty data value is written “Belum tersedia” (the UI string stays in Indonesian) and is not turned into zero.
 
-Grafik memakai enam warna seri berurutan dari tokens.js. Garis, label sumbu, tooltip, dan tabel penjelas memakai permukaan terang. Korelasi tetap diberi keterangan nonkausal; Pearson disembunyikan jika pasangan tahun kurang dari empat.
+Charts use six sequential series colors from tokens.js. Lines, axis labels, tooltips, and the explanatory tables use a light surface. A correlation keeps its non-causal note; Pearson is hidden if the year pairs are fewer than four.
 
 ## Typography
 
-Antarmuka memakai font sistem, dengan angka tabular agar kolom dan kartu metrik mudah dibandingkan. Judul utama Beranda ditulis langsung dalam Title Case pada JSX: “Data Indikator Pembangunan Kalimantan Utara”. Ukuran judul menggunakan clamp 2,25–3,5rem; judul bagian lebih kecil dan berjarak jelas dari isi. Label formulir terlihat, bukan hanya placeholder.
+The interface uses a system font, with tabular numbers so that columns and metric cards are easy to compare. The main Home title is written directly in Title Case in JSX: “Data Indikator Pembangunan Kalimantan Utara” (an Indonesian UI string). The title size uses clamp 2.25–3.5rem; section titles are smaller and clearly spaced from the content. Form labels are visible, not only placeholders.
 
 ## Layout
 
-Lebar isi umum maksimum 1200px dengan gutter `clamp(16px, 4vw, 40px)`. Bilah atas 72px. Beranda memakai pita biru, kotak cari, tautan tugas, angka terbaru, dan direktori topik. Rute lain memakai Shell dengan pita judul dan remah roti; Ruang Kerja memakai kepala ringkas. Desktop memakai kisi dan tabel bila sesuai; pada ponsel data panjang beralih ke kartu atau tabel bergulir yang dijelaskan dengan jelas. Tidak ada luapan halaman horizontal pada 320px dan 390px.
+The general content width is at most 1200px with a gutter of `clamp(16px, 4vw, 40px)`. The top bar is 72px. Home uses a blue band, a search box, task links, the latest numbers, and a topic directory. Other routes use the Shell with a title band and breadcrumbs; the Workspace (Ruang Kerja) uses a compact header. Desktop uses a grid and tables where suitable; on phones, long data switches to cards or a scrolling table that is clearly explained. There is no horizontal page overflow at 320px and 390px.
 
 ## Elevation & Depth
 
-Kartu dibedakan terutama oleh permukaan putih dan border 1px. Bayangan hanya dipakai bila diperlukan untuk fokus atau lapisan yang mengambang, seperti Dialog dan menu Combobox. Bidang biru tidak memakai ornamen ombak atau batik; ilustrasi Beranda adalah kontur wilayah dan titik data yang bersumber dari geometri wilayah.
+Cards are distinguished mainly by a white surface and a 1px border. Shadows are only used when needed for focus or floating layers, such as the Dialog and the Combobox menu. Blue areas do not use wave or batik ornaments; the Home illustration is the region contour and data points sourced from the region geometry.
 
 ## Shapes
 
-Radius umum 8px untuk kontrol dan 12px untuk kartu. Badge status boleh berbentuk pil karena memuat label singkat. Tabel memakai garis pemisah halus; tombol dan field utama memiliki tinggi sentuh minimal 44px. Outline fokus 3px biru dengan offset 2px tetap terlihat pada keyboard.
+The general radius is 8px for controls and 12px for cards. Status badges may be pill-shaped because they hold a short label. Tables use fine separator lines; buttons and main fields have a touch height of at least 44px. A 3px blue focus outline with a 2px offset stays visible on the keyboard.
 
 ## Components
 
-Shadcn menyediakan Field, Combobox, Card, Table, Dialog, AlertDialog, Sheet, ChartContainer, dan Tooltip. `VizPanel` menyatukan grafik, legenda, dan tabel data; grafik tidak berdiri tanpa teks penjelas. `LatestValueCard` menampilkan nilai, tahun, target tahun sama, dan kondisi kosong. Metadata dan keputusan verifikator memakai Dialog; bukti dibuka di tab baru. Persetujuan meminta pernyataan telah memeriksa data dan bukti, penolakan meminta alasan. Otorisasi peran dan wilayah tetap ditegakkan server.
+Shadcn provides Field, Combobox, Card, Table, Dialog, AlertDialog, Sheet, ChartContainer, and Tooltip. `VizPanel` unites the chart, legend, and data table; a chart does not stand without explanatory text. `LatestValueCard` shows the value, the year, the same-year target, and the empty state. Metadata and verifier decisions use a Dialog; evidence opens in a new tab. An approval asks for a statement that the data and evidence were checked, and a rejection asks for a reason. Role and region authorization is still enforced by the server.
 
-Halaman non-Beranda dimuat secara bertahap; fallback memuat kerangka Skeleton. Animasi masuk hanya berjalan saat pengguna tidak meminta reduced motion. Kontrol dan status harus tetap dapat dibaca tanpa animasi.
+Non-Home pages load progressively; the fallback loads a Skeleton frame. Entry animation only runs when the user has not asked for reduced motion. Controls and status must stay readable without animation.
 
 ## Do's and Don'ts
 
-- Gunakan label Indonesia yang menyebut tindakan dan keadaan secara jelas.
-- Pertahankan provenance, tahun, periode, satuan, dan sumber yang relevan di dekat angka.
-- Bedakan nol dari data kosong pada kartu, grafik, tabel, dan dialog.
-- Jangan menyimpulkan arah baik atau korelasi sebab-akibat tanpa dasar yang diverifikasi.
-- Jangan mengembalikan tema gelap, motif Ombak, SmartSelect, modal custom, atau token dekoratif dari desain lama.
+- Use Indonesian labels that name actions and states clearly.
+- Keep the relevant provenance, year, period, unit, and source near the number.
+- Tell zero apart from empty data on cards, charts, tables, and dialogs.
+- Do not infer a good direction or a cause-and-effect correlation without a verified basis.
+- Do not bring back the dark theme, the Ombak (wave) motif, SmartSelect, custom modals, or decorative tokens from the old design.
 
-Sumber implementasi: [Beranda](frontend/src/pages/HomePage.jsx), [gaya Beranda](frontend/src/pages/beranda.css), [kerangka](frontend/src/components/layout/Shell.jsx), [Ruang Kerja](frontend/src/pages/AdminPage.jsx), dan [pengembangan](docs/development.md).
+Implementation sources: [Home](frontend/src/pages/HomePage.jsx), [Home styles](frontend/src/pages/beranda.css), [shell](frontend/src/components/layout/Shell.jsx), [Workspace](frontend/src/pages/AdminPage.jsx), and [development](docs/development.md).

@@ -1,27 +1,27 @@
-# Aturan analisis indikator
+# Indicator analysis rules
 
-## Capaian dan kekosongan
+## Achievement and emptiness
 
-Sumber: backend/app/services/capaian.py dan repository nilai. Capaian rasio memakai realisasi terakhir teramati dan target tahun/wilayah yang sama, serta arah_baik terverifikasi. Kekurangan salah satu menghasilkan persentase NULL dan BELUM_ADA_DATA, bukan 0%.
+Source: backend/app/services/capaian.py and the value repository. The ratio achievement uses the latest observed realization and the target of the same year/region, plus a verified arah_baik (good direction). A lack of either gives a NULL percentage and BELUM_ADA_DATA, not 0%.
 
-- NAIK: realisasi / target × 100; target nol membuat hasil tidak terdefinisi.
-- TURUN: target / realisasi × 100; realisasi nol membuat hasil tidak terdefinisi.
-- TERCAPAI ≥100%; MENDEKATI ≥90% dan <100%; lainnya PERLU_PERHATIAN. Status memakai hasil sebelum pembulatan; persentase dua desimal.
+- NAIK (up): realization / target × 100; a zero target makes the result undefined.
+- TURUN (down): target / realization × 100; a zero realization makes the result undefined.
+- TERCAPAI (achieved) ≥100%; MENDEKATI (approaching) ≥90% and <100%; anything else is PERLU_PERHATIAN (needs attention). The status uses the result before rounding; the percentage has two decimals.
 
-Fixture backend/app/data/indikator_seed.json tidak menetapkan arah baik. Heuristik legacy src/etl/arah_baik.py menetapkan arah_baik_terverifikasi=0. Klaim lama semua arah heuristik aktif tidak berlaku. Jumlah arah kosong diperiksa pada DB aktual, bukan angka sesi migrasi lama.
+The fixture backend/app/data/indikator_seed.json does not set the good direction. The legacy heuristic src/etl/arah_baik.py sets arah_baik_terverifikasi=0. The old claim that all heuristic directions are active no longer applies. The number of empty directions is checked on the actual DB, not a number from an old migration session.
 
-## Progres, periode dan provenans
+## Progress, periods, and provenance
 
-Progres tracker terpisah dari capaian rasio: (sekarang − baseline) / (target − baseline) × 100, dijepit 0–100. Baseline sama target memberi 100 hanya jika sekarang juga sama; lainnya NULL. Detail dapat menentukan arah dari target terhadap baseline; jangan menyamakan arah itu dengan arah_baik_terverifikasi daftar capaian.
+The tracker progress is separate from the ratio achievement: (now − baseline) / (target − baseline) × 100, clamped to 0–100. A baseline equal to the target gives 100 only if now is also equal; otherwise NULL. The detail may decide the direction from the target relative to the baseline; do not equate that direction with the achievement list's arah_baik_terverifikasi.
 
-Periode terbaru disetujui menjadi tampilan tahunan melalui repository/service; label dihitung dari periodisitas/bulan rilis. Seri teramati dipakai analisis agar pengisi celah tidak dihitung sebagai observasi baru. Pengisi membawa tahun_asal tanpa menulis fakta sintetis ke DB. Proxy tetap ditandai, tidak dianggap sama indikator asli.
+The latest approved period becomes the annual view through the repository/service; the label is computed from the periodicity/release month. Observed series are used for analysis so that gap fillers are not counted as new observations. A filler carries tahun_asal (source year) without writing a synthetic fact to the DB. A proxy stays marked and is not treated as the same as the real indicator.
 
-## Analitik dan batas interpretasi
+## Analytics and interpretation limits
 
-Sumber backend/app/services/analitik.py dan nilai.py. Selisih tahunan/peringkat mempertimbangkan NAIK/TURUN. Gap target 2029/2045, laju historis dan kebutuhan laju merupakan aritmetika/ekstrapolasi linear, bukan proyeksi resmi atau bukti kausal. Kebutuhan per tahun tidak tersedia bila horizon lewat/input belum lengkap.
+Source backend/app/services/analitik.py and nilai.py. The annual difference/ranking considers NAIK/TURUN. The 2029/2045 target gap, the historical rate, and the required rate are arithmetic/linear extrapolation, not an official projection or causal proof. The per-year requirement is not available if the horizon has passed/the input is incomplete.
 
-Multi-seri maksimal empat indikator (lebih ditolak 422). Pearson mencocokkan tahun, disembunyikan bila n < 4 atau variasi tidak memadai, selalu membawa peringatan korelasi bukan sebab-akibat. Disclaimer wajib tetap terlihat di UI/ekspor.
+Multi-series is at most four indicators (more is rejected with 422). Pearson matches years, is hidden if n < 4 or the variation is inadequate, and always carries the warning that correlation is not cause and effect. The mandatory disclaimer must stay visible in the UI/export.
 
-## Ketersediaan dan riwayat
+## Availability and history
 
-Ketersediaan dan keberadaan fakta berbeda: ketersediaan_wilayah memuat klaim eksplisit operator, termasuk sudah diperiksa namun tidak tersedia. snapshot_ketersediaan menyimpan status per tanggal sejak dibuat; jangan mengarang riwayat sebelumnya. PIC tidak boleh masuk serialisasi/ekspor publik. [Kamus data](kamus-data.md), [ETL](etl.md), [keterbatasan](keterbatasan.md).
+Availability and the existence of a fact are different: ketersediaan_wilayah holds an explicit operator claim, including already checked but not available. snapshot_ketersediaan stores the status per date since it was created; do not invent earlier history. The PIC must not enter public serialization/export. [Data dictionary](kamus-data.md), [ETL](etl.md), [limitations](keterbatasan.md).
