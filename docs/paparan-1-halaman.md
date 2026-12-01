@@ -1,25 +1,24 @@
-# SEBATIK: Dari Pencarian Manual ke Pemantauan Satu Layar
+# SEBATIK: From manual searches to a single monitoring screen
 
-## Masalah
+## Problem
 
-Data 86 indikator ISV-IUP tersebar dalam lima sheet dengan header bertingkat, angka bertipe teks, nama berbeda, dan banyak kekosongan. Menjawab pertanyaan sederhana seperti “indikator mana yang belum memiliki data?” sebelumnya memerlukan pemeriksaan dan penyaringan Excel secara manual.
+Data for 86 ISV–IUP indicators spans five sheets with multi-level headers, numbers stored as text, inconsistent names and many gaps. Questions such as which indicators lack data previously required manual Excel inspection and filtering.
 
-## Yang dibangun
+## What was built
 
-SEBATIK menyatukan sumber tersebut ke basis data yang dapat ditelusuri, menampilkan ketersediaan, capaian, metadata, tren, target, dan beban Tim PJK. Sistem menyediakan unggah Excel dengan pratinjau, form usulan nilai dan verifikasi, audit log, autentikasi berbasis peran, serta paket unduhan data.
+SEBATIK consolidates the sources into a searchable database and presents availability, achievement, metadata, trends, targets and team workload. It provides Excel upload with preview, value proposals and verification, an audit log, role-based authentication and data downloads.
 
-## Perubahan proses
+## Process change
 
-**Sebelum:** membuka beberapa sheet, memahami struktur, menyaring status, dan memeriksa tahun satu per satu.
-**Sesudah:** daftar indikator rawan dan filter ketersediaan tersedia sekali klik. Tidak dicantumkan angka penghematan waktu yang belum pernah diukur; pengukuran baseline dan waktu penggunaan nyata disarankan pada uji coba operasional.
+Previously, users opened multiple sheets, interpreted their structure and filtered each year. The dashboard now provides availability filters and lists of indicators needing attention. Time savings have not been measured; establish a baseline and measure actual use during an operational pilot.
 
-## Angka historis ekstraksi awal
+## Historical initial extraction
 
-- 86 indikator: 10 ISV dan 76 IUP.
-- 666 fakta nilai unik pada ETL awal.
-- 42 indikator belum memiliki satu pun realisasi pada sumber awal.
-- 64 metadata cocok otomatis dengan Buku 1; sisanya memerlukan fallback/review.
+- 86 indicators: 10 ISV and 76 IUP.
+- 666 unique value facts in the initial ETL.
+- 42 indicators without actual values in the initial source.
+- 64 metadata entries matched automatically against Buku 1; the remainder needed fallback or review.
 
-## Keberlanjutan
+## Sustainability
 
-Tetapkan admin data, verifikator tingkat provinsi (wilayah 65), operator per wilayah, jadwal pembaruan, verifikasi `arah_baik`, pemeriksaan proxy, backup DB beserta bukti/arsip, uji pemulihan dan evaluasi SSO bila diperluas. Angka ekstraksi awal di atas adalah historis, bukan hasil pemeriksaan ulang data produksi saat ini.
+Appoint a data administrator, province verifier for area 65 and operators per area. Set an update schedule, verify `arah_baik` and proxies, back up the database and evidence/archive files, test restoration and evaluate SSO before expansion. The initial extraction figures are historical and are not a fresh production check.

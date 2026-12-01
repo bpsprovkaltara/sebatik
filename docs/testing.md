@@ -1,56 +1,37 @@
 # Testing
 
-Fakta testing SEBATIK. Aturan universal (DB disposable, akun seragam, browser
-headless) ada di `TESTING.md` workspace dan tidak disalin di sini.
+These are SEBATIK-specific testing facts. Workspace-wide rules are in `../../TESTING.md`.
 
-## Perintah
+## Commands
 
-| Lingkup | Perintah |
+| Scope | Command |
 |---|---|
-| Backend unit/API/integrasi/skenario | `python -m pytest` |
-| Coverage seperti CI | `python -m pytest --cov=backend/app --cov=src --cov-fail-under=80` |
+| Backend unit, API, integration and scenarios | `python -m pytest` |
+| CI coverage | `python -m pytest --cov=backend/app --cov=src --cov-fail-under=80` |
 | Frontend | `cd frontend && bun run test` |
-| E2E browser (job CI `e2e`, tanpa visual) | `scripts/browser-slot.sh python -m pytest tests/e2e -v`, lihat [E2E lokal](pengujian/e2e-lokal.md) |
+| Browser E2E, excluding visual regression | `python -m pytest tests/e2e -v`; see [local E2E](pengujian/e2e-lokal.md) |
 
-## Basis data test
+## Test database
 
-- `tests/skenario` dan `tests/e2e` membangun satu templat SQLite per sesi
-  (`bangun_templat`, migrasi Alembic + benih) lalu menyalinnya ke berkas segar
-  per tes di `tmp_path` (`dunia_segar`). Tidak ada DB bersama yang ditulis.
-- CI menjalankan `alembic upgrade head`/`downgrade base` dan pytest pada
-  PostgreSQL 16 service container.
-- Basis data dev diisi akun uji lewat `python -m backend.app.cli seed-dev`.
-  Perintah ini menolak `SEBATIK_ENVIRONMENT=production`, host non-lokal, dan
-  nama selain `sebatik`, `*_dev`, `*_test`.
+Scenario and E2E tests build a session SQLite template (`bangun_templat`, Alembic migrations and seed), then copy it into a fresh `tmp_path` per test (`dunia_segar`). CI also runs migrations and tests with PostgreSQL 16. `python -m backend.app.cli seed-dev` seeds a development database and rejects production, non-local hosts and names other than `sebatik`, `*_dev` and `*_test`.
 
-## Akun uji
+## Test accounts
 
-Sumber tunggal: `backend/app/akun_uji.py`. Sandi semua akun `Test1234!`.
+The source of truth is `backend/app/akun_uji.py`; the shared test password is `Test1234!`.
 
-| Username | Peran | Wilayah | Untuk |
+| Username | Role | Area | Purpose |
 |---|---|---|---|
-| `admin` | ADMIN | 65 | kelola akun, unggah master |
-| `verifikator` | VERIFIKATOR | 65 | memutus usulan |
-| `operator` | OPERATOR | 6501 Bulungan | mengirim usulan wilayah |
-| `operator2` | OPERATOR | 6502 Malinau | isolasi data antarwilayah |
-| `nonaktif` | OPERATOR, nonaktif | 6501 | login harus gagal |
-| `tanpaunit` | OPERATOR | tanpa wilayah | penolakan akses tanpa wilayah |
+| `admin` | ADMIN | 65 | Accounts and master upload |
+| `verifikator` | VERIFIKATOR | 65 | Proposal decisions |
+| `operator` | OPERATOR | 6501 Bulungan | Area proposals |
+| `operator2` | OPERATOR | 6502 Malinau | Cross-area isolation |
+| `nonaktif` | OPERATOR, disabled | 6501 | Login rejection |
+| `tanpaunit` | OPERATOR | No area | Access rejection |
 
-Benih skenario (`tests/skenario/benih.py`) menambah `admin2` dan
-`operator.65` (operator provinsi). Kontrak API di `tests/api/conftest.py`
-memakai fixture sendiri yang meniru nama akun `cli seed`.
+Scenario seeds also add `admin2` and `operator.65`; API contract tests provide their own fixtures.
 
-## Profil lane
+## Scenarios
 
-Sebatik adalah FastAPI dengan SPA React (`TESTING.md` §9). Bobot utama test ada di pytest terhadap API, integrasi, dan skenario operasional dengan SQLite per sesi. Lane browser (`tests/e2e`) hanya untuk smoke matriks peran dan beberapa journey UI, lewat pytest-playwright. Test baru untuk logika, kontrak API, atau otorisasi masuk ke pytest API, bukan ke E2E. Lane browser memakai satu browser per sesi pytest dan satu context per tes, tanpa xdist (`TESTING.md` §5e).
-
-## Skenario
-
-- [Katalog kasus batas](pengujian/katalog-kasus-batas.md), dipasangkan ke tes
-  lewat `@pytest.mark.kasus`.
-- [Skenario operasional/UAT](pengujian/skenario-operasional.md) per peran.
-- [E2E lokal](pengujian/e2e-lokal.md) dan regresi visual.
-
-## Skill verifikasi
-
-[verify-sebatik](../.claude/skills/verify-sebatik/SKILL.md) dan [peta fitur](../.claude/skills/verify-sebatik/features/README.md) memakai fixture E2E terisolasi. Helper utama membuktikan pengiriman usulan dan baris database uji; alur lain tersedia lewat skenario E2E pada peta.
+- [Edge-case catalogue](pengujian/katalog-kasus-batas.md), linked to `@pytest.mark.kasus` tests.
+- [Operational and UAT scenarios](pengujian/skenario-operasional.md), organized by role.
+- [Local E2E](pengujian/e2e-lokal.md) and visual regression.

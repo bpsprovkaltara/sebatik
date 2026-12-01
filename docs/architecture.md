@@ -1,95 +1,90 @@
-# Arsitektur SEBATIK
+# SEBATIK architecture
 
-## Prinsip
+## Principles
 
-Satu dimensi indikator master, satu tabel fakta nilai, pemisahan HTTP → bisnis → query → ORM. Dataset/usulan melewati validasi dan keputusan eksplisit sebelum publikasi. Tidak ada migrasi saat modul diimpor.
+A single master indicator dimension and value-fact table support the HTTP → business → query → ORM separation. Datasets and proposals require validation and an explicit decision before publication. Imports never run migrations.
 
 ## Tech stack
 
-FastAPI, SQLAlchemy 2, Alembic, SQLite lokal/PostgreSQL 16 Compose/CI; openpyxl/pdfplumber pada zona sumber. React 19.2.8, Vite 8.2.2, Recharts 3.10.1, React Router 7.18.2 HashRouter, Tailwind 3.4.19, KaTeX 0.18.4 dari frontend/bun.lock. Python memakai constraints requirements.txt, bukan resolved lock. [Stack lengkap](../README.md#teknologi).
+FastAPI, SQLAlchemy 2 and Alembic support local SQLite and PostgreSQL 16 in Compose/CI. Source processing uses openpyxl and pdfplumber. `frontend/bun.lock` resolves React 19.2.8, Vite 8.2.2, Recharts 3.10.1, React Router 7.18.2 with HashRouter, Tailwind 3.4.19 and KaTeX 0.18.4. Python `requirements.txt` contains constraints rather than resolved versions.
 
 ## System context
 
 ```mermaid
 flowchart LR
-  P[Pengunjung] --> WEB[React SPA]
-  O[Operator wilayah] --> WEB
-  V[Verifikator provinsi / Admin] --> WEB
-  WEB --> API[FastAPI /api/v1]
-  API --> DB[(SQLite lokal / PostgreSQL 16)]
-  API --> F[Bukti dan arsip dalam volume]
-  X[Excel / JSON terklasifikasi] --> ETL[Validasi dataset / pratinjau]
+  Visitor --> Web[React SPA]
+  Operator --> Web
+  Verifier[Province verifier / administrator] --> Web
+  Web --> API[FastAPI /api/v1]
+  API --> DB[(SQLite / PostgreSQL 16)]
+  API --> Files[Evidence and archives]
+  Excel[Excel / classified JSON] --> ETL[Dataset validation and preview]
   ETL --> API
-  PDF[PDF metadata] --> Z[Zona sumber dan pemeriksaan manual]
-  DB --> B[pg_dump / backup SQLite]
+  PDF[Metadata PDF] --> Source[Source zone and manual review]
+  DB --> Backup[Database backup]
 ```
 
-Cloudflare HTTPS → proxy Coolify → jaringan Docker → aplikasi adalah deployment berdomain yang tercatat. Frontend produksi hasil Vite disajikan FastAPI; Vite dev 5173 mem-proxy /api ke Uvicorn 8000. PDF/SQLite staging tidak menggantikan schema Alembic.
+The documented domain deployment uses Cloudflare HTTPS, a Coolify proxy and Docker networking. FastAPI serves the production Vite build; Vite development on 5173 proxies `/api` to Uvicorn on 8000. PDF and SQLite staging do not replace the Alembic schema.
 
-## Struktur dan lapisan
+## Structure and layers
 
-| Path | Tanggung jawab |
+| Path | Responsibility |
 |---|---|
-| backend/app/main.py | create_app, middleware, handler, router, mount frontend |
-| backend/app/config.py | Settings, konfigurasi SEBATIK_* |
-| backend/app/routers/, schemas/ | HTTP tipis, response_model Pydantic per domain |
-| backend/app/services/ | Bisnis, muatan, Penolakan tanpa FastAPI |
-| backend/app/repositories/, models/ | Query ORM, model konsolidasi |
-| backend/app/deps.py, security.py, middleware.py | Sesi, profil/peran, JWT/Argon2, header |
-| backend/app/cli.py, backend/alembic/ | Seed, pemeriksaan, backfill, migrasi |
-| src/etl/ | Extract/transform/load staging, konfigurasi, dataset JSON, metadata |
-| frontend/src/ | App.jsx router; api, pages, components, context, hooks, lib, ui, tokens, Brand, styles |
-| scripts/, tools/ | Dataset, pemindahan legacy, backup, metadata/rumus, diagram; import klasifikasi |
-| tests/ | Unit, API, integrasi, skenario, ETL, E2E manual |
+| `backend/app/main.py`, `config.py` | Application assembly, middleware and settings |
+| `backend/app/routers/`, `schemas/` | Thin HTTP and per-domain response models |
+| `backend/app/services/` | Business behavior independent of FastAPI |
+| `backend/app/repositories/`, `models/` | ORM queries and models |
+| `backend/app/deps.py`, `security.py`, `middleware.py` | Sessions, roles, JWT/Argon2 and headers |
+| `backend/app/cli.py`, `backend/alembic/` | Seeds, checks, backfills and migrations |
+| `src/etl/` | Staging extraction, transformation, loading and metadata |
+| `frontend/src/` | Router, API client, pages, UI and styles |
+| `scripts/`, `tools/`, `tests/` | Data operations, transformations and verification |
 
-Arah normal `routers → services → repositories → models`. Loader ETL/CLI mengakses session/model/repository untuk transaksi; pengecualian itu tidak melonggarkan router. Halaman memakai api/endpoints.js, tanpa fetch sendiri. Rute dikonsolidasikan di frontend/src/lib/rute.js; redirect hash lama dipertahankan.
+The usual direction is `routers → services → repositories → models`. ETL and CLI loaders access sessions and models for their own transactions; this exception does not relax router boundaries. Pages use `api/endpoints.js`; routes are centralized in `frontend/src/lib/rute.js` with legacy hash redirects.
 
-## Aliran request
+## Request flow
 
 ```mermaid
 sequenceDiagram
-  participant O as Operator wilayah
-  participant H as Router/dependency
+  participant O as Area operator
+  participant H as Router and dependency
   participant S as Service
   participant D as Database
-  participant V as Verifikator/Admin
-  O->>H: Login, ganti sandi, usulan + bukti
-  H->>S: Profil aktif dan wilayah tervalidasi
-  S->>D: Usulan MENUNGGU_VERIFIKASI + bukti
-  V->>H: Keputusan, alasan bila ditolak
-  H->>S: Peran dan larangan verifikasi diri
-  S->>D: Satu transaksi status + audit + fakta jika setuju
-  D-->>S: Commit atau rollback seluruh transaksi
+  participant V as Verifier
+  O->>H: Login and submit proposal with evidence
+  H->>S: Validate active profile and area
+  S->>D: Store pending proposal and evidence
+  V->>H: Decision and rejection reason
+  H->>S: Check role and self-verification prohibition
+  S->>D: Atomic status, audit and approved fact
 ```
 
-Usulan tunggal disetujui memperbarui satu fakta; penolakan tidak mengubah nilai publik. Usulan massal kabupaten/kota tetap satu berkas/satu keputusan; nilainya diparse ulang saat keputusan dan perubahan atomik. Operator provinsi memakai usulan tunggal. Admin upload: Excel → dataset tervalidasi → diff → persetujuan; fakta ber-usulan_id dilindungi bahkan jika angka sama.
+An approved individual proposal updates one fact; rejection does not change public values. District/city bulk files have one decision and are reparsed atomically. Province operators use individual proposals. Admin upload validates a dataset, presents a diff and requires approval; facts with `usulan_id` are protected.
 
-## Model keamanan
+## Security model
 
-Peran ADMIN, OPERATOR, VERIFIKATOR, PENGUNJUNG. Operator terbatas wilayahnya; verifikator berwilayah 65 dan tidak boleh memutus usulan sendiri. Pembacaan profil/token terpisah dari otorisasi; akun nonaktif ditolak, kewajiban ganti sandi membatasi akses istimewa.
+Roles are ADMIN, OPERATOR, VERIFIKATOR and PENGUNJUNG. Operators are area-scoped; verifiers belong to area 65 and cannot decide their own proposals. Disabled accounts are rejected and required password changes restrict privileged access.
 
-Token akses Bearer TTL 2 jam disimpan frontend dalam localStorage; refresh 24 jam di cookie httpOnly, SameSite strict, secure produksi, path /api/v1/auth. Klien menyegarkan sekali saat 401; keluarSesi menghapus cookie. Rotasi menerima kunci lama. Pembatas login masih memori per proses, belum terdistribusi.
+Bearer access tokens last two hours; refresh cookies last 24 hours and are HTTP-only, SameSite strict, production-secure and scoped to `/api/v1/auth`. The client refreshes once on 401; logout clears the cookie. Key rotation accepts configured old keys. Login throttling is process-local. PIC data stays private; evidence and archives use filesystem checksums and source data/secrets stay out of Git. See [API](api.md) and [operations](operations.md).
 
-PIC privat tidak diekspos publik. Bukti/arsip di filesystem ber-checksum; rahasia/data sumber tidak ikut Git. [API](api.md), [operasional](operations.md).
+## External integrations
 
-## Integrasi eksternal
+Office Excel, PDF and JSON files are not network dependencies for API requests; fonts are bundled locally. Coolify and Cloudflare provide domain, HTTPS and proxy services. Trust forwarded headers only when application access is restricted to controlled proxies.
 
-Excel/PDF/JSON kantor tidak menjadi dependensi jaringan endpoint. Font dibundel lokal. Coolify/Cloudflare mengelola domain, HTTPS/proxy. Forwarded headers hanya dipercaya bila akses ke aplikasi benar-benar dibatasi pada proxy yang dikendalikan.
+## Lint contract
 
-## Kontrak lint
-
-tests/unit/test_arsitektur.py menjaga router tanpa select, loop dan dict respons besar (>5 kunci), service tanpa FastAPI, SQL text hanya di repository dengan pengecualian model schema yang diizinkan tes, serta service domain. tests/api/test_kontrak_openapi.py menjaga response_model JSON berupa komponen bernama. Ruff/mypy/ESLint melengkapi [CI](development.md#testing).
+`tests/unit/test_arsitektur.py` checks router, service and SQL layering; `tests/api/test_kontrak_openapi.py` checks named JSON response models. Ruff, mypy and ESLint supplement these tests; see [testing](development.md#testing).
 
 ## Design decisions
 
-- Daftar ETL dua digit berbeda dari master tiga digit; aplikasi memilih 86 ID master ISV-001/IUP-001. Legacy tetap zona sumber/staging, tidak mengganti DB aplikasi.
-- Enam tabel fakta lama menjadi nilai_indikator; provinsi eksplisit 65, dua indeks unik parsial untuk tahunan/periodik.
-- Arah baik harus diverifikasi untuk capaian; fixture seed tidak mengisinya.
-- Tes kontrak punya fixture sendiri agar tanpa sumber kantor tetap bermakna. CI PostgreSQL sungguhan diperlukan untuk panjang kolom/sequence.
-- kode_sdgs berupa Text agar uraian panjang utuh; downgrade dapat gagal bila melebihi batas lama.
+- Legacy ETL two-digit IDs differ from the 86 three-digit master IDs; staging does not replace the application database.
+- Legacy fact tables converge on `nilai_indikator`, with province area 65 and partial unique indexes for annual and periodic values.
+- Achievement requires verified direction; the seed does not set it.
+- Contract tests use independent fixtures; PostgreSQL CI covers behavior such as column lengths and sequences.
+- `kode_sdgs` is Text to preserve long descriptions; downgrade may fail if data exceeds the old limit.
 
-Belum ada ADR bernomor di repo. Temuan/rencana lama disimpan identik di arsip workspace; keputusan berlaku dicatat di sini dan [database](database.md).
+No numbered ADR exists in this revision; older plans and findings are archived in the workspace. See [database](database.md).
 
-## Pengecualian
+## Exceptions
 
-Diagram PNG lama di images/diagram-sistem/ dipertahankan sebagai ilustrasi historis; dibuat sebelum perubahan PostgreSQL/periode. Diagram Mermaid dan schema source di sini/database menjadi rujukan aktual.
+Older PNG system diagrams under `images/diagram-sistem/` are historical illustrations predating PostgreSQL and period changes. The Mermaid diagram and current schema are authoritative.

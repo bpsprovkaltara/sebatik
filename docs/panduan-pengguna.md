@@ -1,66 +1,53 @@
-# Panduan Pengguna SEBATIK
+# SEBATIK user guide
 
-## 1. Memantau ketersediaan
+## 1. Monitor availability
 
-Buka **Beranda** dan **Indikator** untuk memantau ketersediaan, cakupan wilayah, metadata dan proxy. Pilih wilayah/tahun serta filter yang tersedia pada halaman. Tangkapan di bawah merupakan ilustrasi versi terdahulu; label navigasi aktual mengikuti aplikasi.
+Open **Beranda** and **Indikator** to inspect availability, area coverage, metadata and proxies. Select an area, year and available filters. The screenshots illustrate an earlier version; the current application determines navigation labels.
 
-![Halaman ketersediaan](images/01-ketersediaan.png)
+![Availability page](images/01-ketersediaan.png)
 
-## 2. Melihat capaian
+## 2. View achievement
 
-Buka **Capaian**, pilih indikator, wilayah dan tahun yang tersedia. Detail menampilkan realisasi, baseline, target 2029/2045, progres dan metadata; detail indikator menyediakan tabel/unduhan. Capaian rasio dan progres tracker adalah ukuran berbeda.
+Open **Capaian** and select an indicator, area and year. Details show actuals, baseline, 2029/2045 targets, progress and metadata, with tables and downloads. Ratio achievement and tracker progress are different measures.
 
-![Halaman capaian](images/02-capaian.png)
+![Achievement page](images/02-capaian.png)
 
-Status `BELUM_ADA_DATA` dapat berarti realisasi/target sebanding belum tersedia atau arah NAIK/TURUN belum diverifikasi admin. Sistem tidak menggantinya dengan nol persen. Koreksi arah tersedia lewat API admin, belum ada panel UI.
+`BELUM_ADA_DATA` can mean comparable actual/target values are missing or an administrator has not verified `NAIK`/`TURUN`. It is not converted to zero. Direction correction is available through the admin API, not yet through a UI panel.
 
-## 3. Menggunakan analitik
+## 3. Use analytics
 
-Buka **Dasbor Analitik**. Pilih indikator untuk melihat selisih tahunan dan gap target. Korelasi hanya ditampilkan jika tersedia sedikitnya empat pasangan tahun. Required run-rate merupakan ekstrapolasi linear sederhana, bukan proyeksi resmi.
+Open **Dasbor Analitik** and select indicators to see year-on-year differences and target gaps. Correlation requires at least four paired years. Required run-rate is a simple linear extrapolation, not an official projection.
 
-![Halaman analitik](images/03-analitik.png)
+![Analytics page](images/03-analitik.png)
 
-## 4. Masuk sesuai peran
+## 4. Sign in by role
 
-Buka **Masuk** lalu gunakan akun ADMIN, OPERATOR atau VERIFIKATOR. Kata sandi awal wajib diganti sebelum pekerjaan; setelah masuk, tautan peran membuka kembali ruang kerja dan Keluar menghapus sesi/cookie.
+Open **Masuk** and use an ADMIN, OPERATOR or VERIFIKATOR account. Change the initial password before working. Role links return to the workspace; **Keluar** clears the session and cookie.
 
-![Halaman login admin](images/04-admin.png)
+![Admin login](images/04-admin.png)
 
-## 5. Memperbarui satu nilai
+## 5. Update one value
 
-1. OPERATOR memilih indikator untuk wilayah penugasannya; ADMIN dapat mengusulkan dengan wilayah yang dipilih.
-2. Isi tahun, jenis realisasi/target, periode bila diminta, nilai, sumber dan catatan, serta unggah bukti wajib.
-3. Kirim. Nilai berstatus `MENUNGGU_VERIFIKASI` dan belum tampil publik.
-4. VERIFIKATOR wilayah provinsi 65 memeriksa bukti dan memilih `DISETUJUI` atau `DITOLAK` dengan alasan; tidak boleh memutus usulannya sendiri. ADMIN memantau antrean, tidak memutus usulan.
-5. Nilai yang disetujui masuk ke fakta publik dan tercatat pada audit log.
+1. An OPERATOR selects an indicator for their assigned area; an ADMIN may propose for a selected area.
+2. Enter year, actual or target, period when requested, value, source and notes; upload the required evidence.
+3. Submit. The value is `MENUNGGU_VERIFIKASI` and is not public.
+4. A province-area 65 VERIFIKATOR reviews evidence and chooses `DISETUJUI` or `DITOLAK` with a reason; they cannot decide their own proposal. ADMIN monitors the queue but does not decide.
+5. Approved values become public facts and are recorded in the audit log.
 
-## 6. Mengunggah Excel baru
+## 6. Upload a new Excel file
 
-Panel **Unggah Excel indikator** ada di halaman admin, khusus peran ADMIN.
+The admin-only **Unggah Excel indikator** panel accepts `.xlsx` files with the **Basis Data Indikator** sheet (exactly 86 indicator rows) and **Data Target-Realisasi** sheet. Values may be partial. Convert older `.xls` files first.
 
-1. Pilih berkas `.xlsx`. Berkas wajib memuat sheet **Basis Data Indikator**
-   (tepat 86 baris indikator) dan **Data Target-Realisasi**. Sheet nilai boleh
-   terisi sebagian — tidak semua indikator harus punya angka.
-2. Tekan **Pratinjau**. Berkas diarsipkan lalu dibandingkan dengan isi basis
-   data; belum ada yang berubah pada tahap ini.
-3. Periksa empat kartu ringkasan: indikator baru, indikator yang tidak ada di
-   berkas, nilai berubah, dan **nilai dilindungi**.
-4. Tekan **Setujui & muat** hanya bila pratinjau sudah benar. Sistem memuat
-   dataset dalam satu transaksi dan menulis jejak audit.
+1. Choose the file and select **Pratinjau**. It is archived and compared with the database; nothing is changed yet.
+2. Review new indicators, indicators missing from the file, changed values and protected values.
+3. Select **Setujui & muat** only after validating the preview. The dataset loads in one transaction and an audit record is written.
 
-**Arti "nilai dilindungi".** Angka yang sudah melewati alur usulan operator ->
-verifikator dianggap lebih tepercaya daripada isi berkas Excel. Bila berkas
-memuat angka berbeda untuk sel yang sama, barisnya ditampilkan terpisah dengan
-badge nomor usulan asalnya dan **tidak** ikut ditimpa. Untuk mengubah angka
-seperti itu, kirim usulan baru lewat alur verifikasi, bukan lewat unggahan.
+A value approved through an operator/verifier proposal is protected from spreadsheet overwrite. A conflicting row shows its originating proposal badge. Submit a new proposal to change it.
 
-Berkas selain `.xlsx` ditolak. `.xls` lama perlu disimpan ulang sebagai
-`.xlsx` lebih dulu.
+### District/city data fulfillment
 
-### Pemenuhan Data kabupaten/kota
+District/city operators can download a template and upload a **Pemenuhan Data** workbook with evidence. One file is one proposal and one decision; provincial operators use individual proposals. Review status and history, and submit a new correction if rejected. Unapproved values are not public.
 
-OPERATOR kab/kota dapat mengunduh template dan mengunggah workbook Pemenuhan Data dengan bukti. Satu berkas menjadi satu usulan/satu keputusan; operator provinsi memakai usulan tunggal. Tinjau status/riwayat, lalu kirim koreksi baru bila ditolak. Nilai belum disetujui tidak tampil publik.
+## 7. Download data
 
-## 7. Mengunduh data
-
-Tombol **Unduh paket data** menghasilkan ZIP berisi CSV seluruh dataset serta katalog metadata dalam XLSX dan PDF. Halaman detail menyediakan unduhan satu indikator.
+**Unduh paket data** downloads a ZIP with the dataset as CSV and the metadata catalogue as XLSX and PDF. The detail page can download one indicator.
