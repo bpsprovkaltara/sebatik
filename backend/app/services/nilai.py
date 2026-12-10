@@ -39,7 +39,7 @@ def pertumbuhan(sekarang: float | None, sebelumnya: float | None) -> float | Non
     None bila salah satu tidak ada, atau bila pembandingnya nol — pertumbuhan
     dari nol tidak terdefinisi dan tidak boleh dilaporkan sebagai angka.
     """
-    if sekarang is None or sebelumnya in (None, 0):
+    if sekarang is None or sebelumnya is None or sebelumnya == 0:
         return None
     return round((sekarang - float(sebelumnya)) / abs(float(sebelumnya)) * 100, 2)
 
