@@ -28,7 +28,7 @@ URL-encode PostgreSQL password characters such as `@`, `:` and `%`; do not inclu
 
 ## Build and image
 
-The multi-stage Dockerfile builds the frontend with `oven/bun:1.3.14-alpine`, then uses `python:3.12-slim` with backend, ETL, scripts, built frontend and the allowlisted LaTeX master. Raw sources and databases are excluded. Volumes `sebatik_data`, `sebatik_pgdata` and `sebatik_backup` hold evidence/archives, database and dumps respectively.
+The multi-stage Dockerfile builds the frontend with `oven/bun:1.4.5-alpine`, then uses `python:3.12-slim` with backend, ETL, scripts, built frontend and the allowlisted LaTeX master. Raw sources and databases are excluded. Volumes `sebatik_data`, `sebatik_pgdata` and `sebatik_backup` hold evidence/archives, database and dumps respectively.
 
 The entrypoint validates the URL without printing passwords, retries Alembic upgrade ten times at three-second intervals, seeds indicators, updates macro groups and LaTeX, then executes the command. Compose also has a migration service. Initial accounts require explicit seeding; Python import does not migrate.
 

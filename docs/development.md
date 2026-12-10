@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-Python >=3.11; `.python-version` and `python:3.12-slim` use 3.12. Bun 1.3.14 follows `packageManager`; CI also uses Node 22 for Vitest/jsdom. Verify `python --version` and `bun --version`. Python requirements specify constraints rather than a resolved lock. See [technology](../README.md#technology).
+Python >=3.11; `.python-version` and `python:3.12-slim` use 3.12. Bun 1.4.5 follows `packageManager`; CI also uses Node 22 for Vitest/jsdom. Verify `python --version` and `bun --version`. Python requirements specify constraints rather than a resolved lock. See [technology](../README.md#technology).
 
 ## Local setup
 
