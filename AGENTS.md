@@ -52,7 +52,9 @@ Never commit raw data, databases, evidence, archives, backups or secrets; PIC na
 
 ## How to work
 
-If `../../WORKFLOW.md` exists, this repo lives in the owner's workspace: read and follow the relevant workspace rules as an addition. If it does not exist, the instructions in this repo are enough; the absence of workspace docs or tools is not a blocker to developing the project. Preserve other work, check code before editing, and follow the documentation standard. Backend uses typed `Mapped` models and snake_case tables; frontend uses function components. Use headless Chromium for browser tests as documented in `docs/pengujian/e2e-lokal.md`.
+Follow the workspace rules in `../../WORKFLOW.md` when available. For linked worktrees, resolve the workspace from the main checkout using `git rev-parse --path-format=absolute --git-common-dir`. A standalone clone needs only this repository.
+
+Preserve other work, check code before editing, and follow the documentation standard. Backend uses typed `Mapped` models and snake_case tables; frontend uses function components. Use headless Chromium for browser tests as documented in `docs/pengujian/e2e-lokal.md`.
 
 ## Verification
 
@@ -73,3 +75,11 @@ Meet scope, preserve invariants, report proportional verification and limitation
 ## References
 
 `README.md`, `PRODUCT.md`, `DESIGN.md`, `docs/architecture.md`, `docs/api.md`, `docs/database.md`, `docs/development.md`, `docs/operations.md`, `docs/testing.md`, `docs/etl.md`, `docs/aturan-analisis.md`, `docs/kamus-data.md`, `docs/keterbatasan.md`, `docs/panduan-pengguna.md`, `docs/paparan-1-halaman.md`, `docs/pengujian/`.
+
+<!-- SKILL-ROUTING:START -->
+## Skills
+
+| Skill | When to use |
+|---|---|
+| `verify-sebatik` | Optional: headless Chromium verification of SEBATIK UI flows and SQLite effects on an isolated test instance (`.claude/skills/verify-sebatik/features/`). |
+<!-- SKILL-ROUTING:END -->
