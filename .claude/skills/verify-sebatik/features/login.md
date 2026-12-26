@@ -11,3 +11,5 @@ Jalankan `env -u SEBATIK_E2E_CDP CI= scripts/browser-slot.sh .venv/bin/python -m
 
 ## Gotchas
 Fixture menyimpan status sesi hanya pada direktori pytest sementara; bukti sukses khusus tidak disimpan otomatis.
+
+Login lewat API (`POST /api/v1/auth/login`) memakai `OAuth2PasswordRequestForm`: kirim body form-encoded `username=…&password=…`, bukan JSON (JSON dibalas 422 "Field required"). Token ada di field `access_token`.
