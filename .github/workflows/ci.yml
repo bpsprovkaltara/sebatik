@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   ci:
-    runs-on: [self-hosted, bps6500]
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
       postgres:
@@ -38,9 +38,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version-file: .python-version
-          # Tanpa `cache: pip`: runner self-hosted sudah menyimpan cache pip di
-          # disk, dan unggahan cache Actions (~550 MB) macet sampai job habis
-          # waktu setelah semua test lulus.
+          cache: pip
       # Panggil tool lewat `python -m`, bukan skrip di bin/: tool cache runner
       # dipakai bersama job e2e yang berjalan di container, sehingga skrip yang
       # dipasang dari dalam container bisa menunjuk interpreter /__w/... yang
@@ -65,7 +63,7 @@ jobs:
         run: python -m pytest --cov=backend/app --cov=src --cov-fail-under=80
 
   frontend:
-    runs-on: [self-hosted, bps6500]
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
       run:
@@ -118,7 +116,7 @@ jobs:
   # salinan SQLite per tes. Regresi visual tidak ikut: acuannya lokal dan
   # bergantung font mesin.
   e2e:
-    runs-on: [self-hosted, bps6500]
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     container:
       image: mcr.microsoft.com/playwright/python:v1.62.0-noble
@@ -187,7 +185,7 @@ jobs:
 
   # Gagalkan PR yang mengerek dependensi dengan CVE yang diketahui.
   keamanan-dependensi:
-    runs-on: [self-hosted, bps6500]
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -209,7 +207,7 @@ jobs:
 
   # Audit keamanan workflow GitHub Actions itu sendiri.
   zizmor:
-    runs-on: [self-hosted, bps6500]
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       actions: read
