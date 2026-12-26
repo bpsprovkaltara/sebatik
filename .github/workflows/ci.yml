@@ -38,7 +38,9 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version-file: .python-version
-          cache: pip
+          # Tanpa `cache: pip`: runner self-hosted sudah menyimpan cache pip di
+          # disk, dan unggahan cache Actions (~550 MB) macet sampai job habis
+          # waktu setelah semua test lulus.
       # Panggil tool lewat `python -m`, bukan skrip di bin/: tool cache runner
       # dipakai bersama job e2e yang berjalan di container, sehingga skrip yang
       # dipasang dari dalam container bisa menunjuk interpreter /__w/... yang
@@ -197,7 +199,11 @@ jobs:
           python -m pip install --quiet pip-audit
           # Cache di $RUNNER_TEMP: platformdirs >= 4.14.8 menolak ~/.cache yang
           # bisa ditulis user lain, dan runner berbagi HOME yang sama.
-          python -m pip_audit -r requirements.txt --cache-dir "$RUNNER_TEMP/pip-audit-cache"
+          # CVE-2026-137940 (Pillow, dibawa reportlab/pdfplumber): ImageMath
+          # integer divide; belum ada rilis perbaikan (13.0.0 terbaru) dan
+          # aplikasi tidak memakai ImageMath. Hapus begitu Pillow merilis fix.
+          python -m pip_audit -r requirements.txt --cache-dir "$RUNNER_TEMP/pip-audit-cache" \
+            --ignore-vuln CVE-2026-137940
 
   # Audit keamanan workflow GitHub Actions itu sendiri.
   zizmor:
