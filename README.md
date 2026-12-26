@@ -1,37 +1,37 @@
 # SEBATIK
 
-Sistem Evaluasi dan Basis Analitik Terpadu Indikator Kaltara: dasbor pemantauan ketersediaan dan capaian data ISV–IUP untuk BPS Provinsi Kalimantan Utara. Alamat deployment yang tercatat: <https://sebatik.kaltarastats.id>; status layanan dipastikan operator melalui health check.
+Sistem Evaluasi dan Basis Analitik Terpadu Indikator Kaltara is a dashboard for BPS North Kalimantan to monitor ISV–IUP indicator availability and achievement. The recorded deployment is <https://sebatik.kaltarastats.id>; an operator confirms service status through its health check.
 
-## Fitur
+## Features
 
-- Beranda, explorer indikator, capaian, insight, validitas, analitik, ekspor CSV/XLSX dan paket ZIP dari API.
-- Master 86 indikator; provinsi `65`, Bulungan `6501`, Malinau `6502`, Nunukan `6503`, Tana Tidung `6504`, Tarakan `6571`.
-- Operator mengirim realisasi/target wilayahnya beserta bukti; verifikator/admin memutuskan. Publik membaca nilai disetujui.
-- Admin mengelola akun/indikator, mengoreksi arah baik lewat API, serta mengunggah Excel melalui pratinjau dan persetujuan. Fakta dengan `usulan_id` dilindungi dari unggahan massal.
-- Kekosongan bukan nol. Capaian memerlukan arah terverifikasi; korelasi disembunyikan untuk `n < 4` dan tidak menyatakan sebab-akibat.
+- Indicator explorer, achievement, insight, validity, analytics, CSV/XLSX exports and ZIP data packages.
+- A master of 86 indicators across province `65` and areas Bulungan `6501`, Malinau `6502`, Nunukan `6503`, Tana Tidung `6504` and Tarakan `6571`.
+- Area operators propose actual/target values with evidence; province verifiers decide and approved facts become public.
+- Administrators manage accounts and indicators, verify direction through the API, and preview and approve spreadsheet uploads. Facts with `usulan_id` are protected from bulk overwrites.
+- Missing values are not zero. Achievement requires verified direction; correlation is hidden when `n < 4` and is not causal evidence.
 
-## Teknologi
+## Technology
 
-| Bagian | Versi dan sumber |
+| Area | Version and source |
 |---|---|
-| Python | `>=3.11` di pyproject; .python-version dan image memakai 3.12 |
-| Backend | FastAPI `>=0.115,<1`, SQLAlchemy `>=2.0,<3`, Alembic `>=1.13,<2`, psycopg `>=3.2,<4`: constraints requirements.txt, bukan versi lock |
-| Data | SQLite pemasangan tunggal; PostgreSQL 16 Compose/CI; openpyxl/pdfplumber/rapidfuzz zona sumber |
-| Frontend | React 19.2.8, Vite 8.2.2, React Router 7.18.2, Recharts 3.10.1, Tailwind 3.4.19, KaTeX 0.18.4: frontend/bun.lock |
-| Tool frontend | Bun 1.3.14 Docker/CI, Node 22 CI (vitest/jsdom); Vitest 4.1.11, ESLint 10.8.1, Prettier 3.9.6 dari lock |
+| Python | `>=3.11` in pyproject; `.python-version` and image use 3.12 |
+| Backend | FastAPI `>=0.115,<1`, SQLAlchemy `>=2.0,<3`, Alembic `>=1.13,<2`, psycopg `>=3.2,<4`; constraints, not locked resolutions |
+| Data | SQLite for single installation; PostgreSQL 16 in Compose/CI; openpyxl, pdfplumber and rapidfuzz in the source zone |
+| Frontend | React 19.2.8, Vite 8.2.2, React Router 7.18.2, Recharts 3.10.1, Tailwind 3.4.19 and KaTeX 0.18.4 from `frontend/bun.lock` |
+| Frontend tools | Bun 1.4.5 in Docker/CI, Node 22 in CI for vitest/jsdom; Vitest 4.1.11, ESLint 10.8.1 and Prettier 3.9.6 from the lockfile |
 
-## Mulai cepat
+## Quick start
 
-Windows dari root:
+On Windows, from the repository root:
 
 ```powershell
 .\pasang-sebatik.ps1
 .\jalankan-sebatik.ps1
 ```
 
-Pemasang membuat environment, dependensi, build frontend, migrasi dan akun awal; sandi acak ditampilkan satu kali. Simpan melalui kanal aman dan ganti saat login pertama. Buka <http://localhost:8000>; OpenAPI interaktif <http://localhost:8000/api/docs>.
+The installer prepares the environment, dependencies, frontend build, migrations and initial account. Its random password is shown once; store it securely and change it at first login. Open <http://localhost:8000> and interactive OpenAPI at <http://localhost:8000/api/docs>.
 
-macOS/Linux, siapkan environment dahulu:
+On macOS/Linux, prepare the environment first:
 
 ```sh
 python3 -m venv .venv-sebatik
@@ -48,35 +48,32 @@ cd ..
 bash run-dev-mac.sh
 ```
 
-Isi konfigurasi .env sebelum migrasi. Peluncur memakai .venv-sebatik/bin/python dan bun, menyalakan backend 8000 serta frontend <http://localhost:5173>, lalu menghentikan keduanya dengan Ctrl-C. Detail tool dan instalasi: [pengembangan](docs/development.md).
+Configure `.env` before migration. The launcher uses `.venv-sebatik/bin/python` and Bun, starts the backend on 8000 and frontend at <http://localhost:5173>, and stops both with Ctrl-C. See [development](docs/development.md).
 
 ## Deployment
 
-Compose menyediakan PostgreSQL, migrasi, aplikasi dan backup harian dengan retensi 30 berkas. Docker entrypoint juga menjalankan migrasi dengan retry, seed indikator idempoten, pembaruan kelompok makro dan rumus LaTeX; akun tetap di-seed eksplisit. Prosedur server internal, Coolify/Cloudflare, pemuatan dataset dan rollback: [operasional](docs/operations.md).
+Compose provides PostgreSQL, migrations, the app and daily backups with 30-file retention. The Docker entrypoint retries migrations and performs idempotent indicator seeding and macro-group/LaTeX updates; accounts are seeded separately. See [operations](docs/operations.md) for internal deployment, dataset loading and rollback.
 
-## Kontribusi
+## Contributing
 
-Baca [AGENTS.md](AGENTS.md) dan [pengembangan](docs/development.md). Perubahan kontrak memerlukan pembaruan tes terkait dan alasan. Distribusikan dataset melalui penyimpanan internal berakses terbatas.
+Read [AGENTS.md](AGENTS.md) and [development](docs/development.md). Contract changes require relevant tests and a rationale. Store datasets in access-controlled internal storage.
 
-## Keamanan
+## Security
 
-Jangan commit .env, sandi, database, workbook, PDF sumber, bukti atau arsip unggahan. Nama PIC privat tidak masuk API/ekspor publik. Rahasia produksi minimal 32 karakter. Kontak pelaporan keamanan: diisi operator — belum ditetapkan.
+Do not commit `.env`, passwords, databases, source workbooks/PDFs, evidence or upload archives. PIC names are private and excluded from public API and exports. Production secrets require at least 32 characters. Security reporting contact: operator fills this in — not set yet.
 
-## Dokumentasi
+## Documentation
 
-| Dokumen | Isi |
+| Document | Contents |
 |---|---|
-| [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Aturan agent; CLAUDE adalah symlink |
-| [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md) | Fakta produk dan sistem visual incumbent |
-| [Arsitektur](docs/architecture.md) | Lapisan, alur, keamanan, diagram dan keputusan konsolidasi |
-| [API](docs/api.md) | Rute, peran, sesi, validasi, contoh kontrak |
-| [Database](docs/database.md) | Entitas, indeks parsial, migrasi 0001–0007, seed dan cutover |
-| [Operasional](docs/operations.md) | Deploy, konfigurasi, backup, pemuatan dan insiden |
-| [Pengembangan](docs/development.md), [frontend](frontend/README.md) | Setup, command, CI dan konvensi |
-| [ETL](docs/etl.md), [aturan analisis](docs/aturan-analisis.md) | Provenans, parser, persetujuan, formula dan interpretasi |
-| [Kamus data](docs/kamus-data.md), [keterbatasan](docs/keterbatasan.md) | Istilah dan batas penggunaan |
-| [Panduan pengguna](docs/panduan-pengguna.md), [paparan satu halaman](docs/paparan-1-halaman.md) | Pemakaian dan materi ringkas |
-| [Skenario operasional](docs/pengujian/skenario-operasional.md) | Kasus UAT per peran, jejak API/UI |
-| [Kasus batas](docs/pengujian/katalog-kasus-batas.md), [E2E lokal](docs/pengujian/e2e-lokal.md) | Katalog kasus/tes dan browser manual |
+| [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Agent instructions; CLAUDE is a symlink |
+| [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md) | Product and visual direction |
+| [Architecture](docs/architecture.md), [API](docs/api.md), [database](docs/database.md) | Layers, contracts, entities and migrations |
+| [Operations](docs/operations.md), [development](docs/development.md), [frontend](frontend/README.md) | Deployment, setup, commands and conventions |
+| [Testing](docs/testing.md), [local E2E](docs/pengujian/e2e-lokal.md) | Test commands and browser checks |
+| [ETL](docs/etl.md), [analysis rules](docs/aturan-analisis.md) | Provenance, parsing, formulas and interpretation |
+| [Data dictionary](docs/kamus-data.md), [limitations](docs/keterbatasan.md) | Terms and usage limits |
+| [User guide](docs/panduan-pengguna.md), [one-page brief](docs/paparan-1-halaman.md) | Usage and stakeholder summary |
+| [Operational scenarios](docs/pengujian/skenario-operasional.md), [edge cases](docs/pengujian/katalog-kasus-batas.md) | UAT and test catalogue |
 
-Diagram PNG di docs/images/diagram-sistem/, tangkapan antarmuka di docs/images/. Arsip laporan/rencana sesi dipindahkan ke ../../00-notes/arsip/sebatik/2026-10-04-standardisasi/ dengan struktur asal; hasil tes/ekstraksi di arsip adalah historis.
+Historical diagrams and screenshots live in `docs/images/`. Archived plans and reports are under `../../00-notes/arsip/sebatik/2026-10-04-standardisasi/`; their results are historical.

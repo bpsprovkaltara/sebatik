@@ -4,7 +4,7 @@ Antarmuka React JavaScript untuk dasbor ISV–IUP. Konteks produk dan desain ber
 
 ## Setup
 
-Bun 1.3.14 (`packageManager`; pnpm/npm ditolak `preinstall`) dan Node 22 untuk vitest/jsdom (jsdom ^22.22.2), sesuai CI. Setelah backend/schema/seed disiapkan melalui [pengembangan](../docs/development.md):
+Bun 1.4.5 (`packageManager`; pnpm/npm ditolak `preinstall`) dan Node 22 untuk vitest/jsdom (jsdom ^22.22.2), sesuai CI. Setelah backend/schema/seed disiapkan melalui [pengembangan](../docs/development.md):
 
 ```sh
 cd frontend

@@ -1,59 +1,25 @@
-# Uji E2E Lokal
+# Local E2E tests
 
-E2E memakai Chromium headless dengan profil terisolasi. Setiap tes mendapat
-server uji di port bebas dan basis data segarnya sendiri, serta context browser
-terpisah. Smoke matriks peran (`test_e2e_peran.py`) memakai satu server per
-modul dan `storageState` hasil login sekali per akun uji.
+E2E uses headless Chromium with isolated profiles. Each test receives a test server on a free port, a fresh database and a separate browser context. The role matrix smoke (`test_e2e_peran.py`) shares one server per module and uses storage state from one login per test account. CI runs this directory on each PR except visual regression and uploads `tmp/e2e/` as `e2e-trace` on failure.
 
-Job CI `e2e` menjalankan folder ini pada setiap PR kecuali regresi visual, dan
-mengunggah artefak `e2e-trace` (isi `tmp/e2e/`) bila gagal.
+1. Install `pip install -r requirements-e2e.txt` and, if needed, `PLAYWRIGHT_SKIP_BROWSER_GC=1 python -m playwright install chromium`. The variable preserves browser cache builds used by other projects.
+2. Run `cd frontend && bun run build && cd ..`; the test server serves `frontend/dist`.
+3. Run `python -m pytest tests/e2e -v`. This directory is collected only when explicitly named; regular pytest and the CI backend job skip it.
 
-1. `pip install -r requirements-e2e.txt` dan
-   `PLAYWRIGHT_SKIP_BROWSER_GC=1 python -m playwright install chromium` bila
-   Chromium Playwright belum tersedia. Variabel tersebut menjaga cache build
-   browser yang mungkin dipakai proyek lain.
-2. `cd frontend && bun run build && cd ..` — server uji menyajikan `frontend/dist`.
-3. Jalankan `scripts/browser-slot.sh python -m pytest tests/e2e -v`. Folder
-   ini hanya dikoleksi bila ditunjuk eksplisit; `python -m pytest` biasa dan
-   job CI `backend` melewatinya.
+CDP against the user's Chrome is available only when explicitly requested. Enable remote debugging at `chrome://inspect/#remote-debugging`, run `SEBATIK_E2E_CDP=auto python -m pytest tests/e2e -v`, and accept the debugging prompt. Auto mode reads the port and WebSocket path from the active profile's `DevToolsActivePort`. Disable remote debugging afterward.
 
-Semua lane browser (`tests/e2e`, regresi visual, mode CDP) berjalan lewat
-`scripts/browser-slot.sh`, yang mengambil satu browser slot mesin
-(`TESTING.md` §5e) dan langsung menjalankan perintah bila `CI` terpasang.
-Slot yang sedang dipakai membuat perintah menunggu, lalu keluar dengan kode
-75 tanpa menyalakan browser. Di lokal, `with-browser-slot` harus ada di
-`PATH` (`python3 ../../setup/machine-sync.py apply --only local-bin-links`).
-Lane ini memakai satu proses pytest dengan satu browser per sesi dan satu
-context per tes; jangan menambahkan xdist. Sub-agent tidak menjalankan lane
-ini; gate menjalankannya sekali.
+Failures save screenshots, traces and video under `tmp/e2e/<test-name>/`; role-matrix login setup uses `tmp/e2e/status-masuk-<account>/`. Open traces with `python -m playwright show-trace <file.zip>`.
 
-Mode CDP ke Chrome pengguna tetap tersedia hanya bila diminta eksplisit:
-aktifkan remote debugging di `chrome://inspect/#remote-debugging`, lalu jalankan
-`SEBATIK_E2E_CDP=auto scripts/browser-slot.sh python -m pytest tests/e2e -v`. Terima dialog **Allow
-remote debugging?** saat koneksi dimulai. Mode `auto` membaca port dan path
-WebSocket dari `DevToolsActivePort` pada profil Chrome aktif. Matikan remote
-debugging setelahnya.
-
-Tes yang gagal menyimpan tangkapan layar, trace, dan video ke `tmp/e2e/<nama-tes>/`
-(login setup matriks peran ke `tmp/e2e/status-masuk-<akun>/`);
-buka trace dengan `python -m playwright show-trace <berkas.zip>`.
-
-## Regresi visual
-
-Jalankan seluruh tangkapan portal terhadap gambar acuan lokal:
+## Visual regression
 
 ```sh
-scripts/browser-slot.sh python -m pytest tests/e2e/test_e2e_visual.py
+python -m pytest tests/e2e/test_e2e_visual.py
 ```
 
-Saat tampilan baru sudah disetujui, perbarui gambar acuan secara eksplisit:
+After the new UI is explicitly approved, update baselines with:
 
 ```sh
-SEBATIK_E2E_UPDATE_VISUAL=1 scripts/browser-slot.sh python -m pytest tests/e2e/test_e2e_visual.py
+SEBATIK_E2E_UPDATE_VISUAL=1 python -m pytest tests/e2e/test_e2e_visual.py
 ```
 
-Gambar acuan berada di `tmp/e2e/visual/acuan/` dan selisih yang melampaui
-toleransi 0,75% piksel di `tmp/e2e/visual/selisih/`; keduanya diabaikan Git.
-Tes memakai dunia data segar, ukuran desktop dan ponsel, reduced motion,
-serta waktu tetap agar tahun pada kaki halaman tidak mengubah gambar secara
-tak sengaja.
+Baselines live in `tmp/e2e/visual/acuan/` and diffs exceeding 0.75% of pixels in `tmp/e2e/visual/selisih/`; both are Git-ignored. Tests use fresh data, desktop and mobile sizes, reduced motion and fixed time to avoid incidental footer-year changes.

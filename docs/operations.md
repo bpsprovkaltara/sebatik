@@ -1,36 +1,36 @@
-# Operasional SEBATIK
+# SEBATIK operations
 
 ## Environment
 
-Development: SQLite, Uvicorn 8000 dan Vite 5173; Windows build frontend dilayani FastAPI. Produksi Compose memakai PostgreSQL 16 dan volume terpisah. Deployment berdomain yang tercatat adalah https://sebatik.kaltarastats.id melalui Coolify/Cloudflare, repo bpsprovkaltara/sebatik branch main. Status deploy aktual/staging/kontak operator: diisi operator — belum ditetapkan.
+Development uses SQLite, Uvicorn on 8000 and Vite on 5173; the Windows frontend build is served by FastAPI. Production Compose uses PostgreSQL 16 and separate volumes. The recorded domain deployment is https://sebatik.kaltarastats.id via Coolify/Cloudflare, from `bpsprovkaltara/sebatik` main. Actual deployment, staging and operator contacts are operator-maintained — not set here.
 
-Port Compose db terikat 127.0.0.1:5434 (POSTGRES_HOST_PORT dapat mengganti); aplikasi 127.0.0.1:8000. Untuk server internal tanpa proxy, binding aplikasi perlu disesuaikan secara eksplisit dan firewall membatasi jaringan kantor; konfigurasi bawaan tidak dapat diakses langsung lewat alamat LAN.
+Compose binds DB to `127.0.0.1:5434` by default (`POSTGRES_HOST_PORT` can change it) and app to `127.0.0.1:8000`. A direct internal server requires an explicit app binding change and office-network firewall restrictions; default binding does not expose LAN access.
 
 ## Environment variables
 
-Settings di backend/app/config.py, contoh .env.example/.env.production.example/.env.coolify.example. Jangan menampilkan .env atau kredensial pada review/log.
+Settings are in `backend/app/config.py`; examples are `.env.example`, `.env.production.example` and `.env.coolify.example`. Never print credentials in reviews or logs.
 
-| Variabel | Fungsi |
+| Variable | Purpose |
 |---|---|
-| SEBATIK_ENVIRONMENT | development atau production/produksi; produksi menolak rahasia default/pendek |
-| SEBATIK_DATABASE_URL | SQLite atau postgresql+psycopg; postgres/postgresql dinormalisasi; host db dalam Compose, localhost:5434 dari host |
-| SEBATIK_SECRET_KEY | Kunci aktif acak minimal 32 karakter; buat dengan openssl rand -hex 32 |
-| SEBATIK_SECRET_KEYS | Daftar kunci lama dipisah koma saat rotasi |
-| SEBATIK_CORS_ORIGINS | Origin diizinkan, dipisah koma; bawaan localhost/127.0.0.1:5173 |
-| SEBATIK_ARCHIVE_DIR / SEBATIK_EVIDENCE_DIR | Arsip/bukti; lokasi bawaan di data/processed |
-| SEBATIK_ACCESS_TOKEN_TTL_HOURS / SEBATIK_REFRESH_TOKEN_TTL_HOURS | Default 2 / 24 |
-| SEBATIK_KODE_PROVINSI | Default 65; jaga sesuai fixture/model wilayah |
-| SEBATIK_MAX_BUKTI_BYTES / SEBATIK_MAX_UNGGAH_BYTES | Default 10 MiB / 30 MiB |
-| POSTGRES_PASSWORD / POSTGRES_HOST_PORT | Compose db/backup; port host default 5434 |
-| FORWARDED_ALLOW_IPS | Kepercayaan Uvicorn proxy headers; default loopback |
+| `SEBATIK_ENVIRONMENT` | Development or production/produksi; production rejects default/short secrets |
+| `SEBATIK_DATABASE_URL` | SQLite or PostgreSQL/psycopg; use `db` in Compose or localhost:5434 from host |
+| `SEBATIK_SECRET_KEY` | Active random secret at least 32 characters; generate with `openssl rand -hex 32` |
+| `SEBATIK_SECRET_KEYS` | Comma-separated old keys during rotation |
+| `SEBATIK_CORS_ORIGINS` | Allowed comma-separated origins; defaults to local Vite origins |
+| `SEBATIK_ARCHIVE_DIR`, `SEBATIK_EVIDENCE_DIR` | Archive/evidence paths, normally under `data/processed` |
+| `SEBATIK_ACCESS_TOKEN_TTL_HOURS`, `SEBATIK_REFRESH_TOKEN_TTL_HOURS` | Defaults 2 and 24 |
+| `SEBATIK_KODE_PROVINSI` | Province code, default 65 |
+| `SEBATIK_MAX_BUKTI_BYTES`, `SEBATIK_MAX_UNGGAH_BYTES` | Defaults 10 MiB and 30 MiB |
+| `POSTGRES_PASSWORD`, `POSTGRES_HOST_PORT` | Compose DB/backup; host port defaults to 5434 |
+| `FORWARDED_ALLOW_IPS` | Uvicorn trusted proxy headers; default loopback |
 
-URL sandi PostgreSQL wajib URL-encoded (@→%40, :→%3A, %→%25); tanpa kutip literal/newline pada field UI Coolify. Gunakan host yang dapat dijangkau container, bukan localhost jika DB container lain. FORWARDED_ALLOW_IPS=* hanya bila seluruh jalur masuk dibatasi proxy tepercaya termasuk jaringan Docker; binding localhost saja tidak membuktikan isolasi antarcontainer.
+URL-encode PostgreSQL password characters such as `@`, `:` and `%`; do not include literal quotes or newlines in Coolify fields. Use a host reachable from the container. Set `FORWARDED_ALLOW_IPS=*` only when every inbound path, including Docker networking, is restricted to trusted proxies; localhost binding alone does not prove inter-container isolation.
 
-## Build dan image
+## Build and image
 
-Dockerfile multi-stage oven/bun:1.3.14-alpine (bun frozen lock/run build) → python:3.12-slim (requirements constraints), membawa backend/src/scripts/frontend/dist dan master rumus LaTeX allowlist. Source mentah/DB tidak dalam image. Volume sebatik_data menampung arsip/bukti, sebatik_pgdata DB, sebatik_backup dump.
+The multi-stage Dockerfile builds the frontend with `oven/bun:1.4.5-alpine`, then uses `python:3.12-slim` with backend, ETL, scripts, built frontend and the allowlisted LaTeX master. Raw sources and databases are excluded. Volumes `sebatik_data`, `sebatik_pgdata` and `sebatik_backup` hold evidence/archives, database and dumps respectively.
 
-Entrypoint memvalidasi URL tanpa sandi, mencoba Alembic upgrade head hingga 10 kali dengan jeda 3 detik, seed-indikator, perbarui-kelompok-makro, perbarui_rumus_latex, lalu exec CMD. Compose migrasi juga menjalankan upgrade head sebagai layanan tersendiri sebelum aplikasi. Akun awal tetap seed eksplisit. Ini berbeda dari import Python, yang tidak memigrasi.
+The entrypoint validates the URL without printing passwords, retries Alembic upgrade ten times at three-second intervals, seeds indicators, updates macro groups and LaTeX, then executes the command. Compose also has a migration service. Initial accounts require explicit seeding; Python import does not migrate.
 
 ## Deploy procedure
 
@@ -46,9 +46,9 @@ flowchart LR
   L --> A[Verifikasi dan catat]
 ```
 
-### Server internal / Compose
+### Internal server / Compose
 
-Salin .env.production.example ke .env dan isi rahasia/DB. Setelah review/merge, operator server mengambil branch yang disetujui, lalu:
+Copy `.env.production.example` to `.env` and set secrets and the DB target. After review and merge, the server operator checks out the approved branch:
 
 ```sh
 docker compose build migrasi sebatik
@@ -59,22 +59,22 @@ docker compose ps
 docker compose run --rm sebatik python -m backend.app.cli seed --tampilkan-sandi
 ```
 
-Migrasi harus exit 0 sebelum muat dataset. Sandi akun dicetak sekali, dibagikan kanal aman, wajib diganti. Hentikan layanan dengan docker compose down tanpa -v agar volume tetap ada.
+Migration must succeed before loading data. Share the one-time password through a secure channel; it must be changed. Use `docker compose down` without `-v` to preserve volumes.
 
-### Coolify dan Cloudflare
+### Coolify and Cloudflare
 
-1. Cloudflare record sebatik ke alamat origin atau tunnel, Proxied; SSL/TLS Full (strict), HTTPS/HSTS. Flexible tidak sesuai cookie secure. IP dinamis dapat memakai cloudflared tanpa membuka port router; arahkan ke proxy origin yang dikonfigurasi operator.
-2. Coolify memakai buildpack Dockerfile dari repo/branch di atas, dengan PostgreSQL sebagai resource terpisah (lihat [PostgreSQL yang sudah ada](#postgresql-yang-sudah-ada)). Entrypoint image menjalankan migrasi sebelum aplikasi, dan healthcheck memakai `HEALTHCHECK` di `Dockerfile`. Isi environment dari .env.coolify.example di UI, jangan commit .env.
-3. Domain service aplikasi https://sebatik.kaltarastats.id; pastikan sertifikat origin valid. Challenge sertifikat harus mencapai origin; jika memakai DNS-01, simpan API token Cloudflare sebagai secret operator.
-4. Deploy, migrasi exit 0 dan aplikasi sehat; seed akun eksplisit. Aturan luar login dapat ditambahkan operator (contoh 10/menit/IP), melengkapi batas aplikasi 5 kegagalan/menit/IP+username.
+1. Point the proxied Cloudflare record to the origin or operator-configured tunnel. Use SSL/TLS Full (strict), HTTPS/HSTS; Flexible is incompatible with secure cookies. A dynamic IP may use cloudflared.
+2. Configure Coolify from the approved Compose repo/branch, including db, migrasi, sebatik and backup services; enter production secrets in the UI.
+3. Configure the application domain and valid origin certificate. Ensure certificate challenges reach origin; store any DNS-01 token as an operator secret.
+4. Deploy, verify successful migrations and health, and seed accounts explicitly. An operator may add external login rate limits in addition to application throttling.
 
-### PostgreSQL yang sudah ada
+### Existing PostgreSQL
 
-Deploy Coolify (buildpack Dockerfile) memakai .env.coolify.example. Varian ini tidak menyediakan db/backup; backup menjadi tanggung jawab instance DB. Buat pengguna/database khusus satu kali pada instance sesuai izin operator. Host dapat server langsung, container satu jaringan atau mesin lain; sesuaikan routing/firewall. CI hanya membuktikan PostgreSQL 16, versi instance lain perlu verifikasi sendiri.
+Use `docker-compose.coolify.yml` and `.env.coolify.example`. This variant provides neither DB nor backup service; the DB operator owns backups. Provision a dedicated user/database with appropriate permission and configure routing/firewall. CI verifies PostgreSQL 16; verify other versions separately.
 
-### Penyerahan dan pemuatan dataset
+### Dataset delivery and loading
 
-Distribusikan JSON tervalidasi melalui kanal internal; operator tidak mengubah isi sesudah checksum disetujui. Dari proyek server:
+Send validated JSON through an internal channel and do not alter it after checksum approval. From the server project:
 
 ```sh
 docker compose cp data/processed/sebatik-database.json sebatik:/app/data/processed/sebatik-database.json
@@ -83,13 +83,13 @@ docker compose exec backup sh -c 'pg_dump -h db -U sebatik -d sebatik -Fc -f /ba
 docker compose exec sebatik python -m scripts.kelola_database muat /app/data/processed/sebatik-database.json
 ```
 
-Catat manifest/checksum/waktu/keputusan dan backup sebelum muat. Loader memakai transaksi; kegagalan rollback seluruh perubahan. UI admin menerima .xlsx melalui pratinjau/persetujuan; [ETL](etl.md). CLI bukan pengganti persetujuan operasional.
+Record manifest, checksum, time, approval and backup before loading. The loader is transactional and rolls back on failure. Admin UI accepts `.xlsx` through preview/approval; see [ETL](etl.md). CLI loading does not replace operational approval.
 
 ## Scheduled tasks
 
-Service backup memakai loop pg_dump setiap 86400 detik; retensi 30 berkas hanya dipangkas setelah dump sukses. Dump ditulis ke `dump-sementara.dump` dan baru dinamai `sebatik-*.dump` setelah `pg_dump` selesai; kegagalan menghapus berkas sementara supaya cadangan 0-byte tidak menjadi dump terbaru. Ini bukan cron terpisah. Instance PostgreSQL eksternal tidak memiliki jadwal backup dalam Compose varian. Replikasi dump keluar host tetap tugas operator; kebijakan offsite: diisi operator — belum ditetapkan.
+The backup service runs `pg_dump` every 86400 seconds, retains 30 files only after success, writes a temporary dump and renames it after completion. Failure removes the temporary file so a zero-byte dump is not mistaken for the latest backup. External PostgreSQL has no backup schedule in this Compose variant. Off-host replication, schedule and retention are operator-maintained — not set here.
 
-## Health check dan monitoring
+## Health check and monitoring
 
 ```sh
 curl --fail https://sebatik.kaltarastats.id/api/v1/health
@@ -99,15 +99,15 @@ docker compose logs --tail=100 sebatik
 docker compose exec backup ls -lt /backup
 ```
 
-Health mengembalikan status ok; periksa total master 86 pada deployment baseline, tahun_tersedia beranda tidak kosong bila dataset mempunyai nilai, tidak ada 500, data UI setelah refresh dan checksum tercatat. Total dapat berbeda jika admin menambah master melalui CRUD; jangan menganggap response health bukti kelengkapan. Uji unggah/bukti menggunakan akun dan data uji yang disetujui; lihat [UAT](pengujian/skenario-operasional.md).
+Health returns status `ok`. Check baseline master count 86, nonempty `tahun_tersedia` when data exists, no 500 errors, UI data after refresh and recorded checksum. Admin CRUD can legitimately change the master count; health alone does not prove completeness. Use approved test accounts/data for upload and evidence checks; see [UAT](pengujian/skenario-operasional.md).
 
-## Backup dan restore
+## Backup and restore
 
-PostgreSQL: pg_dump custom format di volume backup. Uji pg_restore pada DB uji terpisah secara berkala, simpan bukti penerimaan. Backup database tidak mencakup bukti/arsip filesystem; cadangkan volume sebatik_data juga agar referensi bukti tidak putus. Jangan menganggap volume lokal sebagai backup offsite.
+PostgreSQL custom-format dumps live in the backup volume. Periodically test `pg_restore` into an isolated test DB and retain evidence. Database backups exclude evidence and archive files; also back up `sebatik_data`. A local volume is not an offsite backup.
 
-SQLite: python scripts/backup_sqlite.py memakai API backup konsisten, --source, --destination, --retention (30), --watch/--interval (86400) opsional. Pastikan source yang benar (tidak salah membuat DB kosong). Simpan DB lama sebelum cutover.
+For SQLite, `python scripts/backup_sqlite.py` uses the consistent backup API with `--source`, `--destination`, `--retention` (30), and optional `--watch`/`--interval` (86400). Confirm the source and preserve the old DB before cutover.
 
-Pemulihan produksi dilakukan operator setelah menghentikan penulis dan service sebatik, serta backup otomatis agar tidak membuat dump saat DB diganti:
+Only an authorized operator performs production restoration after stopping writers, application and automatic backups:
 
 ```sh
 docker compose stop sebatik backup
@@ -117,31 +117,31 @@ docker compose run --rm --no-deps backup pg_restore -h db -U sebatik -d sebatik 
 docker compose up -d sebatik backup
 ```
 
-Langkah dropdb hanya untuk pemulihan yang disetujui dan backup terbukti. Restore harus cocok schema/image; setelahnya periksa health/data/log dan bukti/arsip. Varian DB eksternal memakai runbook instance, bukan command db/backup di atas.
+The `dropdb` step is destructive and requires approved restoration and a verified backup. Restore must match schema/image; then verify health, data, logs and files. External DB deployments follow the DB instance runbook instead.
 
 ## Rollback
 
-Deploy ulang commit/image lama melalui Coolify untuk rollback aplikasi. Jangan downgrade schema otomatis tanpa backup dan pemeriksaan kompatibilitas; Alembic downgrade -1 tersedia, tetapi revisi 0003 dapat menolak data SDGs panjang. Gagal validasi pascamuat: hentikan penulis, restore backup lengkap, verifikasi kembali, catat penyebab sebelum mencoba ulang.
+Redeploy the previous image/commit through Coolify. Do not automatically downgrade schema without a backup and compatibility review; Alembic downgrade is available, but revision 0003 may reject long SDG data. If post-load validation fails, stop writers, restore a complete backup, verify and record the cause before retrying.
 
-Cutover SQLite lama → PostgreSQL memakai scripts/migrasi_ke_skema_target.py --periksa lalu --jalankan dalam transaksi; sumber dibuka ro. Arahkan aplikasi kembali ke SQLite sebagai rollback hanya jika penulisan baru PostgreSQL telah direkonsiliasi; tidak tersalin kembali otomatis. [Database](database.md#migration-notes).
+SQLite-to-PostgreSQL cutover uses `scripts/migrasi_ke_skema_target.py --periksa` then `--jalankan` transactionally with a read-only source. Roll back to old SQLite only after reconciling later PostgreSQL writes; they are not copied back automatically. See [database](database.md#migration-notes).
 
-## Playbook insiden
+## Incident playbook
 
-| Gejala | Pemeriksaan dan tindakan |
+| Symptom | Investigation |
 |---|---|
-| Container berhenti sebelum server | Log entrypoint: URL/host/encoding rahasia, DB sehat, Alembic; jangan membeberkan sandi |
-| 500 no such column | URL/schema mungkin DB legacy; backup, periksa revisi, gunakan pemindahan yang benar |
-| Cookie/sesi gagal di domain | HTTPS Full strict, origin/proxy, secure/path cookie; cek akun aktif dan TTL |
-| Banyak 429 login satu proxy | Pastikan proxy headers hanya dari sumber tepercaya; memori limit belum dibagi antarinstans |
-| Pratinjau 422 / setujui 409 | Format/signature/manifest/checksum atau arsip berubah; perbaiki sumber dan unggah ulang, jangan lewati validasi |
-| Capaian kosong | Realisasi/target tahun sama, arah baik terverifikasi, status nilai dan wilayah; kekosongan bukan nol |
-| Bukti hilang sesudah redeploy | Mount sebatik_data/konfigurasi evidence_dir, restore filesystem yang sesuai metadata DB |
-| Dump tidak terbentuk | Status/log backup, akses DB/ruang volume; jangan hapus dump terakhir sebelum backup baru terbukti |
+| App exits before startup | Check entrypoint logs, URL/host/secret encoding, DB health and Alembic without exposing passwords |
+| 500 missing column | Check DB URL and revision; back up and use the correct legacy transfer |
+| Cookie/session failure | Check strict HTTPS, origin/proxy, secure/path cookie, account and TTL |
+| Excessive login 429 behind proxy | Verify trusted forwarded headers; rate limit memory is per process |
+| Preview 422 / approval 409 | Check format, signature, manifest, checksum and archive; fix and reupload rather than bypass validation |
+| Missing achievement | Check matching actual/target year and area, verified direction and status; missing is not zero |
+| Evidence missing after redeploy | Check data volume/evidence path and restore files matching DB metadata |
+| Backup missing | Check backup logs, DB access and disk; preserve the last verified dump |
 
-Prioritas insiden, SLA dan kontak eskalasi: diisi operator — belum ditetapkan.
+Incident priority, SLA and escalation contacts are operator-maintained — not set here.
 
 ## Recovery
 
-Seed akun idempoten tidak mereset sandi lama. Admin mereset sandi melalui POST /api/v1/admin/pengguna/{id}/reset-password dan akun wajib mengganti berikutnya. Akun nonaktif diaktifkan lewat PATCH status oleh admin, bukan edit DB langsung. Kehilangan seluruh akses admin memerlukan prosedur operator terkontrol; prosedur pemulihan di luar API: diisi operator — belum ditetapkan.
+Idempotent account seeding does not reset existing passwords. An admin resets through `POST /api/v1/admin/pengguna/{id}/reset-password`; the user must change it. Reactivate accounts through the admin PATCH status endpoint, not direct DB editing. Recovery from loss of all admin access requires an operator procedure, not set here.
 
-Rotasi SEBATIK_SECRET_KEY dengan kunci lama di SEBATIK_SECRET_KEYS, lalu hapus setelah seluruh TTL token lama lewat (default refresh 24 jam). Bila TTL diubah, gunakan nilai aktual. Nilai baru selalu ditandatangani kunci aktif. [Keamanan](architecture.md#model-keamanan).
+Rotate `SEBATIK_SECRET_KEY` with prior keys in `SEBATIK_SECRET_KEYS`, then remove old keys after the actual longest token TTL (default refresh 24 hours). New tokens use the active key. See [security](architecture.md#security-model).

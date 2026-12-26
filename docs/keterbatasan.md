@@ -1,11 +1,11 @@
-# Keterbatasan SEBATIK
+# SEBATIK limitations
 
-- Data saat ini berfokus pada tingkat Provinsi Kalimantan Utara; belum tersedia seri lengkap kabupaten/kota.
-- Sebagian indikator menggunakan proxy. Dasbor tidak menganggap proxy sama dengan indikator asli.
-- Fixture seed tidak menetapkan `arah_baik`; heuristik legacy selalu belum terverifikasi. Admin memverifikasi NAIK/TURUN lewat API sebelum capaian rasio dapat dihitung. Jumlah arah kosong bergantung DB aktual.
-- Status capaian rasio hanya dihitung jika arah terverifikasi, realisasi dan target tahun/wilayah yang sama tersedia serta pembagi tidak nol. Kekosongan tidak diubah menjadi nol; progres baseline-target di tracker adalah ukuran terpisah.
-- Required run-rate memakai ekstrapolasi linear sederhana, bukan proyeksi resmi.
-- Korelasi tidak membuktikan sebab-akibat dan disembunyikan saat pasangan tahun kurang dari empat.
-- Riwayat monev ketersediaan baru terbentuk sejak snapshot mulai dicatat; sistem tidak mengarang riwayat masa lalu.
-- Parser rumus PDF mempertahankan teks ekstraksi yang mungkin rusak dan menandainya untuk verifikasi manual.
-- Autentikasi lokal cocok untuk server internal sederhana, bukan pengganti SSO organisasi.
+- Current data focuses on North Kalimantan province; complete district/city series are not available.
+- Some indicators use proxies, which the dashboard does not equate to the original indicators.
+- Seed fixtures do not set `arah_baik`; legacy heuristics are unverified. Administrators verify `NAIK`/`TURUN` before ratio achievements can be computed. The number of unset directions depends on the database.
+- Ratio status requires verified direction, actual and target values for the same year and area, and a nonzero divisor. Missing values are not zero; baseline-to-target progress is a separate measure.
+- Required run-rate is a simple linear extrapolation, not an official projection.
+- Correlation does not establish causation and is hidden for fewer than four paired years.
+- Monitoring history starts when snapshots are recorded; earlier history is not fabricated.
+- The PDF formula parser preserves potentially damaged extracted text and flags it for manual review.
+- Local authentication suits a simple internal server and does not replace organizational SSO.

@@ -1,57 +1,57 @@
-# Kamus Data SEBATIK
+# SEBATIK data dictionary
 
-Istilah schema aplikasi terkini. Kolom/constraint otoritatif di backend/app/models dan Alembic; [diagram dan indeks](database.md). Schema legacy staging tidak sama.
+The current application schema and constraints are authoritative in `backend/app/models` and Alembic; see [diagram and indexes](database.md). Legacy staging uses a different schema.
 
 ## indikator
 
-Satu baris per indikator, PK id_indikator master tiga digit. Kategori/nomor/nama, kode sumber, kelompok/arah pembangunan, sasaran_visi/misi_agenda/arah_ie/indikator_induk/kelompok_makro, satuan, penghasil/KL/OPD/Tim PJK, sumber/frekuensi, status ketersediaan/metadata/verifikasi, periode_data/tahun_terakhir, proxy, tautan dan arah_baik/penanda verifikasi. periodisitas NULL belum ditetapkan (dibaca tahunan), bulan_rilis daftar bulan opsional.
+One row per indicator, with a three-digit master `id_indikator` PK. It records category/number/name, source code, classification, units, producing organizations/teams, source/frequency, availability/metadata/verification status, data period, latest year, proxy, links and favorable direction. NULL `periodisitas` is unset and read as annual; `bulan_rilis` is an optional list.
 
 ## nilai_indikator
 
-PK id; kunci alami tahunan (id_indikator,wilayah_kode,tahun,jenis) ketika periode NULL, periodik menambah periode 1..N. Dua indeks unik parsial menjaga keduanya. wilayah_kode wajib, 65 provinsi; jenis realisasi/target. nilai Numeric boleh NULL, nilai_teks mempertahankan representasi sumber; sumber menyimpan provenans (alias respons sumber_sheet).
+ID PK; natural annual key is `(id_indikator,wilayah_kode,tahun,jenis)` when `periode` is NULL; periodic values add period 1–N. Two partial unique indexes enforce both. Area is required, with 65 for province; type is actual or target. Numeric value may be NULL; `nilai_teks` preserves source representation and `sumber` records provenance (response alias `sumber_sheet`).
 
-usulan_id terisi berarti asal usulan terverifikasi dan tidak boleh ditimpa unggahan master. status_verifikasi menentukan publikasi; diverifikasi_pada berbeda dari diperbarui_pada (waktu pembaruan dari jalur apa pun). Label periode diturunkan, tidak disimpan; rilis terakhir terverifikasi dipilih untuk tampilan tahunan.
+A populated `usulan_id` indicates a verified proposal and protects the fact from master upload overwrite. Verification status governs publication; `diverifikasi_pada` differs from `diperbarui_pada`, which tracks updates from any route. Period labels are derived; annual display chooses the latest verified release.
 
 ## metadata_indikator
 
-PK/FK indikator; definisi, rumus/rumus_mentah/rumus_latex, interpretasi, sumber/frekuensi/halaman/nama_di_buku1/status_metadata dan perlu_verifikasi_manual. Rumus ekstraksi tidak dianggap terverifikasi hanya karena tersedia.
+Indicator PK/FK; definition, raw and LaTeX formulas, interpretation, source, frequency, page, book name, metadata status and manual-review flag. Extracted formulas are not verified solely by being present.
 
 ## wilayah
 
-PK kode, nama/tingkat/parent_kode/aktif. 65 provinsi; 6501 Bulungan, 6502 Malinau, 6503 Nunukan, 6504 Tana Tidung, 6571 Tarakan.
+Code PK, name, level, parent and active state. Province 65; Bulungan 6501, Malinau 6502, Nunukan 6503, Tana Tidung 6504 and Tarakan 6571.
 
 ## ketersediaan_wilayah
 
-PK indikator+wilayah, status/sumber/waktu diubah. Klaim eksplisit operator berbeda dari inferensi apakah angka ada.
+Indicator + area PK, status, source and update time. An explicit operator claim differs from inference based on numeric facts.
 
 ## penugasan_pic
 
-Nama PIC perorangan dan jenis penugasan, FK indikator. Privat; tidak pada API/ekspor publik.
+Individual PIC name and assignment type with indicator FK. Private; never exposed in public API or exports.
 
 ## snapshot_ketersediaan
 
-Status indikator per tanggal_snapshot, PK indikator+tanggal. Riwayat hanya sejak pencatatan; tidak mengarang masa lalu. Writer staging legacy membuat snapshot saat ekstraksi; jangan menganggap setiap persetujuan master saat ini otomatis menambah snapshot aplikasi.
+Indicator status by snapshot date, with indicator + date PK. History starts when recording begins. Legacy staging writes snapshots during extraction; do not assume every current master approval writes an application snapshot.
 
 ## pengguna
 
-PK id, username unik, nama, hash Argon2, peran ADMIN/OPERATOR/VERIFIKATOR/PENGUNJUNG, Tim PJK/wilayah, aktif, harus_ganti_password/waktu dibuat. Tidak menyimpan kata sandi polos; hash tidak masuk respons publik.
+ID PK, unique username, name, Argon2 hash, role (ADMIN/OPERATOR/VERIFIKATOR/PENGUNJUNG), team/area, active state, password-change requirement and creation time. Plaintext passwords are not stored and hashes are not public.
 
 ## usulan_nilai
 
-Antrean angka tunggal: indikator/wilayah/tahun/jenis/periode/nilai/sumber/catatan, pengusul/verifikator, keputusan/alasan/waktu. Hanya VERIFIKATOR provinsi memutus; satu keputusan disetujui memperbarui satu fakta dalam transaksi.
+Individual value queue: indicator, area, year, type, period, value, source, notes, proposer/verifier, decision, reason and time. Only province VERIFIKATOR decides; one approval updates one fact transactionally.
 
 ## bukti_dukung
 
-Metadata nama/path/MIME/ukuran/checksum berkas, FK usulan cascade; isi berkas di filesystem. Akses objek dibatasi server.
+File name/path/MIME/size/checksum and proposal FK with cascade; content stays in the filesystem. Server enforces object access.
 
-## usulan_massal dan usulan_massal_bukti
+## usulan_massal and usulan_massal_bukti
 
-Satu berkas Pemenuhan Data kab/kota menjadi satu usulan/satu keputusan; nilainya tetap dalam arsip untuk parse ulang. Bukti massal memiliki FK dan metadata berkas sendiri. Operator provinsi memakai usulan tunggal.
+One district/city data-fulfillment file is one proposal/decision; values remain in the archive for reparse. Bulk evidence has its own FK and file metadata. Province operators use individual proposals.
 
-## log_perubahan dan log_aktivitas
+## log_perubahan and log_aktivitas
 
-Audit append-only perubahan field/nilai lama-baru/sumber/referensi/catatan, dan audit tindakan administratif. Bukan endpoint publik untuk identitas pribadi.
+Append-only audit of field and old/new value changes, source/reference/notes, and administrative actions. These are not public personal-identity endpoints.
 
 ## unggahan_excel
 
-Arsip unggahan master, checksum SHA-256, status, diff, pengunggah, waktu persetujuan atau alasan/waktu penolakan. Persetujuan menghitung ulang diff terhadap DB terkini dan menyimpan jumlah nilai yang benar-benar dimuat/dilindungi; [ETL](etl.md).
+Master upload archive, SHA-256 checksum, status, diff, uploader and approval or rejection details. Approval recomputes the diff against the current DB and records actual loaded/protected counts; see [ETL](etl.md).
