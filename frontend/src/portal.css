@@ -23,7 +23,6 @@
   --bx-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   --font-sans: var(--bx-font);
-  --font-display: var(--bx-font);
   --font-num: var(--bx-font);
   --page: var(--bx-page);
   --gutter: var(--bx-gutter);
@@ -47,7 +46,6 @@
   --hero-2: var(--bx-blue-band);
   --hero-3: var(--bx-blue-band);
   --on-hero: #ffffff;
-  --on-hero-dim: #e3f1fa;
 
   --background: 210 22% 96%;
   --foreground: 210 29% 13%;
@@ -295,9 +293,6 @@ body {
   .portal-validity-mobile .metadata-eye {
     width: 44px;
     height: 44px;
-  }
-  .validity-panel .card-content {
-    padding: 12px;
   }
   .portal-review-values {
     grid-template-columns: minmax(0, 1fr);

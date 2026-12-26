@@ -9,17 +9,6 @@
   }
 }
 
-/* ============================================================================
-   SEBATIK — token dan komponen lama
-   ----------------------------------------------------------------------------
-   Aturan yang dipegang di seluruh berkas:
-     - Ukuran teks terkecil adalah 11px, dan hanya untuk label kapital.
-       Teks yang harus dibaca berjalan pada 13-15px.
-     - Hierarki dibangun oleh ruang dan berat huruf lebih dulu, baru warna.
-     - Biru adalah warna tema. Hijau HANYA berarti "status baik" dan tidak
-       pernah dipakai sebagai hiasan, supaya maknanya tetap tunggal.
-   ========================================================================== */
-
 /* ----------------------------------------------------------------------------
    1. Token dasar
    -------------------------------------------------------------------------- */
@@ -29,9 +18,6 @@
      ramah dibaca lama daripada grotesk netral seperti Helvetica/Arial, tanpa
      jatuh ke kesan main-main. Sudah terpasang sebagai dependensi. */
   --font-sans: "Montserrat Variable", "Segoe UI", Helvetica, Arial, sans-serif;
-  /* Khusus logotipe SEBATIK di beranda. Diletakkan sebagai token supaya
-     penggantian gaya wordmark cukup satu baris di sini. */
-  --font-display: "Yeseva One", Georgia, "Times New Roman", serif;
   /* Angka, kode indikator, dan isi tabel. Montserrat bergaya geometris —
      angkanya lebar dan bundar, indah untuk judul tetapi melelahkan dibaca
      berderet di kolom tabel. Kelompok ini dipisahkan ke sans bawaan sistem
@@ -54,7 +40,6 @@
   --fs-3xl: clamp(1.875rem, 1.2rem + 2.6vw, 2.75rem);
   --fs-num-sm: 1.375rem;
   --fs-num: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem);
-  --fs-num-lg: clamp(2.25rem, 1.6rem + 2.2vw, 3rem);
 
   --lh-tight: 1.15;
   --lh-snug: 1.35;
@@ -74,10 +59,6 @@
   --sp-6: 24px;
   --sp-7: 28px;
   --sp-8: 32px;
-  --sp-10: 40px;
-  --sp-12: 48px;
-  --sp-16: 64px;
-  --sp-20: 80px;
 
   --r-xs: 8px;
   --r-sm: 12px;
@@ -96,7 +77,6 @@
 
   /* Kurva gerak */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-1: 140ms;
   --dur-2: 220ms;
   --dur-3: 340ms;
@@ -119,7 +99,6 @@
   --surface: #ffffff;
   --surface-2: #f8fbfe;
   --surface-3: #e8f4fb;
-  --surface-inset: #eef6fb;
 
   --line: #d9e7f0;
   --line-strong: #b8d4e5;
@@ -143,7 +122,6 @@
 
   --glass: rgba(255, 255, 255, 0.82);
   --glass-line: rgba(70, 70, 70, 0.1);
-  --scrim: rgba(62, 40, 38, 0.48);
 
   --e1: 0 1px 2px rgba(94, 60, 54, 0.05), 0 6px 16px rgba(94, 60, 54, 0.06);
   --e2: 0 2px 4px rgba(94, 60, 54, 0.05), 0 14px 34px rgba(94, 60, 54, 0.09);
@@ -157,7 +135,6 @@
   --hero-2: #098dc7;
   --hero-3: #55b9e8;
   --on-hero: #ffffff;
-  --on-hero-dim: #ddf3ff;
 
   /* Ketersediaan — biru ordinal untuk tingkat data; abu untuk kekosongan */
   --status-kabkota: #075d91;
@@ -177,14 +154,11 @@
   --series-1: #1494d3;
   --series-2: #f58220;
   --series-3: #22a699;
-  --series-4: #a63cc5;
   --series-5: #e34a6f;
-  --series-6: #5e7ce2;
 
   /* Diverging */
   --trend-up: #2f855a;
   --trend-down: #c53030;
-  --trend-flat: #76636d;
 
   /* Umpan balik */
   --info: #0877b2;
@@ -327,14 +301,6 @@ small,
 label {
   font-weight: 500;
 }
-
-/* Angka besar memakai sans dengan angka tabular — lebih modern dan tetap
-   sejajar; mono khusus untuk kode identitas dan kolom tabel. */
-.num {
-  font-variant-numeric: tabular-nums;
-  letter-spacing: var(--ls-tighter);
-  font-feature-settings: "tnum" 1;
-}
 .mono {
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
@@ -385,14 +351,6 @@ label {
     transform: none;
   }
 }
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 @keyframes pop {
   from {
     opacity: 0;
@@ -403,52 +361,9 @@ label {
     transform: none;
   }
 }
-@keyframes slide-in {
-  from {
-    opacity: 0;
-    transform: translate3d(-14px, 0, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 @keyframes shimmer {
   to {
     background-position: -200% 0;
-  }
-}
-@keyframes pulse-dot {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.4;
-    transform: scale(0.78);
-  }
-}
-@keyframes pulse-ring {
-  0% {
-    box-shadow: 0 0 0 0 currentColor;
-    opacity: 0.5;
-  }
-  70% {
-    box-shadow: 0 0 0 9px transparent;
-    opacity: 0;
-  }
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-    opacity: 0;
-  }
-}
-@keyframes grow-x {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
   }
 }
 @keyframes sweep {
@@ -467,24 +382,6 @@ label {
     transform: scaleY(1);
   }
 }
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-/* Kalimat kepala halaman: naik dari kabur ke tajam, sekali, lalu diam. */
-@keyframes lead-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 20px, 0);
-    filter: blur(7px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: blur(0);
-  }
-}
 /* Reveal saat elemen masuk viewport */
 .reveal {
   opacity: 0;
@@ -493,12 +390,6 @@ label {
 .reveal.is-in {
   opacity: 1;
   transform: none;
-}
-
-/* Stagger sederhana untuk daftar */
-.stagger > * {
-  animation: rise var(--dur-4) var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 55ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -633,18 +524,6 @@ main {
   color: var(--muted-text);
   margin-top: 3px;
   letter-spacing: 0.01em;
-}
-
-.brand-logo .logo-bar {
-  transform-origin: 50% 100%;
-}
-.brand-logo.is-animated:hover .logo-bar {
-  animation: bar-rise var(--dur-4) var(--ease) both;
-}
-.brand-logo.is-animated:hover .logo-bar:nth-of-type(2) {
-  animation-delay: 60ms;
-}
-.brand-logo.is-animated:hover .logo-wave {
 }
 
 /* Navigasi utama — pil geser dengan indikator aktif */
@@ -952,38 +831,6 @@ main {
     transparent 70%
   );
 }
-
-/* Kepala halaman kini memuat judul terlihat dan subtitle paragraf — judul
-   memakai nada lebih besar dan tegas, subtitle menuruni ukuran pembawa
-   kalimat lama. Keduanya dibungkus satu simpul ber-key agar animasi masuknya
-   berjalan lagi tiap kali judul berganti. */
-.hero-head {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  animation: lead-in 820ms var(--ease) both;
-}
-.hero-title {
-  margin: 0;
-  font-size: clamp(1.45rem, 1.05rem + 1.3vw, 2.1rem);
-  font-weight: 800;
-  letter-spacing: var(--ls-tight);
-  text-wrap: balance;
-  color: var(--on-hero);
-}
-.hero-sub {
-  margin: 0;
-  max-width: 62ch;
-  text-align: center;
-  font-size: clamp(0.95rem, 0.72rem + 0.6vw, 1.1875rem);
-  font-weight: 500;
-  line-height: 1.35;
-  text-wrap: balance;
-  color: var(--on-hero);
-  opacity: 0.86;
-}
 /* Kilau tipis yang menyapu pita sekali saat halaman berganti, lalu berhenti.
    Sengaja bukan garis aksen: garis pendek semacam itu sudah dilepas dari
    seluruh sistem karena terbaca sebagai hiasan yang tidak berarti apa-apa. */
@@ -1001,133 +848,6 @@ main {
   );
   transform: translateX(-100%);
 }
-.orb-a {
-  width: 300px;
-  height: 300px;
-  top: -110px;
-  right: 6%;
-  background: #8ed8d2;
-}
-.orb-b {
-  width: 240px;
-  height: 240px;
-  bottom: -120px;
-  left: 14%;
-  background: #ff9f9c;
-  animation-delay: -6s;
-}
-.orb-c {
-  width: 180px;
-  height: 180px;
-  top: 18%;
-  left: -60px;
-  background: #d7f7f1;
-  opacity: 0.28;
-  animation-delay: -12s;
-}
-
-.wave-edge {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  width: 100%;
-  height: 56px;
-  z-index: 2;
-  pointer-events: none;
-}
-.wave-edge .wave-front {
-  fill: var(--bg);
-}
-.wave-edge .wave-back {
-  fill: var(--bg);
-  opacity: 0.4;
-}
-
-/* --- Pembatas ombak berjalan antar-bagian --------------------------------- */
-/* Dipakai sebagai jeda antar-bagian supaya halaman tidak terbaca sebagai
-   tumpukan kotak yang sama. Lebarnya melebihi halaman (`--page`) dan keluar
-   sampai tepi layar, jadi ombaknya benar-benar menyeberang, bukan berhenti di
-   dalam kolom isi. */
-:root {
-}
-/* Tiap lapis dua kali lebar bingkainya karena memuat dua salinan gambar yang
-   sama berdampingan; geseran 50% memindahkan salinan kedua tepat ke tempat
-   salinan pertama. */
-
-/* Ragam hias: diluruhkan ke bawah supaya sisi terisinya tidak pernah sampai ke
-   kaki bingkai sebagai pita lurus. Yang tersisa terlihat hanya punggung
-   ombaknya. */
-
-/* Ragam batas: lengkungan ombak menjadi tepi bidang berwarna yang menyusul.
-   Lapis depan memakai warna bidang itu persis, jadi ia menyambung tanpa jahitan
-   ke `.wave-band`; lapis belakang sedikit lebih tua sebagai bayangan air. */
-
-/* Bidang yang diapit dua pembatas. Latarnya sewarna dengan lapis depan ombak,
-   sehingga garis batas horizontal yang dulu terlihat sekarang tidak ada —
-   yang memisahkan justru lengkungan ombaknya sendiri. */
-/* `main` menyusun anaknya sebagai flex dengan `gap`, sehingga pembatas dan
-   bidangnya terpisah 24px — persis celah latar halaman yang seharusnya tidak
-   ada di antara keduanya, dan justru terbaca sebagai garis lurus yang hendak
-   dihilangkan. Celah itu ditiadakan hanya pada pertemuan ini. */
-
-/* Beranda panjang dibaca sebagai rangkaian panggung. Snap bertipe proximity
-   membantu satu putaran roda berhenti pada awal bagian berikutnya, tetapi
-   tetap membiarkan bagian yang tinggi dibaca lewat dua atau lebih putaran. */
-
-/* Tiga lapis, tiga laju, dua arah. Yang membuat ombak sebelumnya terbaca kaku
-   bukan hanya bentuknya: dua lapis pada laju tetap masih terbaca sebagai
-   gambar yang digeser. Di sini tiap lapis juga mengayun naik-turun pada
-   periode yang tidak kelipatan periode geser mendatarnya, sehingga puncaknya
-   tidak pernah kembali ke susunan yang sama persis. */
-
-/* ----------------------------------------------------------------------------
-   7b. Beranda — panggung identitas
-   ----------------------------------------------------------------------------
-   Beranda tidak memakai kartu hero seperti halaman lain. Perannya berbeda:
-   ia memperkenalkan sistem, bukan menamai bagian. Karena itu ia melebar
-   penuh, memuat logo besar, dan menutup dirinya dengan barisan kartu putih
-   yang menumpuk di tepi bawah — sambungan ke badan halaman.
-   -------------------------------------------------------------------------- */
-
-/* Foto perbatasan bersifat opsional; bila berkas belum ada, elemen gambar
-   dilepas oleh React dan lapisan kabut di bawah ini tetap berdiri sendiri. */
-
-/* Dua lajur, rata kiri, mengisi seluruh lebar pita.
-
-   Sebelumnya nama, tagline, dan paragraf bertumpuk pada satu lajur tengah:
-   pita selebar layar hanya terpakai sepertiga tengahnya, dan ketiganya
-   berebut satu sumbu baca yang sama sehingga tidak ada yang benar-benar
-   memimpin. Dipisah jadi dua lajur, sisi kiri memegang identitas dan sisi
-   kanan memegang penjelasan — pitanya terpakai penuh dan mata punya dua
-   tempat berhenti, bukan satu tumpukan panjang. */
-
-/* Pil pembuka di atas logotipe. Ia menamai apa yang dilihat sebelum namanya
-   dibaca, dan memberi lajur kiri satu titik awal yang lebih tinggi daripada
-   huruf S — tanpa itu, lajur kiri dimulai dari kekosongan. */
-/* Judul hero beranda — kalimat panjang, bukan logotipe per huruf: Yeseva One
-   tetap milik kata SEBATIK di bilah atas, judul hero memakai sans tebal
-   supaya kalimatnya tetap lancar dibaca pada ukuran besar. */
-
-/* Garis rambut pemisah dua lajur. Ia meluruh di kedua ujungnya, jadi yang
-   terbaca adalah jeda antara dua kolom, bukan bingkai yang mengurung salah
-   satunya. */
-
-/* --- Pemilih tahun --------------------------------------------------------- */
-/* Kotak bersudut lengkung, bukan pil. Bentuk pil membaca sebagai lencana —
-   sesuatu yang menampilkan keadaan; kotak membaca sebagai isian — sesuatu yang
-   bisa diubah. Yang kedua itu yang benar di sini. */
-
-.year-picker {
-  min-width: 116px;
-}
-.availability-tracker .section-head-actions .year-picker {
-  width: 126px;
-  min-width: 126px;
-  max-width: 126px;
-}
-/* Ditulis dengan induknya supaya menang atas `.home-hero-copy > p` di atas —
-   tanpa ini tagline kehilangan warna aksennya dan ikut warna teks isi. */
 /* --- Empat pintu masuk yang menumpuk di tepi bawah hero -------------------- */
 
 .home-doors {
@@ -1271,8 +991,7 @@ main {
    dimulai" tanpa menggeser apa pun di sekitarnya. Hanya kepala bagian tingkat
    atas yang mendapatkannya (anak langsung panel atau bagian beranda); kepala
    kecil di dalam grafik tidak, supaya penanda ini tetap berarti. */
-.portal-surface > .section-head h2::after,
-.home-section > .section-head h2::after {
+.portal-surface > .section-head h2::after {
   content: "";
   display: block;
   width: clamp(56px, 20%, 168px);
@@ -1290,38 +1009,6 @@ main {
 }
 .reveal.is-in > .section-head h2::after {
   transform: scaleX(1);
-}
-
-/* Bagian-bagian beranda memakai kepala yang sama: judul lebih besar dan lebih
-   tegas daripada judul panel biasa, kicker di atasnya, tanpa kalimat penjelas.
-   Karena beranda tidak membungkus bagiannya dalam kartu, judul inilah yang
-   menandai batas antar-bagian — jadi ia perlu berat yang cukup untuk terbaca
-   sebagai pemisah, bukan sekadar label. */
-/* Kendali di kanan disejajarkan ke tengah blok judul, bukan ke tepi bawahnya.
-   Dengan rata-bawah, kotak setinggi 42px itu bertumpu pada garis dasar judul
-   dan terbaca miring terhadap kicker di atasnya; rata-tengah membuatnya duduk
-   seimbang terhadap kicker dan judul sekaligus. */
-.home-section > .section-head {
-  align-items: center;
-  margin-bottom: var(--sp-5);
-}
-.home-section > .section-head .section-head-actions {
-  flex: 0 0 auto;
-}
-.home-section > .section-head h2 {
-  font-size: clamp(1.15rem, 1.04rem + 0.38vw, 1.4rem);
-  font-weight: 800;
-  color: var(--brand);
-  letter-spacing: var(--ls-tighter);
-  line-height: var(--lh-tight);
-  text-wrap: balance;
-}
-.home-section > .section-head .kicker {
-  margin-bottom: 7px;
-}
-.home-section + .home-section,
-.home-section + .portal-surface {
-  margin-top: var(--sp-8);
 }
 .section-head h3 {
   font-size: var(--fs-md);
@@ -1411,12 +1098,6 @@ main {
 /* ----------------------------------------------------------------------------
    9. Kartu metrik (bento)
    -------------------------------------------------------------------------- */
-
-.metric-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--sp-4);
-}
 
 .metric-card {
   position: relative;
@@ -1516,26 +1197,6 @@ main {
    10. Lapisan grafik
    -------------------------------------------------------------------------- */
 
-.viz {
-  min-width: 0;
-}
-.viz-frame {
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  padding: var(--sp-4);
-  min-width: 0;
-}
-.viz-frame > h3 {
-  font-size: var(--fs-body);
-  margin-bottom: var(--sp-1);
-}
-.viz-frame > p {
-  font-size: var(--fs-caption);
-  color: var(--muted-text);
-  margin-bottom: var(--sp-3);
-}
-
 .viz-tooltip {
   min-width: 168px;
   padding: 11px 13px;
@@ -1604,40 +1265,6 @@ main {
   white-space: normal;
 }
 
-.viz-legend {
-  list-style: none;
-  margin: var(--sp-3) 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2) var(--sp-4);
-}
-.viz-legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: var(--fs-caption);
-  color: var(--muted-text);
-}
-.viz-legend i {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  flex: 0 0 auto;
-}
-.viz-legend i[data-shape="line"] {
-  height: 3px;
-  border-radius: var(--r-pill);
-}
-.viz-legend i[data-shape="dot"] {
-  border-radius: 50%;
-}
-.viz-legend b {
-  font-weight: 800;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
 /* Recharts: hilangkan outline fokus default pada permukaan grafik */
 .recharts-wrapper:focus,
 .recharts-surface:focus {
@@ -1654,74 +1281,6 @@ main {
 /* ----------------------------------------------------------------------------
    11. Ketersediaan — sebaran status
    -------------------------------------------------------------------------- */
-
-.status-strip {
-  display: grid;
-  grid-template-columns: 250px minmax(0, 1fr) 340px;
-  gap: var(--sp-6);
-  align-items: center;
-}
-.status-strip .section-head {
-  margin-bottom: 0;
-}
-.status-chart {
-  height: 116px;
-}
-.status-legend {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--sp-2);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.status-legend li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 13px;
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-}
-.status-legend li:hover {
-  transform: translateY(-2px);
-  border-color: var(--line-strong);
-}
-.status-legend i {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  flex: 0 0 auto;
-}
-.status-legend b {
-  font-size: var(--fs-md);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: var(--ls-tight);
-}
-.status-legend span {
-  font-size: var(--fs-caption);
-  color: var(--muted-text);
-  line-height: 1.25;
-}
-
-/* Badge status — titik warna selalu ditemani teks */
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  font-size: var(--fs-caption);
-  font-weight: 600;
-}
-.status-badge i {
-  width: 9px;
-  height: 9px;
-  border-radius: 3px;
-  background: var(--status);
-  flex: 0 0 auto;
-}
 
 .capaian-badge {
   display: inline-flex;
@@ -1745,455 +1304,8 @@ main {
 }
 
 /* ----------------------------------------------------------------------------
-   12. Matriks kelompok indikator
-   -------------------------------------------------------------------------- */
-
-.legend-inline {
-  display: flex;
-  gap: var(--sp-3);
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  max-width: 420px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.legend-inline li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--fs-caption);
-  color: var(--muted-text);
-}
-.legend-inline i {
-  width: 9px;
-  height: 9px;
-  border-radius: 3px;
-}
-
-.matrix-scroll {
-  overflow: auto;
-  overscroll-behavior-x: contain;
-}
-.matrix {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0 7px;
-  min-width: 640px;
-}
-.matrix th {
-  font-size: var(--fs-label);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted-text);
-  padding: 4px 6px;
-  text-align: center;
-}
-.matrix th:first-child {
-  text-align: left;
-}
-.matrix td {
-  padding: 2px 4px;
-  text-align: center;
-}
-.matrix td:first-child {
-  text-align: left;
-  width: 36%;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--text-2);
-  padding-right: var(--sp-3);
-  line-height: var(--lh-snug);
-}
-/* Sel matriks memakai dua saluran: tint latar untuk kesan panas, dan pita
-   dasar yang lebarnya proporsional. Angka selalu berwarna teks penuh agar
-   kontrasnya tidak bergantung pada intensitas tint. */
-.matrix button {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  min-width: 52px;
-  padding: 11px 6px 13px;
-  border: 1px solid transparent;
-  border-radius: var(--r-xs);
-  font-size: var(--fs-sm);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-  background: color-mix(
-    in srgb,
-    var(--heat) calc(var(--fill) * 1%),
-    var(--surface-2)
-  );
-}
-.matrix button > i {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  background: var(--heat);
-  transform: scaleX(calc(var(--bar) / 100));
-  transform-origin: 0 50%;
-}
-.matrix button:hover:not(:disabled) {
-  transform: scale(1.08);
-  border-color: var(--heat);
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--heat) 40%, transparent);
-}
-.matrix button:disabled {
-  cursor: default;
-  color: var(--muted-soft);
-  background: var(--surface-2);
-}
-.matrix button:disabled > i {
-  display: none;
-}
-
-/* ----------------------------------------------------------------------------
-   13. Indikator rawan
-   -------------------------------------------------------------------------- */
-
-.risk-list {
-  display: flex;
-  flex-direction: column;
-}
-.risk-list article {
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto;
-  gap: var(--sp-3);
-  align-items: start;
-  padding: var(--sp-4) 0;
-  border-top: 1px solid var(--line);
-  transition: background var(--dur-2) var(--ease);
-}
-.risk-list article:first-child {
-  border-top: 0;
-}
-.risk-list article:hover {
-  background: var(--surface-2);
-  box-shadow: 0 0 0 var(--sp-3) var(--surface-2);
-  border-radius: 2px;
-}
-.risk-rank {
-  height: 26px;
-  border-radius: var(--r-xs);
-  display: grid;
-  place-items: center;
-  font-size: var(--fs-caption);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  background: var(--surface-3);
-  color: var(--muted-text);
-}
-.risk-rank.high {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-.risk-list b {
-  display: block;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  line-height: var(--lh-snug);
-}
-.risk-list small {
-  display: block;
-  font-family: var(--font-num);
-  font-size: var(--fs-caption);
-  color: var(--muted-text);
-  margin: 5px 0 7px;
-}
-.risk-tags {
-  display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
-}
-.risk-tags span {
-  font-size: var(--fs-label);
-  padding: 4px 9px;
-  border-radius: var(--r-pill);
-  background: var(--surface-3);
-  color: var(--text-2);
-}
-.risk-score {
-  font-size: var(--fs-md);
-  font-weight: 800;
-  color: var(--danger);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ----------------------------------------------------------------------------
-   14. Kartu tim PJK
-   -------------------------------------------------------------------------- */
-
-.team-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--sp-4);
-}
-.team-grid > button {
-  position: relative;
-  overflow: hidden;
-  text-align: left;
-  padding: var(--sp-5);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-}
-.team-grid > button::before {
-  content: "";
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 3px;
-  background: var(--tone);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-}
-.team-grid > button:hover {
-  transform: translateY(-4px);
-  background: var(--surface);
-  border-color: color-mix(in srgb, var(--tone) 42%, var(--line));
-  box-shadow: var(--e2);
-}
-.team-grid > button:hover::before {
-  transform: scaleX(1);
-}
-.team-head {
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) 18px;
-  align-items: center;
-  gap: var(--sp-3);
-}
-.team-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: var(--r-sm);
-  display: grid;
-  place-items: center;
-  background: color-mix(in srgb, var(--tone) 15%, transparent);
-  color: var(--tone);
-}
-.team-grid > button:hover .team-icon {
-  transform: rotate(-8deg) scale(1.06);
-}
-/* Dibatasi ke kolom teks agar tidak menimpa display:grid milik .team-icon,
-   yang juga merupakan anak langsung .team-head. */
-.team-head > div > span {
-  display: block;
-  font-size: var(--fs-label);
-  font-weight: 800;
-  letter-spacing: var(--ls-label);
-  color: var(--muted-text);
-  text-transform: uppercase;
-}
-.team-head > div > b {
-  display: block;
-  font-size: var(--fs-body);
-  margin-top: 3px;
-  font-variant-numeric: tabular-nums;
-}
-.team-head > svg {
-  color: var(--muted-text);
-}
-.team-grid > button:hover .team-head > svg {
-  transform: translateY(3px);
-  color: var(--tone);
-}
-.team-grid dl {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--sp-3);
-  margin: var(--sp-4) 0 0;
-  padding-top: var(--sp-3);
-  border-top: 1px solid var(--line);
-}
-.team-grid dl div {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  font-size: var(--fs-caption);
-}
-.team-grid dl div + div {
-  padding-left: var(--sp-3);
-  border-left: 1px solid var(--line);
-}
-.team-grid dt {
-  color: var(--muted-text);
-}
-.team-grid dd {
-  margin: 0;
-  font-weight: 800;
-  font-size: var(--fs-body);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ----------------------------------------------------------------------------
    15. Tabel indikator & kontrol saring
    -------------------------------------------------------------------------- */
-
-.download-actions {
-  display: flex;
-  gap: var(--sp-2);
-}
-.download-actions a {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 10px 15px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line);
-  font-size: var(--fs-caption);
-  font-weight: 700;
-  text-decoration: none;
-  color: var(--text-2);
-  background: var(--surface);
-  transition:
-    border-color var(--dur-2) var(--ease),
-    color var(--dur-2) var(--ease),
-    box-shadow var(--dur-2) var(--ease);
-}
-.download-actions a:hover {
-  border-color: var(--line-strong);
-  color: var(--text);
-  box-shadow: var(--e1);
-}
-.download-actions a.primary {
-  background: linear-gradient(135deg, var(--series-1), var(--brand-strong));
-  border-color: transparent;
-  color: var(--on-brand);
-  box-shadow: var(--e-brand);
-}
-.download-actions a.primary:hover {
-  box-shadow: 0 14px 34px color-mix(in srgb, var(--brand) 34%, transparent);
-}
-
-.filters {
-  display: flex;
-  gap: var(--sp-2);
-  flex-wrap: wrap;
-  padding: var(--sp-4) clamp(18px, 2.2vw, 26px);
-  background: var(--surface-2);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.filters label {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 0 13px;
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  color: var(--muted-text);
-  transition:
-    border-color var(--dur-2) var(--ease),
-    box-shadow var(--dur-2) var(--ease);
-}
-.filters label:focus-within {
-  border-color: var(--line-focus);
-  box-shadow: 0 0 0 3px var(--brand-soft);
-}
-.filters label.search {
-  flex: 1;
-  min-width: 240px;
-}
-.filters input,
-.filters select {
-  border: 0;
-  outline: 0;
-  background: transparent;
-  height: 42px;
-  font-size: var(--fs-sm);
-  color: var(--text);
-  min-width: 0;
-}
-.filters input {
-  width: 100%;
-}
-.filters input::placeholder {
-  color: var(--muted-soft);
-}
-.filters .clear {
-  border: 0;
-  background: transparent;
-  color: var(--danger);
-  font-size: var(--fs-caption);
-  font-weight: 700;
-  padding: 0 10px;
-  border-radius: var(--r-sm);
-  transition: background var(--dur-2) var(--ease);
-}
-.filters .clear:hover {
-  background: var(--danger-soft);
-}
-
-.indicators {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 1140px;
-}
-.indicators th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--surface-2);
-  text-align: left;
-  padding: 13px 16px;
-  font-size: var(--fs-label);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted-text);
-  border-bottom: 1px solid var(--line);
-  white-space: nowrap;
-}
-.indicators th.sortable {
-  cursor: pointer;
-  user-select: none;
-}
-.indicators th.sortable:hover {
-  color: var(--brand);
-}
-.indicators th .sort-glyph {
-  display: inline-block;
-  margin-left: 5px;
-  opacity: 0.5;
-  transition: opacity var(--dur-2) var(--ease);
-}
-.indicators th.is-sorted .sort-glyph {
-  opacity: 1;
-  color: var(--brand);
-}
-.indicators td {
-  padding: 15px 16px;
-  border-bottom: 1px solid var(--line);
-  font-size: var(--fs-sm);
-  color: var(--text-2);
-  vertical-align: middle;
-}
-.indicators tbody tr {
-  transition: background var(--dur-1) var(--ease);
-}
-.indicators tbody tr:hover {
-  background: var(--surface-2);
-}
-.indicators td:first-child {
-  width: 280px;
-}
-.indicators td b {
-  display: block;
-  font-size: var(--fs-body);
-  font-weight: 700;
-  color: var(--text);
-  line-height: var(--lh-snug);
-}
-.indicators td small {
-  font-family: var(--font-num);
-  font-size: var(--fs-caption);
-  color: var(--muted-text);
-}
 
 .category {
   display: inline-block;
@@ -2208,62 +1320,6 @@ main {
 .category.iup {
   background: color-mix(in srgb, var(--series-5) 14%, transparent);
   color: var(--series-5);
-}
-
-.meta-ok,
-.meta-no {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: var(--fs-caption);
-  font-weight: 700;
-  padding: 5px 10px;
-  border-radius: var(--r-xs);
-}
-.meta-ok {
-  background: var(--success-soft);
-  color: var(--success);
-}
-.meta-no {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-
-.pagination {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-4) clamp(18px, 2.2vw, 26px);
-  font-size: var(--fs-sm);
-  color: var(--muted-text);
-  flex-wrap: wrap;
-}
-.pagination div {
-  display: flex;
-  gap: var(--sp-2);
-}
-.pagination button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 15px;
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  font-size: var(--fs-caption);
-  font-weight: 700;
-  transition:
-    border-color var(--dur-2) var(--ease),
-    color var(--dur-2) var(--ease);
-}
-.pagination button:hover:not(:disabled) {
-  border-color: var(--line-focus);
-  color: var(--brand);
-}
-.pagination button:disabled {
-  opacity: 0.42;
-  cursor: default;
 }
 
 .value-table {
@@ -2470,21 +1526,6 @@ input[type="file"]::file-selector-button {
   font-weight: 700;
   margin-top: 4px;
 }
-.pie-caption {
-  text-align: center;
-  margin-top: var(--sp-3);
-}
-.pie-caption b {
-  display: block;
-  font-size: var(--fs-md);
-  font-variant-numeric: tabular-nums;
-}
-.pie-caption span {
-  display: block;
-  font-size: var(--fs-caption);
-  color: var(--muted-text);
-  margin-top: 3px;
-}
 .availability-breakdown {
   width: 100%;
   display: grid;
@@ -2594,10 +1635,6 @@ input[type="file"]::file-selector-button {
   grid-auto-columns: calc((100% - var(--sp-4) * 4) / 5);
   gap: var(--sp-4);
   overflow-x: auto;
-  /* Sengaja tanpa `scroll-behavior: smooth`. Sebagian mesin memperlakukan
-     properti itu sebagai penentu akhir dan mengabaikan opsi `behavior` yang
-     dikirim dari JS — akibatnya pembaca yang meminta "kurangi gerak" tetap
-     mendapat gulir beranimasi. Kelancaran diatur di JS saja. */
   /* Ruang bagi bayangan kartu agar tidak terpotong kotak gulir. Atas 8px dan
      bawah 36px mengikuti sebaran bayangan terdalam saat diam (0 12px 38px);
      bayangan bawah yang paling kuat, jadi ia yang butuh ruang paling banyak.
@@ -2614,8 +1651,6 @@ input[type="file"]::file-selector-button {
 }
 .macro-track::-webkit-scrollbar {
   display: none;
-}
-.macro-track > * {
 }
 
 /* Titik penanda digambar oleh pseudo-elemen, sementara tombolnya sendiri
@@ -2722,9 +1757,6 @@ input[type="file"]::file-selector-button {
   color: var(--text-2);
   font-weight: 700;
 }
-/* Angka memakai tinta teks, bukan warna seri: identitas kartu sudah dibawa
-   pita aksen di tepi kiri dan chip kode di kanan atas. Nilai yang berwarna
-   membuat pembaca mengira warnanya punya arti data. */
 /* Ukuran angka sorotan. Ketika isinya kalimat "Belum tersedia", ukurannya
    diturunkan jauh dan warnanya diredam — kartu tanpa data tidak boleh menarik
    mata lebih kuat daripada kartu yang punya angka. */
@@ -2810,259 +1842,6 @@ input[type="file"]::file-selector-button {
   color: var(--muted-text);
 }
 
-/* Kelima kelompok sasaran visi berisi jumlah indikator yang berbeda-beda —
-   tiga, tiga, satu, satu, dua. Dengan grid dua kolom, kartu bertetangga dalam
-   satu baris dipaksa setinggi yang tertinggi, sehingga kelompok berisi satu
-   indikator berakhir sebagai kotak menjulang yang isinya sepertiga; kartu
-   terakhir pun berdiri sendiri dan meninggalkan separuh baris kosong.
-
-   Tata kolom (multi-column) menyusunnya seperti rak: tiap kartu setinggi
-   isinya sendiri, dan peramban membagi rak supaya kedua kolom berakhir pada
-   ketinggian yang hampir sama. Tidak ada lagi kotak yang menjulang kosong,
-   tidak ada baris yang setengah terisi. `break-inside` menjaga satu kartu
-   tidak terbelah di antara dua kolom. */
-.vision-grid {
-  column-count: 2;
-  column-gap: var(--sp-5);
-}
-.vision-grid > .vision-card {
-  break-inside: avoid;
-  margin-bottom: var(--sp-5);
-}
-.vision-grid > .vision-card:last-child {
-  margin-bottom: 0;
-}
-.vision-card {
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  overflow: hidden;
-}
-.vision-card:hover {
-  box-shadow: var(--e2);
-  transform: translateY(-2px);
-}
-.vision-card > header {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-3);
-  padding: var(--sp-4) var(--sp-5);
-  border-bottom: 3px solid var(--tone);
-  background: color-mix(in srgb, var(--tone) 7%, var(--surface));
-}
-.vision-card > header > span {
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--r-sm);
-  background: var(--tone);
-  color: #fff;
-  font-weight: 800;
-  font-size: var(--fs-caption);
-  font-variant-numeric: tabular-nums;
-  flex: 0 0 auto;
-}
-.vision-card h3 {
-  font-size: var(--fs-body);
-  line-height: var(--lh-snug);
-  text-wrap: balance;
-}
-.vision-card header small {
-  display: block;
-  margin-top: 3px;
-  color: var(--muted-text);
-  font-size: var(--fs-caption);
-}
-.vision-list {
-  padding: var(--sp-2) var(--sp-5) var(--sp-4);
-}
-.vision-list > div {
-  display: grid;
-  grid-template-columns: 58px minmax(0, 1fr) auto;
-  gap: var(--sp-3);
-  align-items: center;
-  padding: var(--sp-3) 0;
-  border-bottom: 1px solid var(--line);
-}
-.vision-list > div:last-child {
-  border-bottom: 0;
-}
-.vision-list i {
-  font-style: normal;
-  font-family: var(--font-num);
-  color: var(--tone);
-  font-size: var(--fs-caption);
-  font-weight: 700;
-}
-.vision-list > div > span {
-  font-size: var(--fs-sm);
-  line-height: var(--lh-snug);
-  color: var(--text-2);
-  font-weight: 650;
-}
-/* Angka realisasi memakai perlakuan yang sama dengan angka kartu makro —
-   ukuran sepadan, tracking rapat, angka tabular — hanya beratnya diturunkan.
-   Pada kartu makro angka itu satu-satunya isi kartu sehingga bobot tebal
-   wajar; di sini ia berdampingan dengan nama indikator pada setiap baris, dan
-   bobot yang sama membuat lajur kanan berteriak lebih keras daripada nama
-   yang justru dibaca lebih dulu.
-
-   Lebar minimumnya dikunci supaya koma desimal seluruh baris jatuh pada garis
-   yang sama; tanpa itu "8,75%" dan "208,21" berakhir pada dua tepi berbeda
-   dan lajurnya terbaca bergerigi. */
-.vision-list strong {
-  min-width: 124px;
-  max-width: 210px;
-  text-align: right;
-  font-size: clamp(1.08rem, 0.96rem + 0.42vw, 1.42rem);
-  font-weight: 500;
-  letter-spacing: var(--ls-tighter);
-  color: var(--text);
-  white-space: normal;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-}
-/* "Belum tersedia" bukan angka. Pada ukuran angka sorotan ia justru menjadi
-   isi paling mencolok di seluruh kartu, padahal yang diwakilinya adalah
-   ketiadaan data. */
-.vision-list strong.is-empty {
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  letter-spacing: 0;
-  color: var(--muted-text);
-}
-.vision-value-number {
-  font-size: 1em;
-}
-.vision-value-unit {
-  display: block;
-  margin-top: 3px;
-  font-size: 0.58em;
-  font-weight: 600;
-  color: var(--text-2);
-  line-height: 1.2;
-  letter-spacing: 0;
-}
-.vision-value-unit.is-symbol {
-  display: inline;
-  margin: 0 0 0 1px;
-  font-size: 0.68em;
-}
-.vision-list strong small {
-  display: block;
-  font-size: var(--fs-label);
-  color: var(--muted-text);
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: 0;
-  margin-top: 5px;
-}
-.vision-list strong small + small {
-  margin-top: 2px;
-}
-
-.availability-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--sp-4);
-}
-.availability-card {
-  --tone: var(--series-1);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  padding: var(--sp-5);
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--tone) 8%, var(--surface)),
-    var(--surface) 62%
-  );
-  box-shadow: var(--e1);
-}
-.availability-card-head {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-3);
-}
-.availability-card-head > span {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
-  color: var(--tone);
-  font-size: var(--fs-label);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: var(--ls-wide);
-}
-.availability-card-head > span b {
-  font-size: var(--fs-lg);
-  line-height: 1;
-}
-.availability-card-head strong {
-  color: var(--text);
-  font-size: var(--fs-xl);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.availability-card h3 {
-  margin-top: var(--sp-3);
-  font-size: var(--fs-sm);
-  line-height: var(--lh-snug);
-}
-.availability-track {
-  height: 8px;
-  margin-top: var(--sp-4);
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--surface-3);
-}
-.availability-track i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--tone);
-}
-.availability-card p {
-  margin-top: var(--sp-3);
-  color: var(--muted-text);
-  font-size: var(--fs-caption);
-  line-height: var(--lh-snug);
-}
-.framework-indicator-list {
-  max-height: 310px;
-  margin-top: var(--sp-4);
-  overflow: auto;
-  scrollbar-width: thin;
-  border-top: 1px solid var(--line);
-}
-.framework-indicator-list a {
-  display: block;
-  padding: 10px 2px;
-  border-bottom: 1px solid var(--line);
-  color: var(--text-2);
-  text-decoration: none;
-  font-size: var(--fs-label);
-  line-height: var(--lh-snug);
-}
-.framework-indicator-list a:hover {
-  color: var(--brand);
-}
-.framework-indicator-list i {
-  color: var(--tone);
-  font-style: normal;
-  font-weight: 800;
-  white-space: nowrap;
-}
-.framework-indicator-list small {
-  display: block;
-  margin-top: 3px;
-  color: var(--muted-text);
-}
-.availability-section + .home-doors {
-  margin-top: var(--sp-8);
-  margin-bottom: var(--sp-8);
-}
-
 /* ----------------------------------------------------------------------------
    18. Penjelajah indikator
    -------------------------------------------------------------------------- */
@@ -3070,96 +1849,6 @@ input[type="file"]::file-selector-button {
 .indicator-browser {
   padding: 0;
   overflow: hidden;
-}
-.browser-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-4) var(--sp-5);
-  padding: var(--sp-5) clamp(18px, 2.2vw, 26px);
-  border-bottom: 1px solid var(--line);
-  background: var(--surface-2);
-  flex-wrap: wrap;
-}
-.browser-toolbar .field {
-  flex-direction: row;
-  align-items: center;
-  gap: var(--sp-3);
-}
-.browser-toolbar .field > span {
-  white-space: nowrap;
-}
-/* Deret kelompok dan pemilih tahun duduk pada baris yang sama. Sebelumnya
-   deretnya mengambil satu baris penuh dan tahunnya turun ke baris kedua —
-   dua baris bilah alat untuk satu tombol pilih, dengan bidang kosong panjang
-   di sebelahnya. Deretnya sekarang melar seperlunya (`flex: 1 1 auto`) dan
-   tahunnya menempel di ujung kanan. */
-.browser-toolbar .year-field {
-  flex: 0 0 auto;
-}
-
-/* Deret kelompok indikator. Bentuknya satu pil panjang berisi enam ruas —
-   satu badan utuh, bukan enam tombol yang berdiri sendiri-sendiri — supaya
-   terbaca sebagai satu pilihan yang saling meniadakan, sama seperti menu
-   jatuh yang digantikannya.
-
-   Ruasnya melar mengisi lebar yang tersisa (`flex: 1 1 auto`) sehingga
-   deretnya berakhir rata di kedua ujung. Labelnya tidak pernah dipatahkan
-   ke baris kedua; bila layarnya benar-benar sempit, deretnya bergeser
-   mendatar — satu baris tetap satu baris. */
-.group-tabs {
-  display: flex;
-  /* Basis 320px, bukan `auto`. Dengan basis `auto`, lebar semu deret ini sama
-     dengan jumlah lebar keenam labelnya — jauh melebihi bilah alat — sehingga
-     pemilih tahun di sebelahnya selalu terdorong ke baris kedua meski di layar
-     lebar ruangnya cukup. Dengan basis tetap yang kecil, deretnya melar
-     mengisi sisa ruang setelah pemilih tahun ditempatkan, dan hanya di layar
-     sempit ia bergeser mendatar di dalam pilnya sendiri. */
-  flex: 1 1 320px;
-  min-width: 0;
-  gap: 3px;
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--text) 4%, transparent);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.group-tabs::-webkit-scrollbar {
-  display: none;
-}
-.group-tabs button {
-  flex: 1 1 auto;
-  border: 0;
-  background: transparent;
-  color: var(--text-2);
-  font-family: inherit;
-  font-size: var(--fs-label);
-  font-weight: 700;
-  line-height: var(--lh-snug);
-  letter-spacing: 0;
-  white-space: nowrap;
-  padding: 8px 11px;
-  border-radius: var(--r-pill);
-  cursor: pointer;
-  transition:
-    background var(--dur-2) var(--ease),
-    color var(--dur-2) var(--ease),
-    box-shadow var(--dur-2) var(--ease);
-}
-.group-tabs button:hover {
-  background: var(--surface-2);
-  color: var(--text);
-}
-.group-tabs button.is-active {
-  color: var(--on-brand);
-  background: linear-gradient(135deg, var(--series-1), var(--brand-strong));
-  box-shadow: var(--e-brand);
-}
-.group-tabs button:focus-visible {
-  outline: 2px solid var(--line-focus);
-  outline-offset: 1px;
 }
 
 .browser-layout {
@@ -3374,11 +2063,6 @@ input[type="file"]::file-selector-button {
 .series-cards small.growth-flat {
   color: var(--muted-text);
 }
-.main-series {
-  margin-top: var(--sp-3);
-  border-top: 1px solid var(--line);
-  padding-top: var(--sp-4);
-}
 
 /* --- Peta & sebaran wilayah ---------------------------------------------- */
 
@@ -3390,8 +2074,7 @@ input[type="file"]::file-selector-button {
 .map-panel,
 .regional-charts > div,
 .macro-trend,
-.macro-map,
-.macro-bars {
+.macro-map {
   position: relative;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
@@ -3402,8 +2085,7 @@ input[type="file"]::file-selector-button {
 .map-panel h3,
 .regional-charts h3,
 .macro-trend h3,
-.macro-map h3,
-.macro-bars h3 {
+.macro-map h3 {
   font-size: var(--fs-body);
   margin-bottom: var(--sp-3);
 }
@@ -3548,44 +2230,6 @@ input[type="file"]::file-selector-button {
   grid-template-columns: minmax(0, 1.6fr) minmax(300px, 0.8fr);
   gap: var(--sp-5);
 }
-.growth-chart,
-.tracker-card {
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  padding: var(--sp-5);
-  min-width: 0;
-}
-.growth-chart .section-head,
-.tracker-card .section-head {
-  margin-bottom: var(--sp-4);
-}
-.tracker-donut {
-  position: relative;
-}
-.tracker-donut > div:last-child {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  pointer-events: none;
-}
-.tracker-donut strong {
-  font-size: var(--fs-num);
-  font-weight: 800;
-  color: var(--brand);
-  letter-spacing: var(--ls-tighter);
-  font-variant-numeric: tabular-nums;
-}
-.tracker-donut > div:last-child > span {
-  font-size: var(--fs-caption);
-  color: var(--muted-text);
-  font-weight: 700;
-  margin-top: 2px;
-}
 /* Dua kartu horizon pendek berdampingan, target akhir mengambil barisnya
    sendiri selebar penuh: angkanya paling panjang di antara ketiganya, dan
    dipaksa masuk sepertiga lebar ia terpotong jadi dua baris. */
@@ -3594,9 +2238,6 @@ input[type="file"]::file-selector-button {
   grid-template-columns: repeat(2, 1fr);
   gap: var(--sp-2);
   margin: var(--sp-4) 0 0;
-}
-.tracker-stats > .tracker-stat-akhir {
-  grid-column: 1 / -1;
 }
 .tracker-stats > div {
   background: var(--surface);
@@ -3617,10 +2258,6 @@ input[type="file"]::file-selector-button {
   margin: 6px 0 0;
   font-variant-numeric: tabular-nums;
 }
-
-.target-trajectory {
-  padding: clamp(18px, 2.4vw, 28px);
-}
 .insight-box {
   display: flex;
   align-items: flex-start;
@@ -3640,12 +2277,6 @@ input[type="file"]::file-selector-button {
   line-height: var(--lh-normal);
   color: var(--text-2);
   margin-top: 5px;
-}
-.method-note {
-  font-size: var(--fs-caption);
-  color: var(--muted-text);
-  line-height: var(--lh-normal);
-  margin-top: var(--sp-3);
 }
 
 /* ----------------------------------------------------------------------------
@@ -3678,19 +2309,6 @@ input[type="file"]::file-selector-button {
   font-size: var(--fs-caption);
   line-height: var(--lh-snug);
 }
-.insight-toolbar > .year-picker {
-  flex: 0 0 auto;
-}
-
-/* Pemilih indikator memakai rel yang sama dengan korsel beranda; yang berbeda
-   hanya bentuk kartunya. Semua aturan di bawah diikat ke `.macro-track` supaya
-   tidak ikut mengenai tombol panah dan titik penanda — keduanya juga <button>
-   dan berada di dalam `.macro-selector` yang sama.
-
-   Kartunya dibuat rendah dan melebar: nama indikator dipotong pada dua baris
-   sehingga kartu terpanjang dan terpendek berakhir sama tinggi, dan seluruh
-   deret terbaca sebagai barisan persegi panjang, bukan kotak-kotak yang naik
-   turun mengikuti panjang nama. */
 /* Tiap kartu membawa nada seri-nya sendiri: latar bergradasi tipis dari nada
    itu, garis tepi senada, dan pita di sisi kiri yang selalu terlihat. Warna di
    sini bukan hiasan — ia yang membedakan satu kartu dari kartu di sebelahnya
@@ -3972,33 +2590,6 @@ input[type="file"]::file-selector-button {
   background: var(--warn-soft);
   color: var(--warn);
 }
-
-.evidence-links {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  max-width: 200px;
-}
-.evidence-links button {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  border: 0;
-  background: transparent;
-  color: var(--info);
-  font-size: var(--fs-caption);
-  text-align: left;
-  padding: 3px 0;
-  border-radius: var(--r-xs);
-  overflow: hidden;
-}
-.evidence-links button:hover {
-  text-decoration: underline;
-}
-.no-evidence {
-  font-size: var(--fs-caption);
-  color: var(--muted-text);
-}
 .metadata-eye {
   width: 38px;
   height: 38px;
@@ -4097,14 +2688,6 @@ input[type="file"]::file-selector-button {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--sp-3);
-}
-.formula-page {
-  flex: 0 0 auto;
-  font-family: var(--font-num);
-  font-size: var(--fs-label);
-  font-weight: 700;
-  color: var(--muted-text);
-  white-space: nowrap;
 }
 .formula-latex {
   margin: 0;
@@ -4210,12 +2793,6 @@ input[type="file"]::file-selector-button {
 .metadata-empty-inline {
   padding: var(--sp-5);
   color: var(--muted-text);
-}
-.metadata-loading {
-  width: min(680px, 100%);
-  padding: 24px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
 }
 @media (max-width: 700px) {
   .metadata-grid {
@@ -4425,20 +3002,6 @@ input[type="file"]::file-selector-button {
 .ranking li b {
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-}
-
-.stat-line {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: 10px 15px;
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  margin-bottom: var(--sp-3);
 }
 
 /* ----------------------------------------------------------------------------
@@ -4702,13 +3265,6 @@ input[type="file"]::file-selector-button {
   border-color: var(--line-strong);
   color: var(--text);
 }
-.danger-outline {
-  color: var(--danger) !important;
-  border-color: color-mix(in srgb, var(--danger) 36%, var(--line)) !important;
-}
-.danger-outline:hover {
-  background: var(--danger-soft) !important;
-}
 
 .workspace-grid {
   display: grid;
@@ -4961,54 +3517,6 @@ input[type="file"]::file-selector-button {
   cursor: not-allowed;
   transform: none !important;
 }
-.indicator-delete-dialog {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 12px 14px;
-  padding: 20px;
-  border: 1px solid color-mix(in srgb, var(--danger) 25%, var(--line));
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.22);
-  text-align: left;
-}
-.indicator-delete-icon {
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-.indicator-delete-copy {
-  min-width: 0;
-}
-.indicator-delete-dialog h2 {
-  margin: 1px 0 0;
-  font-size: var(--fs-md);
-}
-.indicator-delete-dialog p {
-  margin: 6px 0 0;
-  color: var(--muted-text);
-  font-size: var(--fs-sm);
-  line-height: var(--lh-normal);
-}
-.indicator-delete-actions {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 4px;
-}
-.indicator-delete-dialog .indicator-cancel {
-  min-height: 42px;
-  padding: 0 18px;
-  border-color: var(--success);
-  background: var(--success);
-  color: #fff;
-  font-weight: 800;
-}
 .indicator-confirm-delete {
   min-height: 42px;
   padding: 0 18px;
@@ -5020,16 +3528,6 @@ input[type="file"]::file-selector-button {
 }
 .indicator-confirm-delete:hover:not(:disabled) {
   filter: brightness(0.9);
-}
-@keyframes indicator-notification-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 @media (max-width: 760px) {
   .indicator-form-grid {
@@ -5344,23 +3842,6 @@ input[type="file"]::file-selector-button {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
-}
-.row-actions .approve {
-  background: var(--capaian-tercapai);
-  color: #fff;
-  border-color: transparent;
-}
-.row-actions .approve:hover {
-  filter: brightness(1.06);
-  color: #fff;
-}
-.row-actions .reject {
-  color: var(--danger);
-  border-color: color-mix(in srgb, var(--danger) 34%, var(--line));
-}
-.row-actions .reject:hover {
-  background: var(--danger-soft);
-  color: var(--danger);
 }
 
 .evidence-button {
@@ -5729,8 +4210,7 @@ input[type="file"]::file-selector-button {
   border-radius: 50%;
 }
 .portal-surface,
-.macro-card,
-.vision-card {
+.macro-card {
   box-shadow: 0 12px 38px rgba(24, 68, 94, 0.07);
 }
 .macro-card {
@@ -5738,13 +4218,6 @@ input[type="file"]::file-selector-button {
 }
 .macro-card::before {
   display: none;
-}
-.vision-card > header {
-  background: linear-gradient(
-    135deg,
-    var(--surface-2),
-    color-mix(in srgb, var(--tone) 10%, var(--surface))
-  );
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -5889,24 +4362,6 @@ input[type="file"]::file-selector-button {
   color: var(--muted-text);
   font-size: var(--fs-caption);
   line-height: var(--lh-normal);
-}
-.password-modal-close {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-  color: var(--muted-text);
-}
-.password-modal-field {
-  display: grid;
-  gap: 8px;
-  margin-top: var(--sp-6);
-  color: var(--text-2);
-  font-size: var(--fs-caption);
-  font-weight: 750;
 }
 .password-modal-secret {
   display: grid;
@@ -6060,13 +4515,6 @@ input[type="file"]::file-selector-button {
    -------------------------------------------------------------------------- */
 
 @media (max-width: 1280px) {
-  .status-strip {
-    grid-template-columns: 240px minmax(0, 1fr);
-  }
-  .status-strip .status-legend {
-    grid-column: 1 / 3;
-    grid-template-columns: repeat(4, 1fr);
-  }
   .insight-layout {
     grid-template-columns: 1fr;
   }
@@ -6090,21 +4538,11 @@ input[type="file"]::file-selector-button {
   .workspace-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .metric-grid,
-  .availability-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .macro-track {
     grid-auto-columns: calc((100% - var(--sp-4) * 2) / 3);
   }
   .macro-viewport {
     padding-inline: 62px;
-  }
-  .team-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .vision-grid {
-    column-count: 1;
   }
   .availability-layout {
     grid-template-columns: 1fr;
@@ -6138,25 +4576,7 @@ input[type="file"]::file-selector-button {
     min-height: 0;
     padding-block: clamp(32px, 7vw, 46px) clamp(40px, 8vw, 54px);
   }
-  .hero-lead {
-    max-width: none;
-  }
-  .status-strip {
-    display: block;
-  }
-  .status-chart {
-    margin: var(--sp-4) 0;
-  }
-  .status-legend {
-    grid-template-columns: 1fr 1fr;
-  }
-  .legend-inline {
-    display: none;
-  }
-  .metric-grid,
-  .team-grid,
   .gap-cards,
-  .availability-grid,
   .regional-charts,
   .macro-regional,
   .tracker-stats,
@@ -6183,24 +4603,6 @@ input[type="file"]::file-selector-button {
   }
   .indicator-picker button {
     min-width: 250px;
-  }
-  /* `flex-wrap: wrap` ikut dimatikan. Pada arah kolom, membungkus berarti
-     membentuk kolom kedua, dan lebar tiap kolom dihitung dari isi terlebarnya
-     — deret kelompok jadi selebar keenam tombolnya dan terpotong tepi panel
-     alih-alih bisa digeser. */
-  .browser-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-    flex-wrap: nowrap;
-  }
-  .browser-toolbar .field {
-    justify-content: space-between;
-  }
-  .browser-toolbar .year-field {
-    margin-left: 0;
-  }
-  .group-tabs {
-    flex: 0 0 auto;
   }
   .indicator-hero {
     flex-direction: column;
@@ -6272,20 +4674,11 @@ input[type="file"]::file-selector-button {
   .brand-name small {
     display: none;
   }
-  .indicators,
   .validity-table,
   .workspace-table {
     font-size: var(--fs-caption);
   }
-  .pagination {
-    justify-content: center;
-  }
-  .download-actions a span {
-    display: none;
-  }
 }
-
-/* Cetak: buang chrome, biarkan data yang tersisa */
 /* --- Panel unggah Excel indikator ---------------------------------------- */
 /* Baris isian: berkas mengambil sisa lebar, tombol selebar isinya saja.
    Sebelumnya tombol ini anak `.role-form` sehingga melar penuh satu baris
@@ -6391,9 +4784,6 @@ input[type="file"]::file-selector-button {
 
 @media print {
   .topbar,
-  .wave-edge,
-  .download-actions,
-  .filters,
   .footer-map iframe {
     display: none !important;
   }
