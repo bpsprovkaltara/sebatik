@@ -17,7 +17,7 @@ Sistem Evaluasi dan Basis Analitik Terpadu Indikator Kaltara is a dashboard for 
 | Python | `>=3.11` in pyproject; `.python-version` and image use 3.12 |
 | Backend | FastAPI `>=0.115,<1`, SQLAlchemy `>=2.0,<3`, Alembic `>=1.13,<2`, psycopg `>=3.2,<4`; constraints, not locked resolutions |
 | Data | SQLite for single installation; PostgreSQL 16 in Compose/CI; openpyxl, pdfplumber and rapidfuzz in the source zone |
-| Frontend | React 19.2.8, Vite 8.2.2, React Router 7.18.2, Recharts 3.10.1, Tailwind 3.4.19 and KaTeX 0.18.4 from `frontend/bun.lock` |
+| Frontend | React 19.2.8, Vite 8.2.2, React Router 7.18.2, Recharts 3.10.1, Tailwind 4.3.5 and KaTeX 0.18.4 from `frontend/bun.lock` |
 | Frontend tools | Bun 1.4.5 in Docker/CI, Node 22 in CI for vitest/jsdom; Vitest 4.1.11, ESLint 10.8.1 and Prettier 3.9.6 from the lockfile |
 
 ## Quick start

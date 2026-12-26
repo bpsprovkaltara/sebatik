@@ -6,7 +6,7 @@ A single master indicator dimension and value-fact table support the HTTP → bu
 
 ## Tech stack
 
-FastAPI, SQLAlchemy 2 and Alembic support local SQLite and PostgreSQL 16 in Compose/CI. Source processing uses openpyxl and pdfplumber. `frontend/bun.lock` resolves React 19.2.8, Vite 8.2.2, Recharts 3.10.1, React Router 7.18.2 with HashRouter, Tailwind 3.4.19 and KaTeX 0.18.4. Python `requirements.txt` contains constraints rather than resolved versions.
+FastAPI, SQLAlchemy 2 and Alembic support local SQLite and PostgreSQL 16 in Compose/CI. Source processing uses openpyxl and pdfplumber. `frontend/bun.lock` resolves React 19.2.8, Vite 8.2.2, Recharts 3.10.1, React Router 7.18.2 with HashRouter, Tailwind 4.3.5 and KaTeX 0.18.4. Python `requirements.txt` contains constraints rather than resolved versions.
 
 ## System context
 

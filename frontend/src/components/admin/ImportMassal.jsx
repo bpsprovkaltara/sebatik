@@ -417,7 +417,7 @@ export function ImportMassal({ me, onNotify, onSelesai }) {
         }}
       >
         <DialogContent
-          className="portal-review-dialog !max-w-[900px]"
+          className="portal-review-dialog max-w-[900px]!"
           onEscapeKeyDown={(event) => {
             if (sibuk) event.preventDefault();
           }}
