@@ -1,13 +1,112 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Sengaja tanpa layer(): CSS lama di bawah tidak berlapis, dan aturan tak
+   berlapis selalu mengalahkan yang berlapis. Dengan urutan ini utilitas dan
+   CSS lama tetap diadu lewat spesifisitas dan urutan, seperti Tailwind 3.
+   Kembalikan ke `@import "tailwindcss"` setelah CSS lama dihapus (#15). */
+@import "tailwindcss/theme.css";
+@import "tailwindcss/preflight.css";
+@import "tw-animate-css";
 
-/* Bawaan shadcn: garis semua elemen memakai token --border. */
-@layer base {
-  * {
-    @apply border-border;
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-num);
+
+  /* Tinggi baris tetap seperti Tailwind 3. Rasio bawaan v4 diwariskan ke sel
+     tabel yang punya ukuran huruf sendiri dan menggeser barisnya. */
+  --text-xs--line-height: 1rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl--line-height: 2rem;
+
+  --color-ocean: #2a78d6;
+  --color-ocean-deep: #16468c;
+  --color-ocean-shallow: #7fb4ec;
+
+  --color-surf: #0b8ac0;
+  --color-amber: #c98200;
+  --color-coral: #d93f4c;
+  --color-violet: #6b4bc9;
+  --color-rose: #e0709b;
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+  --color-chart-6: hsl(var(--chart-6));
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: 18px;
+  --radius-2xl: 24px;
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
   }
 }
+
+/* Bawaan shadcn: garis semua elemen memakai token --border. */
+*,
+::before,
+::after,
+::backdrop,
+::file-selector-button {
+  border-color: hsl(var(--border));
+}
+
+/* Preflight Tailwind 4 tidak lagi memberi kursor tangan pada tombol. */
+button:not(:disabled),
+[role="button"]:not(:disabled) {
+  cursor: pointer;
+}
+
+@tailwind utilities;
 
 /* ============================================================================
    SEBATIK — token dan komponen lama
@@ -5857,7 +5956,6 @@ input[type="file"]::file-selector-button {
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--e4);
-  animation: pop var(--dur-3) var(--ease) both;
 }
 .password-modal header {
   display: grid;
@@ -5882,7 +5980,6 @@ input[type="file"]::file-selector-button {
   letter-spacing: 0.1em;
 }
 .password-modal h2 {
-  margin: 3px 0 7px;
   font-size: var(--fs-xl);
 }
 .password-modal header p {

@@ -968,7 +968,6 @@ body {
 }
 .portal-app .viz-panel-summary {
   max-width: 68ch;
-  margin-top: 8px;
   font-size: 0.875rem;
   color: var(--bx-ink-2);
 }

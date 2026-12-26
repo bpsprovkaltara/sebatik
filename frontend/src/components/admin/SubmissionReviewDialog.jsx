@@ -73,7 +73,7 @@ export function SubmissionReviewDialog({
       }}
     >
       <DialogContent
-        className="portal-review-dialog !max-w-[680px]"
+        className="portal-review-dialog max-w-[680px]!"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           onRestoreFocus?.();

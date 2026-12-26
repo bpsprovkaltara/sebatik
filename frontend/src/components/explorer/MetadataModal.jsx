@@ -114,7 +114,7 @@ export function MetadataModal({ item, onClose }) {
     item.nilai.find((x) => x.tahun === year && x.jenis === kind);
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="metadata-modal !max-w-[1040px]">
+      <DialogContent className="metadata-modal max-w-[1040px]! sm:rounded-lg!">
         <DialogHeader>
           <DialogDescription>
             {item.kategori} · {item.id_indikator}

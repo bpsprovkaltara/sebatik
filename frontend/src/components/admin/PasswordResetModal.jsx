@@ -36,7 +36,7 @@ export function PasswordResetModal({ user, onClose, onSubmit }) {
       }}
     >
       <DialogContent
-        className="password-modal !max-w-[560px]"
+        className="password-modal max-w-[560px]! sm:rounded-lg!"
         onEscapeKeyDown={(event) => {
           if (saving) event.preventDefault();
         }}
