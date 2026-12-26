@@ -162,7 +162,9 @@ jobs:
       # sini merusak skrip untuk job host di runner yang sama.
       - name: Pasang dependensi E2E di venv terpisah
         run: |
-          python -m venv "$RUNNER_TEMP/e2e-venv"
+          # --clear: sisa venv dari job sebelumnya (pembersihan _temp yang tidak
+          # tuntas) membuat ensurepip melewatkan pip yang sudah rusak.
+          python -m venv --clear "$RUNNER_TEMP/e2e-venv"
           "$RUNNER_TEMP/e2e-venv/bin/python" -m pip install -r requirements-e2e.txt
           echo "$RUNNER_TEMP/e2e-venv/bin" >> "$GITHUB_PATH"
       - name: Build frontend
