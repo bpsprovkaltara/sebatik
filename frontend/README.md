@@ -28,5 +28,3 @@ Vite bind 127.0.0.1, default port 5173, proxy /api ke FastAPI 8000. Build dist d
 ## Rujukan
 
 [AGENTS](../AGENTS.md), [API](../docs/api.md), [arsitektur](../docs/architecture.md), [pengembangan](../docs/development.md), [UAT](../docs/pengujian/skenario-operasional.md). App.jsx/HashRouter dan lib/rute.js mengatur rute; pages memakai api/endpoints.js. api/client.js menangani refresh sekali saat 401 dan keluarSesi menghapus cookie. tokens.js/styles.css/theme.js sumber visual; data kosong/status wajib tetap punya label.
-
-Skill lokal frontend/.claude/skills/ (impeccable/vercel-react-best-practices) dirawat manual; aturan/workflow root tetap berlaku.

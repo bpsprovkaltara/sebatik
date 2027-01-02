@@ -75,11 +75,3 @@ Meet scope, preserve invariants, report proportional verification and limitation
 ## References
 
 `README.md`, `PRODUCT.md`, `DESIGN.md`, `docs/architecture.md`, `docs/api.md`, `docs/database.md`, `docs/development.md`, `docs/operations.md`, `docs/testing.md`, `docs/etl.md`, `docs/aturan-analisis.md`, `docs/kamus-data.md`, `docs/keterbatasan.md`, `docs/panduan-pengguna.md`, `docs/paparan-1-halaman.md`, `docs/pengujian/`.
-
-<!-- SKILL-ROUTING:START -->
-## Skills
-
-| Skill | When to use |
-|---|---|
-| `verify-sebatik` | Optional: headless Chromium verification of SEBATIK UI flows and SQLite effects on an isolated test instance (`.claude/skills/verify-sebatik/features/`). |
-<!-- SKILL-ROUTING:END -->

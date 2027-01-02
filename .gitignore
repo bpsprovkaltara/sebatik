@@ -19,11 +19,7 @@ frontend/dist/
 # Local configuration and temporary files
 .env
 /.claude/*
-!/.claude/skills/
-/.claude/skills/*
-!/.claude/skills/verify-sebatik/
 tmp/
-test-results/verify/
 *.log
 
 # Data. Berkas mentah dan basis data tidak ikut ter-commit: ukurannya besar,
